@@ -236,6 +236,9 @@ pub struct OptionInfo {
     /// an older switch this one comes from (one switch split in several): while the profile hasn't set
     /// this one, it is as the older one is set (else `on`)
     pub inherits: String,
+    /// another switch this one takes the place of (`replaces: "pause_menu"`): off while this one is on —
+    /// a part of a page translated alone, instead of the whole page
+    pub replaces: String,
 }
 
 pub struct Pages {
@@ -580,14 +583,23 @@ impl Pages {
     }
 
     /// Is a switch on in the profile? The app's own switches as the profile has them; one the script
-    /// declares as the profile set it, else the script's default.
+    /// declares as the profile set it, else the script's default — and off, whatever it's set to, while a
+    /// switch that replaces it is on.
     pub fn switch_on(&self, opts: &crate::config::ProfileOpts, option: &str) -> bool {
-        option.is_empty() || option_on(&self.options, &opts.more, option)
+        option.is_empty() || (option_on(&self.options, &opts.more, option) && !self.replaced(opts, option))
+    }
+
+    /// Is a switch replaced by another that's on (`replaces`)? Its page isn't looked for then, whatever
+    /// its parts (`anyOf`) are set to: "Brief text only" instead of the whole pause menu.
+    fn replaced(&self, opts: &crate::config::ProfileOpts, option: &str) -> bool {
+        !option.is_empty() && self.options.iter().any(|o| o.replaces == option && o.id != option && option_on(&self.options, &opts.more, &o.id))
     }
 
     /// Is the page looked for? With `anyOf`: while any of its parts' switches is on; else its `option`.
     pub fn page_on(&self, opts: &crate::config::ProfileOpts, page: &PageInfo) -> bool {
-        if page.any_of.is_empty() {
+        if self.replaced(opts, &page.option) {
+            false
+        } else if page.any_of.is_empty() {
             self.switch_on(opts, &page.option)
         } else {
             page.any_of.iter().any(|id| self.switch_on(opts, id))
@@ -659,7 +671,7 @@ globalThis.pages = Object.freeze({
     if (!o || typeof o.id !== "string" || !/^[a-z0-9_]{1,32}$/.test(o.id)) throw new Error("a switch needs an id (a-z, 0-9, _)");
     const text = (v) => (typeof v === "string" ? v : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === "string")) : "");
     const inherits = typeof o.inherits === "string" && /^[a-z0-9_]{1,32}$/.test(o.inherits) ? o.inherits : "";
-    __options.set(o.id, { id: o.id, name: text(o.name) || o.id, about: text(o.about), on: o.on !== false, inherits });
+    __options.set(o.id, { id: o.id, name: text(o.name) || o.id, about: text(o.about), on: o.on !== false, inherits, replaces: typeof o.replaces === "string" ? o.replaces : "" });
   },
 });
 function __frame() {
@@ -1864,6 +1876,16 @@ mod tests {
         o.more.insert("heists".into(), true);
         o.more.insert("camp".into(), false);
         assert!(p.switch_on(&o, "heists") && !p.switch_on(&o, "camp") && p.switch_on(&o, ""));
+        // a switch that replaces another: the other is off while it's on, and as it was set once it's off again
+        let p = Pages::load(r#"
+            pages.option({ id: "menu", name: "Menu" });
+            pages.option({ id: "log", name: "The menu's log alone", on: false, replaces: "menu" });"#).expect("loads");
+        let mut o = crate::config::ProfileOpts::default();
+        assert!(p.switch_on(&o, "menu") && !p.switch_on(&o, "log"));
+        o.more.insert("log".into(), true);
+        assert!(!p.switch_on(&o, "menu") && p.switch_on(&o, "log"));
+        o.more.insert("log".into(), false);
+        assert!(p.switch_on(&o, "menu"));
         assert_eq!(version_of("// pages-version: 7\npages.add({id:'x'})"), 7);
         assert!(runs_here("// pages-version: 7\n// requires-app: 0.9.3\n"));
         assert!(runs_here(&format!("// requires-app: {}\n", env!("CARGO_PKG_VERSION"))));
