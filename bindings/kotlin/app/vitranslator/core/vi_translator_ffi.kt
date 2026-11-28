@@ -1243,16 +1243,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_vi_translator_ffi_checksum_func_languages() and 0xFFFF) != 48246) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_vi_translator_ffi_checksum_func_ps_console_from_json() and 0xFFFF) != 14881) {
+    if ((lib.uniffi_vi_translator_ffi_checksum_func_ps_console_from_json() and 0xFFFF) != 58671) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_vi_translator_ffi_checksum_func_ps_console_json() and 0xFFFF) != 57923) {
+    if ((lib.uniffi_vi_translator_ffi_checksum_func_ps_console_json() and 0xFFFF) != 11706) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_vi_translator_ffi_checksum_func_ps_credential() and 0xFFFF) != 37303) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_vi_translator_ffi_checksum_func_ps_link_failure() and 0xFFFF) != 35065) {
+    if ((lib.uniffi_vi_translator_ffi_checksum_func_ps_link_failure() and 0xFFFF) != 9787) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_vi_translator_ffi_checksum_func_ps_pin_of() and 0xFFFF) != 24684) {
@@ -1426,7 +1426,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_vi_translator_ffi_checksum_method_textrecognizer_max_dimension() and 0xFFFF) != 38946) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_vi_translator_ffi_checksum_method_xboxaccount_consoles() and 0xFFFF) != 31720) {
+    if ((lib.uniffi_vi_translator_ffi_checksum_method_xboxaccount_consoles() and 0xFFFF) != 48822) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_vi_translator_ffi_checksum_method_xboxaccount_gamertag() and 0xFFFF) != 36970) {
@@ -3759,7 +3759,7 @@ public interface XboxAccountInterface {
     /**
      * The consoles the account can stream from (from the first region that lists any).
      */
-    fun `consoles`(): List<XboxConsole>
+    fun `consoles`(): List<XboxConsoleInfo>
     
     /**
      * The account's gamertag (to show who is signed in).
@@ -3895,8 +3895,8 @@ open class XboxAccount: Disposable, AutoCloseable, XboxAccountInterface
     /**
      * The consoles the account can stream from (from the first region that lists any).
      */
-    @Throws(XboxException::class)override fun `consoles`(): List<XboxConsole> {
-            return FfiConverterSequenceTypeXboxConsole.lift(
+    @Throws(XboxException::class)override fun `consoles`(): List<XboxConsoleInfo> {
+            return FfiConverterSequenceTypeXboxConsoleInfo.lift(
     callWithHandle {
     uniffiRustCallWithError(XboxException) { _status ->
     UniffiLib.uniffi_vi_translator_ffi_fn_method_xboxaccount_consoles(
@@ -5023,7 +5023,7 @@ public object FfiConverterTypeOcrWord: FfiConverterRustBuffer<OcrWord> {
 /**
  * The PS5 the app is linked with: Remote Play's keys for it, as linking gave them.
  */
-data class PsConsole (
+data class PsLinkedConsole (
     var `host`: kotlin.String
     , 
     var `nickname`: kotlin.String
@@ -5052,9 +5052,9 @@ data class PsConsole (
 /**
  * @suppress
  */
-public object FfiConverterTypePsConsole: FfiConverterRustBuffer<PsConsole> {
-    override fun read(buf: ByteBuffer): PsConsole {
-        return PsConsole(
+public object FfiConverterTypePsLinkedConsole: FfiConverterRustBuffer<PsLinkedConsole> {
+    override fun read(buf: ByteBuffer): PsLinkedConsole {
+        return PsLinkedConsole(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterByteArray.read(buf),
@@ -5063,7 +5063,7 @@ public object FfiConverterTypePsConsole: FfiConverterRustBuffer<PsConsole> {
         )
     }
 
-    override fun allocationSize(value: PsConsole) = (
+    override fun allocationSize(value: PsLinkedConsole) = (
             FfiConverterString.allocationSize(value.`host`) +
             FfiConverterString.allocationSize(value.`nickname`) +
             FfiConverterByteArray.allocationSize(value.`mac`) +
@@ -5071,7 +5071,7 @@ public object FfiConverterTypePsConsole: FfiConverterRustBuffer<PsConsole> {
             FfiConverterByteArray.allocationSize(value.`rpKey`)
     )
 
-    override fun write(value: PsConsole, buf: ByteBuffer) {
+    override fun write(value: PsLinkedConsole, buf: ByteBuffer) {
             FfiConverterString.write(value.`host`, buf)
             FfiConverterString.write(value.`nickname`, buf)
             FfiConverterByteArray.write(value.`mac`, buf)
@@ -5465,7 +5465,7 @@ public object FfiConverterTypeXboxCandidate: FfiConverterRustBuffer<XboxCandidat
 /**
  * An Xbox the account can stream from.
  */
-data class XboxConsole (
+data class XboxConsoleInfo (
     /**
      * its server id
      */
@@ -5500,9 +5500,9 @@ data class XboxConsole (
 /**
  * @suppress
  */
-public object FfiConverterTypeXboxConsole: FfiConverterRustBuffer<XboxConsole> {
-    override fun read(buf: ByteBuffer): XboxConsole {
-        return XboxConsole(
+public object FfiConverterTypeXboxConsoleInfo: FfiConverterRustBuffer<XboxConsoleInfo> {
+    override fun read(buf: ByteBuffer): XboxConsoleInfo {
+        return XboxConsoleInfo(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
@@ -5511,7 +5511,7 @@ public object FfiConverterTypeXboxConsole: FfiConverterRustBuffer<XboxConsole> {
         )
     }
 
-    override fun allocationSize(value: XboxConsole) = (
+    override fun allocationSize(value: XboxConsoleInfo) = (
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`name`) +
             FfiConverterString.allocationSize(value.`kind`) +
@@ -5519,7 +5519,7 @@ public object FfiConverterTypeXboxConsole: FfiConverterRustBuffer<XboxConsole> {
             FfiConverterBoolean.allocationSize(value.`asleep`)
     )
 
-    override fun write(value: XboxConsole, buf: ByteBuffer) {
+    override fun write(value: XboxConsoleInfo, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`name`, buf)
             FfiConverterString.write(value.`kind`, buf)
@@ -5850,7 +5850,7 @@ public object FfiConverterTypePairError : FfiConverterRustBuffer<PairException> 
  * Why linking failed.
  */
 
-enum class PsLinkFailure {
+enum class PsLinkFailureKind {
     
     /**
      * the PS5 answered but refused the PIN (wrong, or an old one: it changes each time Link Device opens)
@@ -5883,16 +5883,16 @@ enum class PsLinkFailure {
 /**
  * @suppress
  */
-public object FfiConverterTypePsLinkFailure: FfiConverterRustBuffer<PsLinkFailure> {
+public object FfiConverterTypePsLinkFailureKind: FfiConverterRustBuffer<PsLinkFailureKind> {
     override fun read(buf: ByteBuffer) = try {
-        PsLinkFailure.values()[buf.getInt() - 1]
+        PsLinkFailureKind.values()[buf.getInt() - 1]
     } catch (e: IndexOutOfBoundsException) {
         throw RuntimeException("invalid enum value, something is very wrong!!", e)
     }
 
-    override fun allocationSize(value: PsLinkFailure) = 4UL
+    override fun allocationSize(value: PsLinkFailureKind) = 4UL
 
-    override fun write(value: PsLinkFailure, buf: ByteBuffer) {
+    override fun write(value: PsLinkFailureKind, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -6365,28 +6365,28 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
 /**
  * @suppress
  */
-public object FfiConverterOptionalTypePsConsole: FfiConverterRustBuffer<PsConsole?> {
-    override fun read(buf: ByteBuffer): PsConsole? {
+public object FfiConverterOptionalTypePsLinkedConsole: FfiConverterRustBuffer<PsLinkedConsole?> {
+    override fun read(buf: ByteBuffer): PsLinkedConsole? {
         if (buf.get().toInt() == 0) {
             return null
         }
-        return FfiConverterTypePsConsole.read(buf)
+        return FfiConverterTypePsLinkedConsole.read(buf)
     }
 
-    override fun allocationSize(value: PsConsole?): ULong {
+    override fun allocationSize(value: PsLinkedConsole?): ULong {
         if (value == null) {
             return 1UL
         } else {
-            return 1UL + FfiConverterTypePsConsole.allocationSize(value)
+            return 1UL + FfiConverterTypePsLinkedConsole.allocationSize(value)
         }
     }
 
-    override fun write(value: PsConsole?, buf: ByteBuffer) {
+    override fun write(value: PsLinkedConsole?, buf: ByteBuffer) {
         if (value == null) {
             buf.put(0)
         } else {
             buf.put(1)
-            FfiConverterTypePsConsole.write(value, buf)
+            FfiConverterTypePsLinkedConsole.write(value, buf)
         }
     }
 }
@@ -6705,24 +6705,24 @@ public object FfiConverterSequenceTypeXboxCandidate: FfiConverterRustBuffer<List
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeXboxConsole: FfiConverterRustBuffer<List<XboxConsole>> {
-    override fun read(buf: ByteBuffer): List<XboxConsole> {
+public object FfiConverterSequenceTypeXboxConsoleInfo: FfiConverterRustBuffer<List<XboxConsoleInfo>> {
+    override fun read(buf: ByteBuffer): List<XboxConsoleInfo> {
         val len = buf.getInt()
-        return List<XboxConsole>(len) {
-            FfiConverterTypeXboxConsole.read(buf)
+        return List<XboxConsoleInfo>(len) {
+            FfiConverterTypeXboxConsoleInfo.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<XboxConsole>): ULong {
+    override fun allocationSize(value: List<XboxConsoleInfo>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeXboxConsole.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeXboxConsoleInfo.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<XboxConsole>, buf: ByteBuffer) {
+    override fun write(value: List<XboxConsoleInfo>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterTypeXboxConsole.write(it, buf)
+            FfiConverterTypeXboxConsoleInfo.write(it, buf)
         }
     }
 }
@@ -6754,8 +6754,8 @@ public object FfiConverterSequenceTypeXboxConsole: FfiConverterRustBuffer<List<X
 
         /**
          * A console kept as `ps_console_json` writes it; none if it's damaged.
-         */ fun `psConsoleFromJson`(`json`: kotlin.String): PsConsole? {
-            return FfiConverterOptionalTypePsConsole.lift(
+         */ fun `psConsoleFromJson`(`json`: kotlin.String): PsLinkedConsole? {
+            return FfiConverterOptionalTypePsLinkedConsole.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_vi_translator_ffi_fn_func_ps_console_from_json(
     
@@ -6768,13 +6768,13 @@ public object FfiConverterSequenceTypeXboxConsole: FfiConverterRustBuffer<List<X
 
         /**
          * The console as the apps keep it (the desktop's ps5.json and Android's settings: base64 keys).
-         */ fun `psConsoleJson`(`console`: PsConsole): kotlin.String {
+         */ fun `psConsoleJson`(`console`: PsLinkedConsole): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_vi_translator_ffi_fn_func_ps_console_json(
     
         
-        FfiConverterTypePsConsole.lower(`console`),_status)
+        FfiConverterTypePsLinkedConsole.lower(`console`),_status)
 }
     )
     }
@@ -6796,8 +6796,8 @@ public object FfiConverterSequenceTypeXboxConsole: FfiConverterRustBuffer<List<X
 
         /**
          * Why linking failed, from chiaki's log lines of it (its only event for a failure is "failed").
-         */ fun `psLinkFailure`(`log`: List<kotlin.String>): PsLinkFailure {
-            return FfiConverterTypePsLinkFailure.lift(
+         */ fun `psLinkFailure`(`log`: List<kotlin.String>): PsLinkFailureKind {
+            return FfiConverterTypePsLinkFailureKind.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_vi_translator_ffi_fn_func_ps_link_failure(
     

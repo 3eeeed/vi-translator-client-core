@@ -68,7 +68,7 @@ pub fn ps_pin_of(typed: String) -> Option<u32> {
 
 /// Why linking failed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
-pub enum PsLinkFailure {
+pub enum PsLinkFailureKind {
     /// the PS5 answered but refused the PIN (wrong, or an old one: it changes each time Link Device opens)
     WrongPin,
     /// no PSN account ID, or the PS5 refused it
@@ -83,13 +83,13 @@ pub enum PsLinkFailure {
 
 /// Why linking failed, from chiaki's log lines of it (its only event for a failure is "failed").
 #[uniffi::export]
-pub fn ps_link_failure(log: Vec<String>) -> PsLinkFailure {
+pub fn ps_link_failure(log: Vec<String>) -> PsLinkFailureKind {
     match psn::link_failure(&log) {
-        psn::LinkFailure::WrongPin => PsLinkFailure::WrongPin,
-        psn::LinkFailure::Account => PsLinkFailure::Account,
-        psn::LinkFailure::ScreenClosed => PsLinkFailure::ScreenClosed,
-        psn::LinkFailure::NotFound => PsLinkFailure::NotFound,
-        psn::LinkFailure::Other => PsLinkFailure::Other,
+        psn::LinkFailure::WrongPin => PsLinkFailureKind::WrongPin,
+        psn::LinkFailure::Account => PsLinkFailureKind::Account,
+        psn::LinkFailure::ScreenClosed => PsLinkFailureKind::ScreenClosed,
+        psn::LinkFailure::NotFound => PsLinkFailureKind::NotFound,
+        psn::LinkFailure::Other => PsLinkFailureKind::Other,
     }
 }
 
@@ -101,7 +101,7 @@ pub fn ps_credential(regist_key: Vec<u8>) -> Option<u64> {
 
 /// The PS5 the app is linked with: Remote Play's keys for it, as linking gave them.
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
-pub struct PsConsole {
+pub struct PsLinkedConsole {
     pub host: String,
     pub nickname: String,
     /// 6 bytes
@@ -113,16 +113,16 @@ pub struct PsConsole {
 
 /// The console as the apps keep it (the desktop's ps5.json and Android's settings: base64 keys).
 #[uniffi::export]
-pub fn ps_console_json(console: PsConsole) -> String {
+pub fn ps_console_json(console: PsLinkedConsole) -> String {
     psn::Console::new(&console.host, &console.nickname, &console.mac, &console.regist_key, &console.rp_key).to_json()
 }
 
 /// A console kept as `ps_console_json` writes it; none if it's damaged.
 #[uniffi::export]
-pub fn ps_console_from_json(json: String) -> Option<PsConsole> {
+pub fn ps_console_from_json(json: String) -> Option<PsLinkedConsole> {
     let c = psn::Console::from_json(&json)?;
     let (regist_key, rp_key) = c.keys()?;
-    Some(PsConsole { mac: c.mac_bytes(), host: c.host, nickname: c.nickname, regist_key: regist_key.to_vec(), rp_key: rp_key.to_vec() })
+    Some(PsLinkedConsole { mac: c.mac_bytes(), host: c.host, nickname: c.nickname, regist_key: regist_key.to_vec(), rp_key: rp_key.to_vec() })
 }
 
 #[cfg(test)]
@@ -133,7 +133,7 @@ mod tests {
     fn a_console_comes_back_as_it_was_kept() {
         let mut k = vec![0u8; 16];
         k[..8].copy_from_slice(b"0123abcd");
-        let c = PsConsole { host: "192.168.1.20".into(), nickname: "PS5-123".into(), mac: vec![1, 2, 3, 4, 5, 6], regist_key: k.clone(), rp_key: vec![9; 16] };
+        let c = PsLinkedConsole { host: "192.168.1.20".into(), nickname: "PS5-123".into(), mac: vec![1, 2, 3, 4, 5, 6], regist_key: k.clone(), rp_key: vec![9; 16] };
         let j = ps_console_json(c.clone());
         assert!(j.contains("\"regist_key\":\"MDEyM2FiY2QAAAAAAAAAAA==\""), "{j}");
         assert_eq!(ps_console_from_json(j), Some(c));
@@ -148,6 +148,6 @@ mod tests {
         assert_eq!(ps_pin_of("1234 5678".into()), Some(12345678));
         assert_eq!(psn_code_in(format!("{}?code=abc", psn::REDIRECT)).as_deref(), Some("abc"));
         assert!(psn_login_url().starts_with("https://auth.api.sonyentertainmentnetwork.com/"));
-        assert_eq!(ps_link_failure(vec!["[E] Regist search failed".into()]), PsLinkFailure::NotFound);
+        assert_eq!(ps_link_failure(vec!["[E] Regist search failed".into()]), PsLinkFailureKind::NotFound);
     }
 }

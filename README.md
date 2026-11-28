@@ -178,7 +178,7 @@ saved sign-in), `SignInRefused`, `NotListed`, `NotReady`, `Refused(kind: XboxRef
 |---|---|
 | `xboxRequestCode(): XboxDeviceCode` | a code to type at `verificationUri` (microsoft.com/link); `intervalS`, `expiresInS` |
 | `xboxPollCode(deviceCode): XboxPoll` | one ask: `Pending`, `SlowDown` (+5 s), `Done(refreshToken)` (keep it), `Failed(reason)` |
-| `XboxAccount(refreshToken, XboxTokenListener)` | the saved sign-in; `onRefreshToken` gets each new refresh token to keep. `gamertag()`, `consoles(): List<XboxConsole>` (`id`, `name`, `kind`, `power`, `asleep`), `wake(consoleId)` |
+| `XboxAccount(refreshToken, XboxTokenListener)` | the saved sign-in; `onRefreshToken` gets each new refresh token to keep. `gamertag()`, `consoles(): List<XboxConsoleInfo>` (`id`, `name`, `kind`, `power`, `asleep`), `wake(consoleId)` |
 | `XboxSession(account, consoleId, resolution, tzMinutes)` | `prepare(): UInt` (login, wake, start, the console's sign-in; returns the keep-alive seconds), `exchangeSdp(offer): String` (the answer), `exchangeIce(mine): List<XboxCandidate>` (the console's, Teredo's IPv4 ones added, ready to add), `keepAlive()`, `stop()` (also ends a `prepare` still waiting) |
 | `xboxStereo(sdp)` | the offer as sent and set as the local description |
 | `xboxHandshake(cv)`, `xboxIsHandshakeAck(text)`, `xboxGreetings(installId, firstCv)` | the message channel |
@@ -196,8 +196,8 @@ What goes around each app's chiaki-ng (finding, linking, waking and streaming st
 | `psnAccount(code): PsnAccount` | `accountId` (8 bytes, base64: what linking needs) and `onlineId`; the token is dropped |
 | `psnAccountIdOf(userId)`, `psValidAccountId(id)` | an account number typed as the account ID; a typed account ID |
 | `psPinOf(typed): UInt?` | Link Device's 8-digit PIN ("1234 5678", any script's digits) |
-| `psLinkFailure(log): PsLinkFailure` | why linking failed, from chiaki's log: `WrongPin`, `Account`, `ScreenClosed`, `NotFound`, `Other` |
-| `psCredential(registKey)`, `psConsoleJson(console)`, `psConsoleFromJson(json)` | the wake-up number; the linked PS5 (`PsConsole`) as the apps keep it |
+| `psLinkFailure(log): PsLinkFailureKind` | why linking failed, from chiaki's log: `WrongPin`, `Account`, `ScreenClosed`, `NotFound`, `Other` |
+| `psCredential(registKey)`, `psConsoleJson(console)`, `psConsoleFromJson(json)` | the wake-up number; the linked PS5 (`PsLinkedConsole`) as the apps keep it |
 
 ## The Rust API (`core`)
 

@@ -1957,7 +1957,7 @@ public protocol XboxAccountProtocol: AnyObject, Sendable {
     /**
      * The consoles the account can stream from (from the first region that lists any).
      */
-    func consoles() throws  -> [XboxConsole]
+    func consoles() throws  -> [XboxConsoleInfo]
     
     /**
      * The account's gamertag (to show who is signed in).
@@ -2042,8 +2042,8 @@ public convenience init(refreshToken: String, listener: XboxTokenListener) {
     /**
      * The consoles the account can stream from (from the first region that lists any).
      */
-open func consoles()throws  -> [XboxConsole]  {
-    return try  FfiConverterSequenceTypeXboxConsole.lift(try rustCallWithError(FfiConverterTypeXboxError_lift) {
+open func consoles()throws  -> [XboxConsoleInfo]  {
+    return try  FfiConverterSequenceTypeXboxConsoleInfo.lift(try rustCallWithError(FfiConverterTypeXboxError_lift) {
         uniffiCallStatus in
     uniffi_vi_translator_ffi_fn_method_xboxaccount_consoles(
             self.uniffiCloneHandle(),uniffiCallStatus
@@ -2988,7 +2988,7 @@ public func FfiConverterTypeOcrWord_lower(_ value: OcrWord) -> RustBuffer {
 /**
  * The PS5 the app is linked with: Remote Play's keys for it, as linking gave them.
  */
-public struct PsConsole: Equatable, Hashable {
+public struct PsLinkedConsole: Equatable, Hashable {
     public var host: String
     public var nickname: String
     /**
@@ -3023,16 +3023,16 @@ public struct PsConsole: Equatable, Hashable {
 }
 
 #if compiler(>=6)
-extension PsConsole: Sendable {}
+extension PsLinkedConsole: Sendable {}
 #endif
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypePsConsole: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PsConsole {
+public struct FfiConverterTypePsLinkedConsole: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PsLinkedConsole {
         return
-            try PsConsole(
+            try PsLinkedConsole(
                 host: FfiConverterString.read(from: &buf), 
                 nickname: FfiConverterString.read(from: &buf), 
                 mac: FfiConverterData.read(from: &buf), 
@@ -3041,7 +3041,7 @@ public struct FfiConverterTypePsConsole: FfiConverterRustBuffer {
         )
     }
 
-    public static func write(_ value: PsConsole, into buf: inout [UInt8]) {
+    public static func write(_ value: PsLinkedConsole, into buf: inout [UInt8]) {
         FfiConverterString.write(value.host, into: &buf)
         FfiConverterString.write(value.nickname, into: &buf)
         FfiConverterData.write(value.mac, into: &buf)
@@ -3054,15 +3054,15 @@ public struct FfiConverterTypePsConsole: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypePsConsole_lift(_ buf: RustBuffer) throws -> PsConsole {
-    return try FfiConverterTypePsConsole.lift(buf)
+public func FfiConverterTypePsLinkedConsole_lift(_ buf: RustBuffer) throws -> PsLinkedConsole {
+    return try FfiConverterTypePsLinkedConsole.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypePsConsole_lower(_ value: PsConsole) -> RustBuffer {
-    return FfiConverterTypePsConsole.lower(value)
+public func FfiConverterTypePsLinkedConsole_lower(_ value: PsLinkedConsole) -> RustBuffer {
+    return FfiConverterTypePsLinkedConsole.lower(value)
 }
 
 
@@ -3576,7 +3576,7 @@ public func FfiConverterTypeXboxCandidate_lower(_ value: XboxCandidate) -> RustB
 /**
  * An Xbox the account can stream from.
  */
-public struct XboxConsole: Equatable, Hashable {
+public struct XboxConsoleInfo: Equatable, Hashable {
     /**
      * its server id
      */
@@ -3623,16 +3623,16 @@ public struct XboxConsole: Equatable, Hashable {
 }
 
 #if compiler(>=6)
-extension XboxConsole: Sendable {}
+extension XboxConsoleInfo: Sendable {}
 #endif
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypeXboxConsole: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> XboxConsole {
+public struct FfiConverterTypeXboxConsoleInfo: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> XboxConsoleInfo {
         return
-            try XboxConsole(
+            try XboxConsoleInfo(
                 id: FfiConverterString.read(from: &buf), 
                 name: FfiConverterString.read(from: &buf), 
                 kind: FfiConverterString.read(from: &buf), 
@@ -3641,7 +3641,7 @@ public struct FfiConverterTypeXboxConsole: FfiConverterRustBuffer {
         )
     }
 
-    public static func write(_ value: XboxConsole, into buf: inout [UInt8]) {
+    public static func write(_ value: XboxConsoleInfo, into buf: inout [UInt8]) {
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterString.write(value.kind, into: &buf)
@@ -3654,15 +3654,15 @@ public struct FfiConverterTypeXboxConsole: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeXboxConsole_lift(_ buf: RustBuffer) throws -> XboxConsole {
-    return try FfiConverterTypeXboxConsole.lift(buf)
+public func FfiConverterTypeXboxConsoleInfo_lift(_ buf: RustBuffer) throws -> XboxConsoleInfo {
+    return try FfiConverterTypeXboxConsoleInfo.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeXboxConsole_lower(_ value: XboxConsole) -> RustBuffer {
-    return FfiConverterTypeXboxConsole.lower(value)
+public func FfiConverterTypeXboxConsoleInfo_lower(_ value: XboxConsoleInfo) -> RustBuffer {
+    return FfiConverterTypeXboxConsoleInfo.lower(value)
 }
 
 
@@ -4023,7 +4023,7 @@ public func FfiConverterTypePairError_lower(_ value: PairError) -> RustBuffer {
  * Why linking failed.
  */
 
-public enum PsLinkFailure: Equatable, Hashable {
+public enum PsLinkFailureKind: Equatable, Hashable {
     
     /**
      * the PS5 answered but refused the PIN (wrong, or an old one: it changes each time Link Device opens)
@@ -4053,16 +4053,16 @@ public enum PsLinkFailure: Equatable, Hashable {
 }
 
 #if compiler(>=6)
-extension PsLinkFailure: Sendable {}
+extension PsLinkFailureKind: Sendable {}
 #endif
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypePsLinkFailure: FfiConverterRustBuffer {
-    typealias SwiftType = PsLinkFailure
+public struct FfiConverterTypePsLinkFailureKind: FfiConverterRustBuffer {
+    typealias SwiftType = PsLinkFailureKind
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PsLinkFailure {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PsLinkFailureKind {
         let variant: Int32 = try readInt(&buf)
         switch variant {
         
@@ -4080,7 +4080,7 @@ public struct FfiConverterTypePsLinkFailure: FfiConverterRustBuffer {
         }
     }
 
-    public static func write(_ value: PsLinkFailure, into buf: inout [UInt8]) {
+    public static func write(_ value: PsLinkFailureKind, into buf: inout [UInt8]) {
         switch value {
         
         
@@ -4111,15 +4111,15 @@ public struct FfiConverterTypePsLinkFailure: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypePsLinkFailure_lift(_ buf: RustBuffer) throws -> PsLinkFailure {
-    return try FfiConverterTypePsLinkFailure.lift(buf)
+public func FfiConverterTypePsLinkFailureKind_lift(_ buf: RustBuffer) throws -> PsLinkFailureKind {
+    return try FfiConverterTypePsLinkFailureKind.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypePsLinkFailure_lower(_ value: PsLinkFailure) -> RustBuffer {
-    return FfiConverterTypePsLinkFailure.lower(value)
+public func FfiConverterTypePsLinkFailureKind_lower(_ value: PsLinkFailureKind) -> RustBuffer {
+    return FfiConverterTypePsLinkFailureKind.lower(value)
 }
 
 
@@ -4535,8 +4535,8 @@ fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterOptionTypePsConsole: FfiConverterRustBuffer {
-    typealias SwiftType = PsConsole?
+fileprivate struct FfiConverterOptionTypePsLinkedConsole: FfiConverterRustBuffer {
+    typealias SwiftType = PsLinkedConsole?
 
     public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
         guard let value = value else {
@@ -4544,13 +4544,13 @@ fileprivate struct FfiConverterOptionTypePsConsole: FfiConverterRustBuffer {
             return
         }
         writeInt(&buf, Int8(1))
-        FfiConverterTypePsConsole.write(value, into: &buf)
+        FfiConverterTypePsLinkedConsole.write(value, into: &buf)
     }
 
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
-        case 1: return try FfiConverterTypePsConsole.read(from: &buf)
+        case 1: return try FfiConverterTypePsLinkedConsole.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -4834,23 +4834,23 @@ fileprivate struct FfiConverterSequenceTypeXboxCandidate: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterSequenceTypeXboxConsole: FfiConverterRustBuffer {
-    typealias SwiftType = [XboxConsole]
+fileprivate struct FfiConverterSequenceTypeXboxConsoleInfo: FfiConverterRustBuffer {
+    typealias SwiftType = [XboxConsoleInfo]
 
-    public static func write(_ value: [XboxConsole], into buf: inout [UInt8]) {
+    public static func write(_ value: [XboxConsoleInfo], into buf: inout [UInt8]) {
         let len = Int32(value.count)
         writeInt(&buf, len)
         for item in value {
-            FfiConverterTypeXboxConsole.write(item, into: &buf)
+            FfiConverterTypeXboxConsoleInfo.write(item, into: &buf)
         }
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [XboxConsole] {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [XboxConsoleInfo] {
         let len: Int32 = try readInt(&buf)
-        var seq = [XboxConsole]()
+        var seq = [XboxConsoleInfo]()
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeXboxConsole.read(from: &buf))
+            seq.append(try FfiConverterTypeXboxConsoleInfo.read(from: &buf))
         }
         return seq
     }
@@ -4878,8 +4878,8 @@ public func languages() -> [Language]  {
 /**
  * A console kept as `ps_console_json` writes it; none if it's damaged.
  */
-public func psConsoleFromJson(json: String) -> PsConsole?  {
-    return try!  FfiConverterOptionTypePsConsole.lift(try! rustCall() {
+public func psConsoleFromJson(json: String) -> PsLinkedConsole?  {
+    return try!  FfiConverterOptionTypePsLinkedConsole.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_vi_translator_ffi_fn_func_ps_console_from_json(
         FfiConverterString.lower(json),uniffiCallStatus
@@ -4889,11 +4889,11 @@ public func psConsoleFromJson(json: String) -> PsConsole?  {
 /**
  * The console as the apps keep it (the desktop's ps5.json and Android's settings: base64 keys).
  */
-public func psConsoleJson(console: PsConsole) -> String  {
+public func psConsoleJson(console: PsLinkedConsole) -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_vi_translator_ffi_fn_func_ps_console_json(
-        FfiConverterTypePsConsole_lower(console),uniffiCallStatus
+        FfiConverterTypePsLinkedConsole_lower(console),uniffiCallStatus
     )
 })
 }
@@ -4911,8 +4911,8 @@ public func psCredential(registKey: Data) -> UInt64?  {
 /**
  * Why linking failed, from chiaki's log lines of it (its only event for a failure is "failed").
  */
-public func psLinkFailure(log: [String]) -> PsLinkFailure  {
-    return try!  FfiConverterTypePsLinkFailure_lift(try! rustCall() {
+public func psLinkFailure(log: [String]) -> PsLinkFailureKind  {
+    return try!  FfiConverterTypePsLinkFailureKind_lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_vi_translator_ffi_fn_func_ps_link_failure(
         FfiConverterSequenceString.lower(log),uniffiCallStatus
@@ -5183,16 +5183,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_vi_translator_ffi_checksum_func_languages() != 48246) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_vi_translator_ffi_checksum_func_ps_console_from_json() != 14881) {
+    if (uniffi_vi_translator_ffi_checksum_func_ps_console_from_json() != 58671) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_vi_translator_ffi_checksum_func_ps_console_json() != 57923) {
+    if (uniffi_vi_translator_ffi_checksum_func_ps_console_json() != 11706) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_vi_translator_ffi_checksum_func_ps_credential() != 37303) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_vi_translator_ffi_checksum_func_ps_link_failure() != 35065) {
+    if (uniffi_vi_translator_ffi_checksum_func_ps_link_failure() != 9787) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_vi_translator_ffi_checksum_func_ps_pin_of() != 24684) {
@@ -5366,7 +5366,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_vi_translator_ffi_checksum_method_textrecognizer_max_dimension() != 38946) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_vi_translator_ffi_checksum_method_xboxaccount_consoles() != 31720) {
+    if (uniffi_vi_translator_ffi_checksum_method_xboxaccount_consoles() != 48822) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_vi_translator_ffi_checksum_method_xboxaccount_gamertag() != 36970) {

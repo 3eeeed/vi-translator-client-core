@@ -158,7 +158,7 @@ pub trait XboxTokenListener: Send + Sync {
 
 /// An Xbox the account can stream from.
 #[derive(uniffi::Record, Clone, Debug)]
-pub struct XboxConsole {
+pub struct XboxConsoleInfo {
     /// its server id
     pub id: String,
     pub name: String,
@@ -191,14 +191,14 @@ impl XboxAccount {
     }
 
     /// The consoles the account can stream from (from the first region that lists any).
-    pub fn consoles(&self) -> Result<Vec<XboxConsole>> {
+    pub fn consoles(&self) -> Result<Vec<XboxConsoleInfo>> {
         let list = RT.block_on(async {
             let login = self.account.streaming().await?;
             home::Home::new(login, 1080)?.consoles().await
         })?;
         Ok(list
             .into_iter()
-            .map(|c| XboxConsole { asleep: c.asleep(), id: c.id, name: c.name, kind: c.kind, power: c.power })
+            .map(|c| XboxConsoleInfo { asleep: c.asleep(), id: c.id, name: c.name, kind: c.kind, power: c.power })
             .collect())
     }
 
