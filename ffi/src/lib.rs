@@ -25,6 +25,8 @@ use vi_translator_core::{Paths, Sink, langs, sync, tv};
 
 uniffi::setup_scaffolding!();
 
+pub mod ui;
+
 // ------------------------------------------------------------------------------------- what the app supplies
 
 /// A word the app's text recognizer read, in the picture it was given (pixels).
@@ -434,8 +436,11 @@ impl Engine {
     /// `config_json`), e.g. `{"target_lang": "fr", "engine": "deepl", "deepl_key": "…"}`. Saved.
     pub fn update_config(&self, patch: String) -> Result<(), CoreError> {
         let patch: serde_json::Value = serde_json::from_str(&patch).map_err(failed)?;
-        let serde_json::Value::Object(patch) = patch else { return Err(failed("not a JSON object")) };
+        let serde_json::Value::Object(mut patch) = patch else { return Err(failed("not a JSON object")) };
         let mut c = self.cfg.lock().unwrap();
+        // (within the menus' ranges and choices: settings_schema.rs)
+        let app = if cfg!(target_os = "ios") { "ios" } else { "android" };
+        vi_translator_core::settings_schema::clean_patch(&mut patch, vi_translator_core::phrases::Platform::from_name(app));
         let mut v = serde_json::to_value(&*c).map_err(failed)?;
         if let Some(o) = v.as_object_mut() {
             o.extend(patch);
