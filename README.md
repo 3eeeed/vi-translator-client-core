@@ -18,6 +18,7 @@ Two crates, and the shared files:
 | `ffi/` — `vi-translator-ffi` | the phone API through [UniFFI](https://mozilla.github.io/uniffi-rs) 0.32 (Kotlin, Swift); builds `libvi_translator_ffi.so` / `.a` | the phone apps |
 | `web/` | the TV page, the "Live translations" page, their scripts, fonts and interface translations (`i18n/`) | served by the core (`tv_server`); the desktop copies them into its window's files when it builds |
 | `pages/`, `game-icons/` | the game pages script and the button icons | the core |
+| `phrases/` | the phone apps' interface phrases (`phone/`, and each app's own: `android/`, `ios/`), keyed by the English phrase as `web/i18n/` | the core (`ui_phrases`) |
 
 The host supplies the picture and a text recognizer (ML Kit, Apple Vision; on the desktop the
 system's OCR). The core does the rest: reading each area a few ways and keeping the best reading,
@@ -165,6 +166,21 @@ frame given to `processFrame`). A change from the page is saved and told as the 
 | `memoryClear()` | forget what the translation memory learned (the downloaded reviewed translations stay) |
 | `fontList(): List<String>` | the font families bundled with the pages (Lalezar, Changa, Cairo, Tajawal, Noto Sans Arabic …): what an area's `font_family` can be |
 
+### The interface: phrases, fonts, the settings menus
+
+One source for every app's words and settings screens (no `Engine` needed: they can be read before
+it starts):
+
+| call | what |
+|---|---|
+| `uiLanguages(): List<UiLanguage>` | the interface languages (`code`, own `name`, `rtl`), English first: `web/i18n.js`'s list |
+| `uiPhrases(lang, platform): String` | the interface phrases as a JSON object keyed by the English phrase: the desktop's dictionary (`web/i18n/<lang>.js`), then the phone apps' (`phrases/phone/`) and the app's own (`phrases/android/`, `phrases/ios/`); `platform` is `"android"` or `"ios"`. A phrase it doesn't have stays English. |
+| `uiFontFiles(): List<String>`, `uiFont(file): ByteArray?` | the fonts bundled with the pages (`web/fonts`, already in the library for the TV page): the apps draw with these instead of copies of their own |
+| `settingsSchema(platform): String` | the settings menus described (`src/settings_schema.rs`): sections of items (`key`, `kind`, English `label` and `help`, range, choices, default, when it shows), the translation services, a read area's choices, the bundled fonts, the snapshot services, What's translated's words. Resolved for the app: what it doesn't show is left out, its own wording and ranges applied. |
+
+`updateConfig` keeps a patch within the schema's ranges and choices (`settings_schema::clean_patch`).
+The desktop's window gets the same schema from its `settings_schema` command.
+
 ## The Rust API (`core`)
 
 For the desktop and any Rust host:
@@ -182,6 +198,7 @@ For the desktop and any Rust host:
   its own home-network page server with `route`), `lan_page::LivePage` (the live page's routes;
   `info`), `net` (HTTP helpers, `lan_ip`).
 - `snapshot::{now, make}`: snapshots (`Tools` takes the host's OCR as a function).
+- `phrases` (the interface phrases and fonts), `settings_schema` (the settings menus, `clean_patch`).
 - `config`, `langs`, `memory`, `translate`, `pagescript`, `screens`, `speaker`, `phrasebook`,
   `game_icons`: as they were in the desktop app.
 

@@ -544,6 +544,33 @@ RustBuffer uniffi_vi_translator_ffi_fn_func_languages(RustCallStatus *_Nonnull o
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_SETTINGS_SCHEMA
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_SETTINGS_SCHEMA
+RustBuffer uniffi_vi_translator_ffi_fn_func_settings_schema(RustBuffer platform, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_UI_FONT
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_UI_FONT
+RustBuffer uniffi_vi_translator_ffi_fn_func_ui_font(RustBuffer file, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_UI_FONT_FILES
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_UI_FONT_FILES
+RustBuffer uniffi_vi_translator_ffi_fn_func_ui_font_files(RustCallStatus *_Nonnull out_status
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_UI_LANGUAGES
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_UI_LANGUAGES
+RustBuffer uniffi_vi_translator_ffi_fn_func_ui_languages(RustCallStatus *_Nonnull out_status
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_UI_PHRASES
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_UI_PHRASES
+RustBuffer uniffi_vi_translator_ffi_fn_func_ui_phrases(RustBuffer lang, RustBuffer platform, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_FFI_VI_TRANSLATOR_FFI_RUSTBUFFER_ALLOC
 #define UNIFFI_FFIDEF_FFI_VI_TRANSLATOR_FFI_RUSTBUFFER_ALLOC
 RustBuffer ffi_vi_translator_ffi_rustbuffer_alloc(uint64_t size, RustCallStatus *_Nonnull out_status
@@ -813,6 +840,36 @@ uint16_t uniffi_vi_translator_ffi_checksum_func_core_version(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_LANGUAGES
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_LANGUAGES
 uint16_t uniffi_vi_translator_ffi_checksum_func_languages(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_SETTINGS_SCHEMA
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_SETTINGS_SCHEMA
+uint16_t uniffi_vi_translator_ffi_checksum_func_settings_schema(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_UI_FONT
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_UI_FONT
+uint16_t uniffi_vi_translator_ffi_checksum_func_ui_font(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_UI_FONT_FILES
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_UI_FONT_FILES
+uint16_t uniffi_vi_translator_ffi_checksum_func_ui_font_files(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_UI_LANGUAGES
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_UI_LANGUAGES
+uint16_t uniffi_vi_translator_ffi_checksum_func_ui_languages(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_UI_PHRASES
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_UI_PHRASES
+uint16_t uniffi_vi_translator_ffi_checksum_func_ui_phrases(void
     
 );
 #endif
