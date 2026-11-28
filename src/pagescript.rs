@@ -448,12 +448,9 @@ impl Pages {
                 let call: Function = ctx.globals().get("__call")?;
                 let out = call.call((id, func, arg.to_string())).map_err(|e| js_error(&ctx, e));
                 // promise jobs an async helper left behind (the answer itself can't be one): run them
-                // now, within the time limit, rather than let them pile up
-                for _ in 0..16 {
-                    if !ctx.execute_pending_job() {
-                        break;
-                    }
-                }
+                // now, within the time limit (a chain of them that goes on is stopped by it), rather than
+                // let them pile up; a job that fails is dropped with its error
+                let _ = ctx.drain_jobs();
                 out
             })
         });
@@ -1558,6 +1555,55 @@ mod tests {
         assert!(t.elapsed().as_millis() < 2000, "stopped after {} ms", t.elapsed().as_millis());
         // and the engine still works afterwards
         assert!(p.call("loop", "nothing", &f, None, &serde_json::Value::Null).is_null());
+    }
+
+    /// A script stopped by its time limit at any point leaves the engine sound. QuickJS-ng before
+    /// rquickjs 0.15 freed `Array.prototype.find`'s last element a second time when the limit struck
+    /// between two elements: a later call then crashed on the freed object (TestFlight: an iPhone X,
+    /// slow enough to hit the limit in the pause menu's `rows.find`). Here the stop comes at every
+    /// check in turn, not by the clock.
+    #[test]
+    fn a_script_stopped_at_any_point_leaves_the_engine_sound() {
+        use std::sync::atomic::AtomicI64;
+        let rt = Runtime::new().unwrap();
+        let checks = Arc::new(AtomicI64::new(i64::MAX));
+        let c = checks.clone();
+        // (stops at the n-th time QuickJS asks)
+        rt.set_interrupt_handler(Some(Box::new(move || c.fetch_sub(1, Ordering::Relaxed) == 1)));
+        let ctx = Context::full(&rt).unwrap();
+        ctx.with(|ctx| {
+            ctx.eval::<(), _>(
+                r#"
+                var kept = [];
+                function step() {
+                  const rows = [];
+                  for (let i = 0; i < 24; i++) rows.push({ y0: i, y1: i + 3, ws: [{ h: i }] });
+                  rows.find((r) => r.y1 - r.y0 > 100);
+                  rows.findLast((r) => r.y1 - r.y0 > 100);
+                  rows.findIndex((r) => r.y1 - r.y0 > 100);
+                  rows.map((r) => r.ws).filter((w) => w.length).some((w) => w[0].h > 100);
+                  rows.reduce((a, r) => a + r.y0, 0);
+                  kept.push(rows);
+                  if (kept.length > 30) kept.shift();
+                }
+                "#,
+            )
+            .unwrap()
+        });
+        for n in (1..300).cycle().take(30_000) {
+            checks.store(n, Ordering::Relaxed);
+            ctx.with(|ctx| {
+                let step: Function = ctx.globals().get("step").unwrap();
+                let _ = step.call::<_, ()>(());
+                let _ = ctx.catch();
+            });
+        }
+        // the arrays kept are freed now (a freed element would crash here)
+        checks.store(i64::MAX, Ordering::Relaxed);
+        ctx.with(|ctx| {
+            let _: () = ctx.eval("kept = []; step(); kept.length").map(|_: i32| ()).unwrap();
+        });
+        rt.run_gc();
     }
 
     #[test]
