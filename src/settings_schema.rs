@@ -194,6 +194,44 @@ fn preview() -> Value {
     ])
 }
 
+/// Streaming: Remote Play's stream from the PS5 or the Xbox, in every app (config.rs's `stream_*`).
+/// Each one's default is how the stream worked before these settings. The numbers are
+/// `config::STREAM_*`, which `Config::normalize` keeps to.
+fn streaming() -> Value {
+    let num = |v: u32, unit: &str| json!({ "value": v, "label": format!("{v}{unit}") });
+    let resolutions: Vec<Value> = crate::config::STREAM_RESOLUTIONS.iter().map(|&r| num(r, "p")).collect();
+    let fps: Vec<Value> = crate::config::STREAM_FPS.iter().map(|&f| num(f, " fps")).collect();
+    let bitrates: Vec<Value> = crate::config::STREAM_BITRATES
+        .iter()
+        .map(|&b| if b == 0 { json!({ "value": 0, "label": "Automatic" }) } else { num(b, " kbps") })
+        .collect();
+    let read: Vec<Value> = crate::config::STREAM_READ_FPS
+        .iter()
+        .map(|&f| if f == 0 { json!({ "value": 0, "label": "Same as the capture rate" }) } else { num(f, " fps") })
+        .collect();
+    json!([
+        { "key": "stream_resolution", "kind": "select", "label": "Stream resolution", "options": resolutions,
+          "help": "The picture the console sends (PS5 and Xbox). The stream starts again when it changes." },
+        { "key": "stream_fps", "kind": "select", "label": "Stream frame rate", "options": fps,
+          "help": "PS5 only. 30 halves the work of the network and the decoder." },
+        { "key": "stream_bitrate_kbps", "kind": "select", "label": "Stream bitrate", "options": bitrates,
+          "help": "PS5 only. Automatic: 15000 kbps at 1080p, 10000 at 720p. Lower helps on a weak Wi-Fi." },
+        { "key": "stream_codec", "kind": "select", "label": "Video codec", "options": opts(&[("h264", "H.264"), ("h265", "H.265 (HEVC)")]),
+          "help": "PS5 only. H.265 is sharper at the same bitrate but needs hardware decoding; without it the stream is H.264." },
+        { "key": "stream_decoder", "kind": "select", "label": "Video decoder", "options": opts(&[("software", "Software (CPU)"), ("hardware", "Hardware (GPU)")]),
+          "default": "software", "for": { "phone": { "default": "hardware" } },
+          "help": "Hardware decoding uses the graphics chip: less work for the CPU, and needed for H.265. If it can't start, software decoding is used." },
+        { "key": "stream_read_fps", "kind": "select", "label": "Stream frames converted for reading text (per second)", "options": read,
+          "help": "Fewer conversions leave the CPU more time. The preview keeps its own rate." },
+        { "key": "stream_threaded", "kind": "check", "label": "Convert the picture on a separate thread",
+          "help": "The stream's own thread only hands each picture over; a slow step skips a picture instead of holding up the stream." },
+        { "key": "stream_fast_recovery", "kind": "check", "label": "Ask for a new keyframe right after a loss",
+          "help": "After lost or damaged frames the picture recovers sooner, for a short burst of extra data." },
+        { "key": "stream_stats", "kind": "check", "label": "Show stream statistics on the preview",
+          "help": "Frames received, decoded and shown per second, decoding time, lost and bad frames, bitrate, size and codec." },
+    ])
+}
+
 /// Show on → Live translations on other devices (the home-network page, lan_page.rs).
 fn sharing() -> Value {
     json!([
@@ -272,6 +310,7 @@ fn raw() -> Value {
             section("snapshot", Some("Snapshot service"), "config", snapshot()),
             section("preview", Some("Preview"), "config", preview()),
             section("sharing", Some("Live translations on other devices"), "config", sharing()),
+            section("streaming", Some("Streaming"), "config", streaming()),
         ],
         "engines": engines(),
         "placements": opts(&[
@@ -564,8 +603,9 @@ mod tests {
                         words.extend(i[k].as_str().map(String::from));
                     }
                     for o in i["options"].as_array().into_iter().flatten() {
-                        // (numbers and the dialects' own names are shown as they are)
-                        if let Some(l) = o["label"].as_str().filter(|l| !l.ends_with(" ms") && i["key"] != "dialect") {
+                        // (numbers, the dialects' and the codecs' own names are shown as they are)
+                        let shown_as_is = |l: &str| l.ends_with(" ms") || l.starts_with(|c: char| c.is_ascii_digit()) || i["key"] == "dialect" || i["key"] == "stream_codec";
+                        if let Some(l) = o["label"].as_str().filter(|l| !shown_as_is(l)) {
                             words.push(l.to_string());
                         }
                     }
@@ -593,6 +633,38 @@ mod tests {
             let missing: Vec<&String> = words.iter().filter(|w| !d.contains_key(*w) && !brands.contains(&w.as_str())).collect();
             assert!(missing.is_empty(), "{p:?}: not in the Arabic dictionaries: {missing:#?}");
         }
+    }
+
+    /// Streaming is on every app, each setting's default is how the stream was before it (the phones'
+    /// decoder their system's, on the graphics chip), and its choices are what the core keeps to.
+    #[test]
+    fn streaming_defaults_are_the_old_behaviour() {
+        for p in [Platform::Desktop, Platform::Android, Platform::Ios] {
+            let s = schema(p);
+            let keys: Vec<&str> = items(&s, "streaming").iter().map(|i| i["key"].as_str().unwrap()).collect();
+            assert_eq!(
+                keys,
+                ["stream_resolution", "stream_fps", "stream_bitrate_kbps", "stream_codec", "stream_decoder", "stream_read_fps", "stream_threaded", "stream_fast_recovery", "stream_stats"],
+                "{p:?}"
+            );
+            let d = |k: &str| item(&s, "streaming", k)["default"].clone();
+            assert_eq!((d("stream_resolution"), d("stream_fps"), d("stream_bitrate_kbps"), d("stream_read_fps")), (json!(1080), json!(60), json!(0), json!(0)));
+            assert_eq!(d("stream_codec"), "h264");
+            assert_eq!((d("stream_threaded"), d("stream_fast_recovery"), d("stream_stats")), (json!(false), json!(false), json!(false)));
+            assert_eq!(d("stream_decoder"), if p.is_phone() { "hardware" } else { "software" });
+            let values = |k: &str| item(&s, "streaming", k)["options"].as_array().unwrap().iter().map(|o| o["value"].as_u64().unwrap() as u32).collect::<Vec<_>>();
+            assert_eq!(values("stream_bitrate_kbps"), crate::config::STREAM_BITRATES);
+            assert_eq!(values("stream_read_fps"), crate::config::STREAM_READ_FPS);
+            assert_eq!(values("stream_fps"), crate::config::STREAM_FPS);
+            assert_eq!(values("stream_resolution"), crate::config::STREAM_RESOLUTIONS);
+        }
+        let mut patch: Map<String, Value> = serde_json::from_value(json!({
+            "stream_codec": "av1", "stream_decoder": "hardware", "stream_bitrate_kbps": 7000, "stream_fps": 30, "stream_threaded": 1, "stream_resolution": 720
+        }))
+        .unwrap();
+        clean_patch(&mut patch, Platform::Ios);
+        assert!(!patch.contains_key("stream_codec") && !patch.contains_key("stream_bitrate_kbps") && !patch.contains_key("stream_threaded"), "not a choice / not a switch");
+        assert_eq!((patch["stream_decoder"].as_str(), patch["stream_fps"].as_u64(), patch["stream_resolution"].as_u64()), (Some("hardware"), Some(30), Some(720)));
     }
 
     #[test]
