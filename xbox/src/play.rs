@@ -163,11 +163,11 @@ impl Drop for Player {
 }
 
 /// H.264 to pictures on a thread of its own (a 1080p frame takes a few ms on the CPU).
-fn decoder_thread(h: Handle, screen: Arc<dyn Screen>, frames: Receiver<Bytes>) {
+fn decoder_thread(stream: Handle, screen: Arc<dyn Screen>, frames: Receiver<Bytes>) {
     use openh264::formats::YUVSource;
     let mut dec = match openh264::decoder::Decoder::new() {
         Ok(d) => d,
-        Err(e) => return h.fail(format!("video decoder: {e}")),
+        Err(e) => return stream.fail(format!("video decoder: {e}")),
     };
     while let Ok(first) = frames.recv() {
         // (behind: every frame is decoded, as the decoder needs them all since the last whole
@@ -189,12 +189,12 @@ fn decoder_thread(h: Handle, screen: Arc<dyn Screen>, frames: Receiver<Bytes>) {
                         y_stride: ys,
                         uv_stride: us,
                     };
-                    h.picture();
+                    stream.picture();
                     screen.frame(f);
                 }
                 Ok(_) => {}
                 Err(e) => {
-                    h.bad_picture();
+                    stream.bad_picture();
                     screen.log(3, &format!("video: {e}"));
                 }
             }
