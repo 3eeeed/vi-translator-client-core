@@ -338,6 +338,11 @@ void uniffi_vi_translator_ffi_fn_free_engine(uint64_t handle, RustCallStatus *_N
 uint64_t uniffi_vi_translator_ffi_fn_constructor_engine_new(RustBuffer data_dir, RustBuffer db_dir, uint64_t recognizer, uint64_t listener, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_ADOPT_STREAM_RESOLUTIONS
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_ADOPT_STREAM_RESOLUTIONS
+void uniffi_vi_translator_ffi_fn_method_engine_adopt_stream_resolutions(uint64_t ptr, uint32_t ps5, uint32_t xbox, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_CONFIG_JSON
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_CONFIG_JSON
 RustBuffer uniffi_vi_translator_ffi_fn_method_engine_config_json(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -1347,6 +1352,12 @@ uint16_t uniffi_vi_translator_ffi_checksum_func_xbox_request_code(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_XBOX_STEREO
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_XBOX_STEREO
 uint16_t uniffi_vi_translator_ffi_checksum_func_xbox_stereo(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_ADOPT_STREAM_RESOLUTIONS
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_ADOPT_STREAM_RESOLUTIONS
+uint16_t uniffi_vi_translator_ffi_checksum_method_engine_adopt_stream_resolutions(void
     
 );
 #endif
