@@ -7,6 +7,7 @@
 //!   device; no password page in the app), and the Xbox tokens made from it.
 //! - [`home`]: the account's consoles and a stream session's steps on Microsoft's servers (start,
 //!   wait for the console, the WebRTC offer and network candidates, keep-alive, stop).
+//! - [`focus`]: the stream paused while the console shows Home (so games keep HDR and Atmos).
 //! - [`session`]: those steps in order, up to the console being ready for the peer, and the swap of
 //!   network candidates (each app's peer then connects).
 //! - [`input`]: the data channels' messages and the input channel's binary packets.
@@ -18,6 +19,7 @@
 //! Tokens are never logged; the caller keeps only Microsoft's refresh token.
 
 pub mod auth;
+pub mod focus;
 pub mod home;
 pub mod input;
 pub mod session;
