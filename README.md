@@ -1,15 +1,23 @@
 # vi-translator-core
 
-VI Translator's reading and translating, taken out of the desktop app so the phone apps (Android,
-iOS) and, later, the Android TV app's own streaming mode run the same code. The desktop app
-(`src-tauri`) is built on it too: what it reads, translates and shows is exactly what the core does.
+VI Translator's shared client code: the reading and translating, the game pages, the TV protocol and
+the pages it serves, used by every client app: the desktop app
+([vi-translator-desktop](https://github.com/vi-translator/vi-translator-desktop), as the `core`
+submodule), Android ([vi-translator-android](https://github.com/vi-translator/vi-translator-android))
+and iOS ([vi-translator-ios](https://github.com/vi-translator/vi-translator-ios)), which pin a commit
+of it in `core.ref`. What each app reads, translates and shows is exactly what this code does.
 
-Two crates:
+It was the desktop repository's `core/` folder up to desktop a54e8a9 (its history came with it); the
+shared web pages (`web/`) were the desktop's `ui/` files of the same names.
+
+Two crates, and the shared files:
 
 | crate | what | used by |
 |---|---|---|
-| `core/` — `vi-translator-core` | the logic, a plain Rust library: no Tauri, no OCR engine, no capture | the desktop app, `core/ffi` |
-| `core/ffi/` — `vi-translator-ffi` | the phone API through [UniFFI](https://mozilla.github.io/uniffi-rs) 0.32 (Kotlin, Swift); builds `libvi_translator_ffi.so` / `.a` | the phone apps |
+| `.` — `vi-translator-core` | the logic, a plain Rust library: no Tauri, no OCR engine, no capture | the desktop app, `ffi` |
+| `ffi/` — `vi-translator-ffi` | the phone API through [UniFFI](https://mozilla.github.io/uniffi-rs) 0.32 (Kotlin, Swift); builds `libvi_translator_ffi.so` / `.a` | the phone apps |
+| `web/` | the TV page, the "Live translations" page, their scripts, fonts and interface translations (`i18n/`) | served by the core (`tv_server`); the desktop copies them into its window's files when it builds |
+| `pages/`, `game-icons/` | the game pages script and the button icons | the core |
 
 The host supplies the picture and a text recognizer (ML Kit, Apple Vision; on the desktop the
 system's OCR). The core does the rest: reading each area a few ways and keeping the best reading,
@@ -22,11 +30,11 @@ A phone running this is a "PC" to the existing TV apps (Android TV, LG webOS, Sa
 finds and pairs TVs, and serves them `/tv`, `/tv.json` and `/tv/forget` as the desktop does. The TV
 apps need no change.
 
-## The phone API (`core/ffi`)
+## The phone API (`ffi`)
 
-Generated bindings are checked in: `core/bindings/kotlin/app/vitranslator/core/vi_translator_ffi.kt`
+Generated bindings are checked in: `bindings/kotlin/app/vitranslator/core/vi_translator_ffi.kt`
 (package `app.vitranslator.core`; needs JNA 5.x on Android: `net.java.dev.jna:jna:<version>@aar`) and
-`core/bindings/swift/` (module `ViTranslatorCore`). Names below are Kotlin's; Swift's are the same.
+`bindings/swift/` (module `ViTranslatorCore`). Names below are Kotlin's; Swift's are the same.
 Every call can block (files, network, the reading): call them off the main thread.
 
 ### Starting
@@ -138,7 +146,7 @@ per run, never saved, and isn't among the connected TVs. None while the server i
 
 ### The live page (other devices on the home network)
 
-The desktop's "Live translations on other devices" page (`ui/live.html`, with its interface
+The desktop's "Live translations on other devices" page (`web/live.html`, with its interface
 languages), served by the same server while the settings' `lan_page` is on (`updateConfig`):
 `/` and `/live.json` (the recent lines), and — when the settings allow it — `POST /control`
 (`lan_control`: "Allow changes from that page": overlays, live translations, the language, the
@@ -181,9 +189,9 @@ The version is the workspace's (the app's): pages scripts' `// requires-app:` co
 
 ## Building
 
-The workspace (top `Cargo.toml`) has `src-tauri`, `core` and `core/ffi`; `cargo build` / `cargo
-test` at the top build and test the desktop app and the core. `cargo test -p vi-translator-ffi`
-runs the phone API's end-to-end test (a stand-in recognizer).
+The workspace (top `Cargo.toml`) has the core and `ffi`; `cargo test --workspace` tests both
+(`-p vi-translator-ffi` runs the phone API's end-to-end test with a stand-in recognizer). The desktop
+app builds it as a path dependency from its `core` submodule.
 
 ### Android (`.so` for `arm64-v8a`, `armeabi-v7a`, `x86_64`)
 
@@ -212,7 +220,7 @@ certificates against Mozilla's roots (bundled), not the system's store.
 
 On a Mac: `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`, set
 `IPHONEOS_DEPLOYMENT_TARGET=15.0` (so Rust and the C parts are built for the same iOS), then as
-`.github/workflows/core-mobile.yml` does (job `ios`): build both targets with the SDK as bindgen's
+`.github/workflows/ci.yml` does (job `ios`): build both targets with the SDK as bindgen's
 sysroot, generate the Swift bindings, `xcodebuild -create-xcframework` with the header and
 `module.modulemap`. The workflow uploads `ViTranslatorCore.xcframework` + `ViTranslatorCore.swift`
 (and, job `android`, the `.so` files with the Kotlin bindings) as build artifacts.
@@ -222,11 +230,11 @@ sysroot, generate the Swift bindings, `xcodebuild -create-xcframework` with the 
 ```sh
 cargo build -p vi-translator-ffi
 cargo run -p vi-translator-ffi --features bindgen --bin uniffi-bindgen -- generate \
-  --library target/debug/vi_translator_ffi.dll --language kotlin --out-dir core/bindings/kotlin --no-format
-# --language swift --out-dir core/bindings/swift; the library is libvi_translator_ffi.so / .dylib elsewhere
+  --library target/debug/vi_translator_ffi.dll --language kotlin --out-dir bindings/kotlin --no-format
+# --language swift --out-dir bindings/swift; the library is libvi_translator_ffi.so / .dylib elsewhere
 ```
 
-Package and module names: `core/ffi/uniffi.toml`.
+Package and module names: `ffi/uniffi.toml`.
 
 ## Licence
 
