@@ -10,11 +10,13 @@ of it in `core.ref`. What each app reads, translates and shows is exactly what t
 It was the desktop repository's `core/` folder up to desktop a54e8a9 (its history came with it); the
 shared web pages (`web/`) were the desktop's `ui/` files of the same names.
 
-Two crates, and the shared files:
+The crates, and the shared files:
 
 | crate | what | used by |
 |---|---|---|
 | `.` — `vi-translator-core` | the logic, a plain Rust library: no Tauri, no OCR engine, no capture | the desktop app, `ffi` |
+| `xbox/` — `vi-translator-xbox` | Xbox Remote Play: Microsoft's sign-in with a code, the consoles, a stream session's steps, the data channels' messages; feature `transport`: the stream over WebRTC (webrtc-rs) as H.264 access units and Opus packets; feature `desktop`: the desktop's player (OpenH264, SDL) | the desktop app (`desktop`), `ffi` (no features) |
+| `psn/` — `vi-translator-psn` | PS5 Remote Play around chiaki-ng: the PSN sign-in for the account ID, the linked PS5's keys, the Link Device PIN, why linking failed. chiaki-ng itself is each app's own build | the desktop app, `ffi` |
 | `ffi/` — `vi-translator-ffi` | the phone API through [UniFFI](https://mozilla.github.io/uniffi-rs) 0.32 (Kotlin, Swift); builds `libvi_translator_ffi.so` / `.a` | the phone apps |
 | `web/` | the TV page, the "Live translations" page, their scripts, fonts and interface translations (`i18n/`) | served by the core (`tv_server`); the desktop copies them into its window's files when it builds |
 | `pages/`, `game-icons/` | the game pages script and the button icons | the core |
@@ -181,6 +183,38 @@ it starts):
 `updateConfig` keeps a patch within the schema's ranges and choices (`settings_schema::clean_patch`).
 The desktop's window gets the same schema from its `settings_schema` command.
 
+### Xbox Remote Play (`xbox/`)
+
+The desktop's steps, for the phones' own WebRTC peer (libwebrtc: its hardware decoding and sound
+device stay the app's). Errors are `XboxException` (`XboxError` in Swift): `SignedOut` (forget the
+saved sign-in), `SignInRefused`, `NotListed`, `NotReady`, `Refused(kind: XboxRefusal, detail)`,
+`Cancelled`, `Failed(reason)`; the app words each in the player's language.
+
+| call | what |
+|---|---|
+| `xboxRequestCode(): XboxDeviceCode` | a code to type at `verificationUri` (microsoft.com/link); `intervalS`, `expiresInS` |
+| `xboxPollCode(deviceCode): XboxPoll` | one ask: `Pending`, `SlowDown` (+5 s), `Done(refreshToken)` (keep it), `Failed(reason)` |
+| `XboxAccount(refreshToken, XboxTokenListener)` | the saved sign-in; `onRefreshToken` gets each new refresh token to keep. `gamertag()`, `consoles(): List<XboxConsoleInfo>` (`id`, `name`, `kind`, `power`, `asleep`), `wake(consoleId)` |
+| `XboxSession(account, consoleId, resolution, tzMinutes)` | `prepare(): UInt` (login, wake, start, the console's sign-in; returns the keep-alive seconds), `exchangeSdp(offer): String` (the answer), `exchangeIce(mine): List<XboxCandidate>` (the console's, Teredo's IPv4 ones added, ready to add), `keepAlive()`, `stop()` (also ends a `prepare` still waiting) |
+| `xboxStereo(sdp)` | the offer as sent and set as the local description |
+| `xboxHandshake(cv)`, `xboxIsHandshakeAck(text)`, `xboxGreetings(installId, firstCv)` | the message channel |
+| `xboxAuthorizationRequest()`, `xboxGamepadChanged(index, added)`, `xboxKeyframeRequest()` | the control channel |
+| `xboxClientMetadata(seq, ms)`, `xboxMetadata(seq, ms, epochMs)`, `xboxGamepadPacket(seq, ms, index, pad)` | the input channel's packets |
+| `xboxRefusal(detail): XboxRefusal` | what a console's error text comes down to |
+
+### PS5 Remote Play (`psn/`)
+
+What goes around each app's chiaki-ng (finding, linking, waking and streaming stay its calls):
+
+| call | what |
+|---|---|
+| `psnLoginUrl()`, `psnIsRedirect(address)`, `psnCodeIn(address)`, `psnRefusalIn(address)` | Sony's sign-in page and the address it sends back to |
+| `psnAccount(code): PsnAccount` | `accountId` (8 bytes, base64: what linking needs) and `onlineId`; the token is dropped |
+| `psnAccountIdOf(userId)`, `psValidAccountId(id)` | an account number typed as the account ID; a typed account ID |
+| `psPinOf(typed): UInt?` | Link Device's 8-digit PIN ("1234 5678", any script's digits) |
+| `psLinkFailure(log): PsLinkFailureKind` | why linking failed, from chiaki's log: `WrongPin`, `Account`, `ScreenClosed`, `NotFound`, `Other` |
+| `psCredential(registKey)`, `psConsoleJson(console)`, `psConsoleFromJson(json)` | the wake-up number; the linked PS5 (`PsLinkedConsole`) as the apps keep it |
+
 ## The Rust API (`core`)
 
 For the desktop and any Rust host:
@@ -206,9 +240,11 @@ The version is the workspace's (the app's): pages scripts' `// requires-app:` co
 
 ## Building
 
-The workspace (top `Cargo.toml`) has the core and `ffi`; `cargo test --workspace` tests both
-(`-p vi-translator-ffi` runs the phone API's end-to-end test with a stand-in recognizer). The desktop
-app builds it as a path dependency from its `core` submodule.
+The workspace (top `Cargo.toml`) has the core, `xbox`, `psn` and `ffi`; `cargo test --workspace` tests them
+(`-p vi-translator-ffi` runs the phone API's end-to-end test with a stand-in recognizer;
+`--all-features` builds the desktop's Xbox player too, which needs CMake for SDL). The desktop app
+builds them as path dependencies from its `core` submodule (`core`, `core/xbox` with `desktop`,
+`core/psn`).
 
 ### Android (`.so` for `arm64-v8a`, `armeabi-v7a`, `x86_64`)
 

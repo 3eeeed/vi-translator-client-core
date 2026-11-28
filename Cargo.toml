@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = [".", "ffi"]
+members = [".", "ffi", "xbox", "psn"]
 
 [workspace.package]
 # the version pages scripts' `// requires-app: X.Y.Z` compare with: the desktop app's release workflow

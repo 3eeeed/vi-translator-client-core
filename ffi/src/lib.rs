@@ -25,6 +25,8 @@ use vi_translator_core::{Paths, Sink, langs, sync, tv};
 
 uniffi::setup_scaffolding!();
 
+mod ps;
+mod xbox;
 pub mod ui;
 
 // ------------------------------------------------------------------------------------- what the app supplies
