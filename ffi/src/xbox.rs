@@ -208,6 +208,72 @@ impl XboxAccount {
     }
 }
 
+// ---------------------------------------------------------------------------------------- paused on Home
+
+/// What the app does with its stream after a check of the console's app in front.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum XboxHomeAction {
+    /// nothing changes
+    Keep,
+    /// end the stream (the console shows Home): the translation stays on, paused
+    Pause,
+    /// start the stream again (a game is back in front)
+    Resume,
+}
+
+/// After a check: what to do, and when to check next.
+#[derive(uniffi::Record, Clone, Debug)]
+pub struct XboxHomeCheck {
+    pub action: XboxHomeAction,
+    /// paused now
+    pub paused: bool,
+    /// the console's app in front at the last check that answered (for the log)
+    pub focus: Option<String>,
+    /// milliseconds until the next check
+    pub next_ms: u32,
+}
+
+/// The stream paused while the Xbox shows Home, so games keep HDR and Dolby Atmos on the TV (a game
+/// that comes back from Home with a Remote Play client connected plays without them). While the
+/// translation is on (streaming or paused), the app calls `check` again after each `next_ms`, ends
+/// its stream on `Pause` and starts it again on `Resume`; `resumed` when it restarts the stream
+/// itself.
+#[derive(uniffi::Object)]
+pub struct XboxHomeWatch {
+    account: Arc<auth::Account>,
+    console: String,
+    watch: std::sync::Mutex<xb::focus::HomeWatch>,
+}
+
+#[uniffi::export]
+impl XboxHomeWatch {
+    #[uniffi::constructor]
+    pub fn new(account: Arc<XboxAccount>, console_id: String) -> Arc<Self> {
+        Arc::new(XboxHomeWatch { account: account.account.clone(), console: console_id, watch: std::sync::Mutex::new(xb::focus::HomeWatch::new()) })
+    }
+
+    /// Asks the console which app is in front (blocking: up to 20 s) and decides.
+    pub fn check(&self) -> XboxHomeCheck {
+        let focus = RT.block_on(self.account.focus(&self.console));
+        let mut w = self.watch.lock().unwrap_or_else(|e| e.into_inner());
+        let action = match w.on_check(focus.as_ref().map(|f| f.as_deref()), Instant::now()) {
+            xb::focus::Action::Keep => XboxHomeAction::Keep,
+            xb::focus::Action::Pause => XboxHomeAction::Pause,
+            xb::focus::Action::Resume => XboxHomeAction::Resume,
+        };
+        XboxHomeCheck { action, paused: w.paused(), focus: w.last().map(String::from), next_ms: w.wait().as_millis() as u32 }
+    }
+
+    /// The stream was started again by the app itself (not on `Resume`).
+    pub fn resumed(&self) {
+        self.watch.lock().unwrap_or_else(|e| e.into_inner()).resumed();
+    }
+
+    pub fn paused(&self) -> bool {
+        self.watch.lock().unwrap_or_else(|e| e.into_inner()).paused()
+    }
+}
+
 // ---------------------------------------------------------------------------------------- a stream
 
 /// A network candidate: its line ("candidate:…"), mid and m-line index.
