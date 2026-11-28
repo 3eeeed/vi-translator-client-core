@@ -358,6 +358,40 @@ pub struct Config {
     /// preferred), and the app's picture is shown up to 3840 wide (else 1920). For players with a
     /// 4K card or a 4K Remote Play window who play on the app's picture; it costs more CPU and GPU.
     pub picture_4k: bool,
+    /// Remote Play's stream (Streaming; PS5 and Xbox in every app). Each one's default is how the
+    /// stream worked before these settings existed.
+    /// A line over the preview with the stream's numbers: frames received, decoded and shown per
+    /// second, decoding time, lost and bad frames, bitrate, size and codec (`stream::StreamStats`).
+    pub stream_stats: bool,
+    /// The decoder hands each picture to a worker thread (a slot holding only the newest one) and
+    /// returns: the conversions for the preview and the reading happen there, so a slow one drops a
+    /// picture instead of holding up the thread that receives the stream.
+    pub stream_threaded: bool,
+    /// How often a stream picture is made into a full frame for reading text (per second; 0 = the
+    /// capture rate, `capture_fps`). The preview keeps its own rate.
+    pub stream_read_fps: u32,
+    /// "software" (the CPU: OpenH264 on the desktop) or "hardware" (the graphics chip: the phones'
+    /// system decoder; Media Foundation on Windows). Empty in settings from before it: the app's own
+    /// default, which `normalize` fills in (`default_stream_decoder`).
+    pub stream_decoder: String,
+    /// "h264" or "h265" (PS5 only; H.265 needs a decoder that has it, else the stream is H.264).
+    pub stream_codec: String,
+    /// The stream's frame rate: 60 or 30 (PS5). 0 in settings from before it: the app's own
+    /// default, which `normalize` fills in (`default_stream_fps`).
+    pub stream_fps: u32,
+    /// The stream's bitrate in kbit/s (PS5; 0 = the resolution's own: 15000 at 1080p, 10000 at 720p).
+    pub stream_bitrate_kbps: u32,
+    /// The PS5 stream's height: 1080 or 720. 0 until the app moves its own saved one in
+    /// (`adopt_stream_resolutions`); read it through `ps5_resolution()`. (`stream_resolution`: the
+    /// name it had in a test build.)
+    #[serde(alias = "stream_resolution")]
+    pub ps5_resolution: u32,
+    /// The Xbox stream's height: 1080 or 720. 0 until the app moves its own saved one in; read it
+    /// through `xbox_resolution()`.
+    pub xbox_resolution: u32,
+    /// After lost frames or a picture the decoder couldn't read, a new whole picture (a keyframe) is
+    /// asked for at once instead of waiting for the stream's own recovery.
+    pub stream_fast_recovery: bool,
     /// Snapshots (the whole picture translated at once): the service ("" = the live translations'
     /// one; an engine id; "azure-image" = Azure's image translation, with its own endpoint and key).
     pub snap_service: String,
@@ -890,6 +924,16 @@ impl Default for Config {
             capture_fps: DEFAULT_TIMING.capture_fps,
             preview_fps: DEFAULT_TIMING.preview_fps,
             picture_4k: false,
+            stream_stats: false,
+            stream_threaded: false,
+            stream_read_fps: 0,
+            stream_decoder: String::new(),
+            stream_codec: "h264".into(),
+            stream_fps: 0,
+            stream_bitrate_kbps: 0,
+            ps5_resolution: 0,
+            xbox_resolution: 0,
+            stream_fast_recovery: false,
             snap_service: String::new(),
             snap_azure_endpoint: String::new(),
             snap_azure_key: String::new(),
@@ -947,6 +991,12 @@ pub const DEFAULT_TIMING: DefaultTiming = DefaultTiming { capture_fps: 60, previ
 /// recognizer busy without a break and made it hot. A fifth of a second between readings is still
 /// quick for subtitles, which stay up for a second at least (a short dropout doesn't end a line).
 pub const PHONE_TIMING: DefaultTiming = DefaultTiming { capture_fps: 12, preview_fps: 30, interval_ms: 200, stable_ms: 80, clear_after_ms: 300 };
+
+/// The Streaming settings' choices (the settings schema offers these; `normalize` keeps to them).
+pub const STREAM_FPS: [u32; 2] = [60, 30];
+pub const STREAM_READ_FPS: [u32; 4] = [0, 30, 20, 12];
+pub const STREAM_BITRATES: [u32; 6] = [0, 5000, 8000, 10000, 15000, 20000];
+pub const STREAM_RESOLUTIONS: [u32; 2] = [1080, 720];
 
 /// The built-in GTA VI profile with its look "Over the game's text" (the black box over the English).
 fn cover_shown() -> std::collections::BTreeMap<String, Shown> {
@@ -1143,6 +1193,7 @@ impl Config {
             if self.capture_fps > 30 { self.capture_fps = d.capture_fps; }
             if self.preview_fps > 30 { self.preview_fps = d.preview_fps; }
         }
+        self.normalize_stream();
         self.source_crop = self.source_crop.and_then(clean_crop);
         self.overlay_crop = self.overlay_crop.and_then(clean_crop);
         for id in BUILTINS {
@@ -1223,6 +1274,86 @@ impl Config {
             }
         }
         self.fx_view = self.fx_all();
+    }
+
+    /// The stream decoder an app uses unless the player chose: a phone's system decoder is on the
+    /// graphics chip ("hardware"), the desktop decodes on the CPU ("software"), as before the setting.
+    pub fn default_stream_decoder(&self) -> &'static str {
+        if self.phone { "hardware" } else { "software" }
+    }
+
+    /// The Streaming settings within their choices (an unknown value: the default, which is how the
+    /// stream worked before them).
+    fn normalize_stream(&mut self) {
+        if !matches!(self.stream_decoder.as_str(), "software" | "hardware") {
+            self.stream_decoder = self.default_stream_decoder().into();
+        }
+        if !matches!(self.stream_codec.as_str(), "h264" | "h265") {
+            self.stream_codec = "h264".into();
+        }
+        if !STREAM_FPS.contains(&self.stream_fps) {
+            self.stream_fps = self.default_stream_fps();
+        }
+        if !STREAM_READ_FPS.contains(&self.stream_read_fps) {
+            self.stream_read_fps = 0;
+        }
+        if !STREAM_BITRATES.contains(&self.stream_bitrate_kbps) {
+            self.stream_bitrate_kbps = 0;
+        }
+        // (0 stays 0: not moved in yet)
+        if !STREAM_RESOLUTIONS.contains(&self.ps5_resolution) {
+            self.ps5_resolution = 0;
+        }
+        if !STREAM_RESOLUTIONS.contains(&self.xbox_resolution) {
+            self.xbox_resolution = 0;
+        }
+    }
+
+    /// The PS5's frame rate an app streams at unless the player chose: the desktop's 60, a phone's
+    /// 30 (each app's before the setting; 30 also keeps a phone cooler).
+    pub fn default_stream_fps(&self) -> u32 {
+        if self.phone { 30 } else { 60 }
+    }
+
+    /// The PS5's resolution an app streams at unless the player chose: the desktop's 1080p, a
+    /// phone's 720p (as each did before the setting). The Xbox's is 1080p everywhere.
+    pub fn default_ps5_resolution(&self) -> u32 {
+        if self.phone { 720 } else { 1080 }
+    }
+    pub const DEFAULT_XBOX_RESOLUTION: u32 = 1080;
+
+    /// The PS5 stream's height: the player's, else the app's default.
+    pub fn ps5_resolution(&self) -> u32 {
+        if STREAM_RESOLUTIONS.contains(&self.ps5_resolution) { self.ps5_resolution } else { self.default_ps5_resolution() }
+    }
+    /// The Xbox stream's height: the player's, else 1080.
+    pub fn xbox_resolution(&self) -> u32 {
+        if STREAM_RESOLUTIONS.contains(&self.xbox_resolution) { self.xbox_resolution } else { Self::DEFAULT_XBOX_RESOLUTION }
+    }
+
+    /// Moves the resolutions each app kept on its own (before they were shared settings) in, once:
+    /// only one still 0 takes the app's value (or its default when that isn't 1080 or 720). True when
+    /// anything changed (save then). Each app calls it once it has its settings.
+    pub fn adopt_stream_resolutions(&mut self, ps5: u32, xbox: u32) -> bool {
+        let mut changed = false;
+        if self.ps5_resolution == 0 {
+            self.ps5_resolution = if STREAM_RESOLUTIONS.contains(&ps5) { ps5 } else { self.default_ps5_resolution() };
+            changed = true;
+        }
+        if self.xbox_resolution == 0 {
+            self.xbox_resolution = if STREAM_RESOLUTIONS.contains(&xbox) { xbox } else { Self::DEFAULT_XBOX_RESOLUTION };
+            changed = true;
+        }
+        changed
+    }
+
+    /// The stream's bitrate in kbit/s as asked of the console: the player's, else the resolution's own.
+    pub fn stream_bitrate(&self) -> u32 {
+        match self.stream_bitrate_kbps {
+            0 if self.ps5_resolution() == 720 => 10000,
+            0 => 15000,
+            b => b,
+        }
     }
 
     /// Show or hide a read area ("area") or a game page's switch ("page") of the profile in use, from
@@ -1328,6 +1459,69 @@ mod profile_tests {
         std::fs::write(&path, r#"{"phone_text": false, "phone_bubble": true}"#).unwrap();
         let c = Config::load(&path);
         assert_eq!((c.phone_text, c.phone_bubble), (false, Some(true)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The Streaming settings: their defaults are each app's stream as it was before them, a
+    /// settings file from before them reads so, and a value outside their choices goes back to the
+    /// default.
+    #[test]
+    fn streaming_settings_default_to_each_apps_old_stream() {
+        let mut d = Config::default();
+        d.normalize();
+        assert!(!d.stream_stats && !d.stream_threaded && !d.stream_fast_recovery);
+        assert_eq!((d.stream_read_fps, d.stream_fps, d.stream_bitrate_kbps), (0, 60, 0));
+        assert_eq!((d.ps5_resolution(), d.xbox_resolution()), (1080, 1080), "the desktop's");
+        assert_eq!((d.stream_codec.as_str(), d.stream_decoder.as_str()), ("h264", "software"));
+        assert_eq!(d.stream_bitrate(), 15000, "the 1080p preset");
+        // a phone: its system's decoder on the graphics chip, the PS5 at 30 fps and 720p (the Xbox 1080p)
+        let mut p = Config { phone: true, ..Config::default() };
+        p.normalize();
+        assert_eq!((p.stream_decoder.as_str(), p.stream_fps), ("hardware", 30));
+        assert_eq!((p.ps5_resolution(), p.xbox_resolution()), (720, 1080));
+        assert_eq!(p.stream_bitrate(), 10000, "the 720p preset");
+        // nonsense from a file or another app: the defaults; a choice is kept
+        let mut c: Config = serde_json::from_str(
+            r#"{"stream_codec": "av1", "stream_decoder": "gpu", "stream_fps": 45, "stream_read_fps": 7, "stream_bitrate_kbps": 1234, "ps5_resolution": 2160, "xbox_resolution": 1}"#,
+        )
+        .unwrap();
+        c.normalize();
+        assert_eq!((c.stream_codec.as_str(), c.stream_decoder.as_str(), c.stream_fps, c.stream_read_fps, c.stream_bitrate_kbps), ("h264", "software", 60, 0, 0));
+        assert_eq!((c.ps5_resolution, c.xbox_resolution, c.ps5_resolution(), c.xbox_resolution()), (0, 0, 1080, 1080));
+        let mut c: Config = serde_json::from_str(r#"{"stream_codec": "h265", "stream_decoder": "hardware", "stream_bitrate_kbps": 8000, "stream_fps": 30, "ps5_resolution": 720, "stream_read_fps": 12}"#).unwrap();
+        c.normalize();
+        assert_eq!((c.stream_codec.as_str(), c.stream_decoder.as_str(), c.stream_bitrate(), c.stream_fps, c.ps5_resolution(), c.stream_read_fps), ("h265", "hardware", 8000, 30, 720, 12));
+        c.stream_bitrate_kbps = 0;
+        assert_eq!(c.stream_bitrate(), 10000, "the 720p preset");
+        // the test build's one shared resolution reads as the PS5's
+        let c: Config = serde_json::from_str(r#"{"stream_resolution": 720}"#).unwrap();
+        assert_eq!(c.ps5_resolution, 720);
+    }
+
+    /// Each app moves the resolutions it kept on its own in once; after that the player's stay.
+    #[test]
+    fn each_app_moves_its_own_resolutions_in_once() {
+        let mut p = Config { phone: true, ..Config::default() };
+        p.normalize();
+        assert_eq!((p.ps5_resolution, p.xbox_resolution), (0, 0), "not moved in yet");
+        assert!(p.adopt_stream_resolutions(1080, 720));
+        assert_eq!((p.ps5_resolution(), p.xbox_resolution()), (1080, 720));
+        assert!(!p.adopt_stream_resolutions(720, 1080), "only once");
+        assert_eq!((p.ps5_resolution(), p.xbox_resolution()), (1080, 720));
+        // nothing saved in the app (or nonsense): its defaults
+        let mut p = Config { phone: true, ..Config::default() };
+        assert!(p.adopt_stream_resolutions(0, 4));
+        assert_eq!((p.ps5_resolution, p.xbox_resolution), (720, 1080));
+        let mut d = Config::default();
+        assert!(d.adopt_stream_resolutions(0, 0));
+        assert_eq!((d.ps5_resolution, d.xbox_resolution), (1080, 1080));
+        // saved and read back: kept
+        let dir = std::env::temp_dir().join(format!("vit-stream-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("config.json");
+        p.save(&path).unwrap();
+        let back = Config::load(&path);
+        assert_eq!((back.ps5_resolution, back.xbox_resolution), (720, 1080));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

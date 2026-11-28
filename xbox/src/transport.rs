@@ -82,6 +82,11 @@ pub struct Stats {
     pub frames: AtomicU64,
     pub bad_frames: AtomicU64,
     pub controllers: AtomicU64,
+    /// access units handed to the app, and their bytes (for the stream's numbers)
+    pub received: AtomicU64,
+    pub bytes: AtomicU64,
+    /// access units dropped on the way: a gap in the packets, or waiting for a whole picture after one
+    pub lost: AtomicU64,
 }
 
 const STUN: [&str; 3] = ["stun:worldaz.relay.teams.microsoft.com:3478", "stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"];
@@ -116,6 +121,8 @@ struct Ctx {
     pads: UnboundedSender<Gamepad>,
     /// the app's decoder lost its way: a whole picture is needed
     keyframe_wanted: AtomicBool,
+    /// after a loss, ask for a whole picture at once and often (Streaming → fast recovery)
+    fast_recovery: AtomicBool,
 }
 
 impl Ctx {
@@ -188,6 +195,7 @@ impl Stream {
             local: Mutex::new(Vec::new()),
             pads,
             keyframe_wanted: AtomicBool::new(false),
+            fast_recovery: AtomicBool::new(false),
         });
         let c = ctx.clone();
         let thread = std::thread::Builder::new().name("xbox-stream".into()).spawn(move || stream_thread(c, pads_rx)).ok();
@@ -219,6 +227,12 @@ impl Handle {
     pub fn bad_picture(&self) {
         self.0.stats.bad_frames.fetch_add(1, Ordering::Relaxed);
         self.0.keyframe_wanted.store(true, Ordering::Relaxed);
+    }
+
+    /// After a loss, ask the console for a whole picture right away, by PLI and on the control
+    /// channel, and again every 100 ms until it comes (off: a PLI at most twice a second, as before).
+    pub fn set_fast_recovery(&self, on: bool) {
+        self.0.fast_recovery.store(on, Ordering::Relaxed);
     }
 
     /// The stream can't go on (the app's decoder couldn't start, say): why.
@@ -487,13 +501,19 @@ async fn video(c: Arc<Ctx>, pc: std::sync::Weak<RTCPeerConnection>, track: Arc<T
     let mut last_pli: Option<Instant> = None;
     let pli = |last: &mut Option<Instant>| {
         let pc = pc.clone();
-        let due = last.is_none_or(|t| t.elapsed() > Duration::from_millis(500));
+        let fast = c.fast_recovery.load(Ordering::Relaxed);
+        let due = last.is_none_or(|t| t.elapsed() > Duration::from_millis(if fast { 100 } else { 500 }));
         if due {
             *last = Some(Instant::now());
         }
+        let c = c.clone();
         async move {
             if let (true, Some(pc)) = (due, pc.upgrade()) {
                 let _ = pc.write_rtcp(&[Box::new(PictureLossIndication { sender_ssrc: 0, media_ssrc: ssrc })]).await;
+                // (the web player's own request too: the console answers it sooner than a PLI alone)
+                if fast {
+                    c.text("control", input::keyframe_request()).await;
+                }
             }
         }
     };
@@ -511,10 +531,13 @@ async fn video(c: Arc<Ctx>, pc: std::sync::Weak<RTCPeerConnection>, track: Arc<T
                 clean = false;
             }
             if !clean && !idr {
+                c.stats.lost.fetch_add(1, Ordering::Relaxed);
                 pli(&mut last_pli).await;
                 continue;
             }
             clean = true;
+            c.stats.received.fetch_add(1, Ordering::Relaxed);
+            c.stats.bytes.fetch_add(s.data.len() as u64, Ordering::Relaxed);
             c.sink.video(s.data);
         }
     }
@@ -565,6 +588,7 @@ mod tests {
             local: Mutex::new(Vec::new()),
             pads,
             keyframe_wanted: AtomicBool::new(false),
+            fast_recovery: AtomicBool::new(false),
         })
     }
 

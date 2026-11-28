@@ -30,6 +30,7 @@ pub mod settings_schema;
 pub mod sign;
 pub mod snapshot;
 pub mod speaker;
+pub mod stream;
 pub mod sync;
 pub mod translate;
 pub mod tv;

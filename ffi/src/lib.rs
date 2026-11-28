@@ -27,6 +27,7 @@ uniffi::setup_scaffolding!();
 
 mod ps;
 mod xbox;
+pub mod stream;
 pub mod ui;
 
 // ------------------------------------------------------------------------------------- what the app supplies
@@ -455,6 +456,19 @@ impl Engine {
         *c = new;
         c.save(&self.paths.config).map_err(failed)?;
         self.sink.emit("config", serde_json::to_value(c.redacted()).unwrap_or_default());
+        Ok(())
+    }
+
+    /// Moves the PS5 and Xbox stream resolutions the app kept in its own settings (before they were
+    /// shared, config.json's `ps5_resolution` / `xbox_resolution`) in, once: call it after `new`
+    /// with the app's saved values (0 when it has none: the app's defaults, 720p for the PS5 and
+    /// 1080p for the Xbox on a phone). Later calls change nothing. Saved when anything moved.
+    pub fn adopt_stream_resolutions(&self, ps5: u32, xbox: u32) -> Result<(), CoreError> {
+        let mut c = self.cfg.lock().unwrap();
+        if c.adopt_stream_resolutions(ps5, xbox) {
+            c.save(&self.paths.config).map_err(failed)?;
+            self.sink.emit("config", serde_json::to_value(c.redacted()).unwrap_or_default());
+        }
         Ok(())
     }
 

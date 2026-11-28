@@ -34,6 +34,67 @@ pub trait Screen: Send + Sync {
     fn log(&self, _level: i32, _text: &str) {}
 }
 
+/// What a decoder made of an access unit.
+pub enum Decoded {
+    /// no picture yet (the decoder waits for more)
+    Nothing,
+    /// a picture, decoded but not wanted (nothing due: its planes weren't copied out)
+    Skipped,
+    Picture(I420),
+}
+
+/// The picture's decoder: OpenH264 on the CPU by default ([`OpenH264`]), or the app's own (the
+/// graphics chip's). Runs on the player's decoder thread.
+pub trait Decoder: Send {
+    /// One access unit (Annex B). `want`: a picture from it would be used (else it may be left in
+    /// the decoder: [`Decoded::Skipped`]).
+    fn decode(&mut self, au: &[u8], want: bool) -> Result<Decoded, String>;
+}
+
+/// Cisco's OpenH264 on the CPU, into planes whose layout is known.
+pub struct OpenH264(openh264::decoder::Decoder);
+
+impl OpenH264 {
+    pub fn new() -> Result<Self, String> {
+        openh264::decoder::Decoder::new().map(OpenH264).map_err(|e| e.to_string())
+    }
+}
+
+impl Decoder for OpenH264 {
+    fn decode(&mut self, au: &[u8], want: bool) -> Result<Decoded, String> {
+        use openh264::formats::YUVSource;
+        match self.0.decode(au) {
+            Ok(Some(_)) if !want => Ok(Decoded::Skipped),
+            Ok(Some(yuv)) => {
+                let (w, h) = yuv.dimensions();
+                let (ys, us, _) = yuv.strides();
+                Ok(Decoded::Picture(I420 {
+                    w: w as u32,
+                    h: h as u32,
+                    y: yuv.y()[..ys * h].to_vec(),
+                    u: yuv.u()[..us * h.div_ceil(2)].to_vec(),
+                    v: yuv.v()[..us * h.div_ceil(2)].to_vec(),
+                    y_stride: ys,
+                    uv_stride: us,
+                }))
+            }
+            Ok(None) => Ok(Decoded::Nothing),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+}
+
+/// How the player decodes and recovers (Streaming). The default is the player as it always was.
+#[derive(Default)]
+pub struct Options {
+    /// the app's decoder (None: OpenH264)
+    pub decoder: Option<Box<dyn Decoder>>,
+    /// is a picture wanted now (None: always)? Asked before each decoded picture is copied out.
+    pub wanted: Option<Box<dyn Fn() -> bool + Send>>,
+    /// after a loss, a whole picture is asked for at once ([`Handle::set_fast_recovery`])
+    pub fast_recovery: bool,
+}
+
 /// What the player chose, read while it plays.
 pub struct Settings {
     pub sound: AtomicBool,
@@ -123,6 +184,11 @@ impl Player {
     /// Starts streaming from the console `console` (its server id) at `resolution` (1080 or 720):
     /// pictures to `screen`, sound and controllers as `settings` say.
     pub fn start(account: Arc<Account>, console: &str, resolution: u32, tz_minutes: i32, settings: Arc<Settings>, screen: Arc<dyn Screen>) -> Player {
+        Self::start_with(account, console, resolution, tz_minutes, settings, screen, Options::default())
+    }
+
+    /// [`Player::start`] with the app's decoder and recovery ([`Options`]).
+    pub fn start_with(account: Arc<Account>, console: &str, resolution: u32, tz_minutes: i32, settings: Arc<Settings>, screen: Arc<dyn Screen>, options: Options) -> Player {
         let (to_sdl, from_stream) = channel();
         let (to_decoder, frames) = channel::<Bytes>();
         let sink = Arc::new(Desk {
@@ -135,10 +201,11 @@ impl Player {
         });
         let stream = Stream::start(account, console, resolution, tz_minutes, sink.clone());
         let stats = stream.stats.clone();
+        stream.handle().set_fast_recovery(options.fast_recovery);
         let stop = Arc::new(AtomicBool::new(false));
         let mut threads = Vec::new();
         let (h, sc) = (stream.handle(), screen.clone());
-        threads.extend(std::thread::Builder::new().name("xbox-video".into()).spawn(move || decoder_thread(h, sc, frames)).ok());
+        threads.extend(std::thread::Builder::new().name("xbox-video".into()).spawn(move || decoder_thread(h, sc, frames, options.decoder, options.wanted)).ok());
         let (h, st) = (stream.handle(), stop.clone());
         threads.extend(std::thread::Builder::new().name("xbox-sdl".into()).spawn(move || sdl_thread(h, settings, screen, st, from_stream)).ok());
         Player { stream: Some(stream), sink, stop, threads, stats }
@@ -163,11 +230,13 @@ impl Drop for Player {
 }
 
 /// H.264 to pictures on a thread of its own (a 1080p frame takes a few ms on the CPU).
-fn decoder_thread(stream: Handle, screen: Arc<dyn Screen>, frames: Receiver<Bytes>) {
-    use openh264::formats::YUVSource;
-    let mut dec = match openh264::decoder::Decoder::new() {
-        Ok(d) => d,
-        Err(e) => return stream.fail(format!("video decoder: {e}")),
+fn decoder_thread(stream: Handle, screen: Arc<dyn Screen>, frames: Receiver<Bytes>, decoder: Option<Box<dyn Decoder>>, wanted: Option<Box<dyn Fn() -> bool + Send>>) {
+    let mut dec: Box<dyn Decoder> = match decoder {
+        Some(d) => d,
+        None => match OpenH264::new() {
+            Ok(d) => Box::new(d),
+            Err(e) => return stream.fail(format!("video decoder: {e}")),
+        },
     };
     while let Ok(first) = frames.recv() {
         // (behind: every frame is decoded, as the decoder needs them all since the last whole
@@ -176,22 +245,14 @@ fn decoder_thread(stream: Handle, screen: Arc<dyn Screen>, frames: Receiver<Byte
         batch.extend(frames.try_iter());
         let last = batch.len() - 1;
         for (i, data) in batch.iter().enumerate() {
-            match dec.decode(data) {
-                Ok(Some(yuv)) if i == last => {
-                    let (w, h) = yuv.dimensions();
-                    let (ys, us, _) = yuv.strides();
-                    let f = I420 {
-                        w: w as u32,
-                        h: h as u32,
-                        y: yuv.y()[..ys * h].to_vec(),
-                        u: yuv.u()[..us * h.div_ceil(2)].to_vec(),
-                        v: yuv.v()[..us * h.div_ceil(2)].to_vec(),
-                        y_stride: ys,
-                        uv_stride: us,
-                    };
+            let want = i == last && wanted.as_ref().is_none_or(|w| w());
+            match dec.decode(data, want) {
+                Ok(Decoded::Picture(f)) if i == last => {
                     stream.picture();
                     screen.frame(f);
                 }
+                // (a picture all the same: the stream is playing)
+                Ok(Decoded::Skipped) if i == last => stream.picture(),
                 Ok(_) => {}
                 Err(e) => {
                     stream.bad_picture();
