@@ -63,10 +63,8 @@ jobs:
           cargo build -p vi-translator-ffi --release --target aarch64-apple-ios
           cargo build -p vi-translator-ffi --release --target aarch64-apple-ios-sim
 
-      # the Xbox stream's WebRTC (webrtc-rs) builds for iOS too, though the app streams with the
-      # system's libwebrtc: kept building so the phones can switch to it
-      - name: Xbox's WebRTC transport for iOS
-        run: cargo check -p vi-translator-xbox --features transport --target aarch64-apple-ios
+      # (the Xbox crate's `transport` feature isn't built for iOS: webrtc-rs 0.17's nix 0.26 doesn't
+      # build there with today's libc, sockaddr_ctl. The app streams with the system's libwebrtc)
 
       - name: Swift bindings
         run: |
@@ -118,7 +116,8 @@ jobs:
         run: |
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o out/jniLibs build -p vi-translator-ffi --release
 
-      # (as for iOS: webrtc-rs keeps building for Android, though the app streams with libwebrtc)
+      # webrtc-rs keeps building for Android, though the app streams with the system's libwebrtc:
+      # so the app can switch to the core's transport
       - name: Xbox's WebRTC transport for Android
         run: cargo ndk -t arm64-v8a -t armeabi-v7a check -p vi-translator-xbox --features transport
 

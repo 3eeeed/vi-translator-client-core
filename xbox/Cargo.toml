@@ -8,7 +8,8 @@ license = "AGPL-3.0-only"
 [features]
 default = []
 # the stream itself over WebRTC (webrtc-rs): H.264 access units and Opus packets handed to the app
-# (transport::Sink). The phone apps stream with the system's libwebrtc and leave it out
+# (transport::Sink). The phone apps stream with the system's libwebrtc and leave it out (it builds
+# for Android; not for iOS: webrtc-rs 0.17's nix 0.26 lacks today's libc there)
 transport = ["dep:webrtc", "dep:bytes"]
 # the desktop's player: the picture decoded (OpenH264), the sound on the speakers and the computer's
 # controllers (SDL)
