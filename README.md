@@ -1,4 +1,11 @@
-# vi-translator-core
+<p align="center">
+  <img src=".github/logo.png" alt="VI Translator logo" width="160" />
+</p>
+
+<h1 align="center">VI Translator - Client Core</h1>
+
+<p align="center">The code the desktop, Android and iOS apps share: reading, translating, game pages and the TV link.</p>
+
 
 VI Translator's shared client code: the reading and translating, the game pages, the TV protocol and
 the pages it serves, used by every client app: the desktop app
