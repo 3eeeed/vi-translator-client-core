@@ -584,7 +584,7 @@ I18N.add("ja", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Xbox にはプレーヤーと同じ Microsoft アカウントでサインインしてください。",
   "Streaming": "ストリーミング",
   "Stream resolution": "ストリームの解像度",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "本体が送る映像（PS5 と Xbox）。変更するとストリームが再開します。",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "本体が送る映像（PS5 と Xbox）。変更するとストリームが再開します。",
   "Stream resolution (PS5)": "ストリームの解像度 (PS5)",
   "Stream resolution (Xbox)": "ストリームの解像度 (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "本体が送る映像。変更するとストリームが再開します。",

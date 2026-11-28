@@ -584,7 +584,7 @@ I18N.add("ko", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Xbox에서 플레이어와 같은 Microsoft 계정으로 로그인하세요.",
   "Streaming": "스트리밍",
   "Stream resolution": "스트림 해상도",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "콘솔이 보내는 화면(PS5 및 Xbox). 바꾸면 스트림이 다시 시작됩니다.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "콘솔이 보내는 화면(PS5 및 Xbox). 바꾸면 스트림이 다시 시작됩니다.",
   "Stream resolution (PS5)": "스트림 해상도 (PS5)",
   "Stream resolution (Xbox)": "스트림 해상도 (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "콘솔이 보내는 화면. 바꾸면 스트림이 다시 시작됩니다.",

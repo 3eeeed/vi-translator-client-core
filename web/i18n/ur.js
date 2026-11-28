@@ -584,7 +584,7 @@ I18N.add("ur", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Xbox پر اسی Microsoft اکاؤنٹ سے سائن ان کریں جو پلیئر میں ہے۔",
   "Streaming": "اسٹریمنگ",
   "Stream resolution": "اسٹریم کی ریزولوشن",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "کنسول جو تصویر بھیجتا ہے (PS5 اور Xbox)۔ اسے بدلنے پر اسٹریم دوبارہ شروع ہوتی ہے۔",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "کنسول جو تصویر بھیجتا ہے (PS5 اور Xbox)۔ اسے بدلنے پر اسٹریم دوبارہ شروع ہوتی ہے۔",
   "Stream resolution (PS5)": "اسٹریم کی ریزولوشن (PS5)",
   "Stream resolution (Xbox)": "اسٹریم کی ریزولوشن (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "کنسول جو تصویر بھیجتا ہے۔ اسے بدلنے پر اسٹریم دوبارہ شروع ہوتی ہے۔",

@@ -584,7 +584,7 @@ I18N.add("zh-Hans", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "在 Xbox 上用与播放器中相同的 Microsoft 账户登录。",
   "Streaming": "串流",
   "Stream resolution": "串流分辨率",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "主机发送的画面（PS5 和 Xbox）。更改后串流会重新开始。",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "主机发送的画面（PS5 和 Xbox）。更改后串流会重新开始。",
   "Stream resolution (PS5)": "串流分辨率 (PS5)",
   "Stream resolution (Xbox)": "串流分辨率 (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "主机发送的画面。更改后串流会重新开始。",

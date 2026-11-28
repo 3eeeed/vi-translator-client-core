@@ -584,7 +584,7 @@ I18N.add("ms", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Log masuk pada Xbox dengan akaun Microsoft yang sama seperti dalam pemain.",
   "Streaming": "Penstriman",
   "Stream resolution": "Resolusi strim",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Gambar yang dihantar konsol (PS5 dan Xbox). Strim bermula semula apabila ia berubah.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Gambar yang dihantar konsol (PS5 dan Xbox). Strim bermula semula apabila ia berubah.",
   "Stream resolution (PS5)": "Resolusi strim (PS5)",
   "Stream resolution (Xbox)": "Resolusi strim (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Gambar yang dihantar konsol. Strim bermula semula apabila ia berubah.",

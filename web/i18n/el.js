@@ -584,7 +584,7 @@ I18N.add("el", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Συνδεθείτε στο Xbox με τον ίδιο λογαριασμό Microsoft όπως στο player.",
   "Streaming": "Ροή",
   "Stream resolution": "Ανάλυση ροής",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Η εικόνα που στέλνει η κονσόλα (PS5 και Xbox). Η ροή ξεκινά ξανά όταν αλλάξει.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Η εικόνα που στέλνει η κονσόλα (PS5 και Xbox). Η ροή ξεκινά ξανά όταν αλλάξει.",
   "Stream resolution (PS5)": "Ανάλυση ροής (PS5)",
   "Stream resolution (Xbox)": "Ανάλυση ροής (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Η εικόνα που στέλνει η κονσόλα. Η ροή ξεκινά ξανά όταν αλλάξει.",

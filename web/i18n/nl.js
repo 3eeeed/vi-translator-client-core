@@ -584,7 +584,7 @@ I18N.add("nl", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Meld je op de Xbox aan met hetzelfde Microsoft-account als in de speler.",
   "Streaming": "Streaming",
   "Stream resolution": "Streamresolutie",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Het beeld dat de console stuurt (PS5 en Xbox). De stream start opnieuw als dit verandert.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Het beeld dat de console stuurt (PS5 en Xbox). De stream start opnieuw als dit verandert.",
   "Stream resolution (PS5)": "Streamresolutie (PS5)",
   "Stream resolution (Xbox)": "Streamresolutie (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Het beeld dat de console stuurt. De stream start opnieuw als dit verandert.",

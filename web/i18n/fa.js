@@ -584,7 +584,7 @@ I18N.add("fa", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "روی Xbox با همان حساب Microsoft پخش‌کننده وارد شوید.",
   "Streaming": "استریم",
   "Stream resolution": "وضوح استریم",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "تصویری که کنسول می‌فرستد (PS5 و Xbox). با تغییر آن، استریم از نو شروع می‌شود.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "تصویری که کنسول می‌فرستد (PS5 و Xbox). با تغییر آن، استریم از نو شروع می‌شود.",
   "Stream resolution (PS5)": "وضوح استریم (PS5)",
   "Stream resolution (Xbox)": "وضوح استریم (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "تصویری که کنسول می‌فرستد. با تغییر آن، استریم از نو شروع می‌شود.",

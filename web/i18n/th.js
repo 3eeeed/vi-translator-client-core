@@ -584,7 +584,7 @@ I18N.add("th", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "ลงชื่อเข้าใช้ Xbox ด้วยบัญชี Microsoft เดียวกับในเครื่องเล่น",
   "Streaming": "การสตรีม",
   "Stream resolution": "ความละเอียดของสตรีม",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "ภาพที่คอนโซลส่งมา (PS5 และ Xbox) สตรีมจะเริ่มใหม่เมื่อเปลี่ยน",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "ภาพที่คอนโซลส่งมา (PS5 และ Xbox) สตรีมจะเริ่มใหม่เมื่อเปลี่ยน",
   "Stream resolution (PS5)": "ความละเอียดของสตรีม (PS5)",
   "Stream resolution (Xbox)": "ความละเอียดของสตรีม (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "ภาพที่คอนโซลส่งมา สตรีมจะเริ่มใหม่เมื่อเปลี่ยน",

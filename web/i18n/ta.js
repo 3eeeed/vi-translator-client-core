@@ -584,7 +584,7 @@ I18N.add("ta", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "பிளேயரில் உள்ள அதே Microsoft கணக்கில் Xbox-இல் உள்நுழையவும்.",
   "Streaming": "ஸ்ட்ரீமிங்",
   "Stream resolution": "ஸ்ட்ரீம் தெளிவுத்திறன்",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "கன்சோல் அனுப்பும் படம் (PS5 மற்றும் Xbox). இதை மாற்றினால் ஸ்ட்ரீம் மீண்டும் தொடங்கும்.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "கன்சோல் அனுப்பும் படம் (PS5 மற்றும் Xbox). இதை மாற்றினால் ஸ்ட்ரீம் மீண்டும் தொடங்கும்.",
   "Stream resolution (PS5)": "ஸ்ட்ரீம் தெளிவுத்திறன் (PS5)",
   "Stream resolution (Xbox)": "ஸ்ட்ரீம் தெளிவுத்திறன் (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "கன்சோல் அனுப்பும் படம். இதை மாற்றினால் ஸ்ட்ரீம் மீண்டும் தொடங்கும்.",

@@ -584,7 +584,7 @@ I18N.add("ru", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Войдите на Xbox с той же учётной записью Microsoft, что и в проигрывателе.",
   "Streaming": "Трансляция",
   "Stream resolution": "Разрешение трансляции",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Изображение, которое отправляет консоль (PS5 и Xbox). После изменения трансляция начинается заново.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Изображение, которое отправляет консоль (PS5 и Xbox). После изменения трансляция начинается заново.",
   "Stream resolution (PS5)": "Разрешение трансляции (PS5)",
   "Stream resolution (Xbox)": "Разрешение трансляции (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Изображение, которое отправляет консоль. После изменения трансляция начинается заново.",

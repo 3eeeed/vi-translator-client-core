@@ -584,7 +584,7 @@ I18N.add("vi", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Đăng nhập trên Xbox bằng cùng tài khoản Microsoft như trong trình phát.",
   "Streaming": "Truyền phát",
   "Stream resolution": "Độ phân giải luồng",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Hình ảnh máy chơi game gửi (PS5 và Xbox). Luồng bắt đầu lại khi thay đổi.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Hình ảnh máy chơi game gửi (PS5 và Xbox). Luồng bắt đầu lại khi thay đổi.",
   "Stream resolution (PS5)": "Độ phân giải luồng (PS5)",
   "Stream resolution (Xbox)": "Độ phân giải luồng (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Hình ảnh máy chơi game gửi. Luồng bắt đầu lại khi thay đổi.",

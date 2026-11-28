@@ -584,7 +584,7 @@ I18N.add("zh-Hant", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "在 Xbox 上用與播放器中相同的 Microsoft 帳戶登入。",
   "Streaming": "串流",
   "Stream resolution": "串流解析度",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "主機傳送的畫面（PS5 和 Xbox）。變更後串流會重新開始。",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "主機傳送的畫面（PS5 和 Xbox）。變更後串流會重新開始。",
   "Stream resolution (PS5)": "串流解析度 (PS5)",
   "Stream resolution (Xbox)": "串流解析度 (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "主機傳送的畫面。變更後串流會重新開始。",

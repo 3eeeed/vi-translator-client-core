@@ -584,7 +584,7 @@ I18N.add("id", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Masuk di Xbox dengan akun Microsoft yang sama seperti di pemutar.",
   "Streaming": "Streaming",
   "Stream resolution": "Resolusi stream",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Gambar yang dikirim konsol (PS5 dan Xbox). Stream dimulai lagi saat diubah.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Gambar yang dikirim konsol (PS5 dan Xbox). Stream dimulai lagi saat diubah.",
   "Stream resolution (PS5)": "Resolusi stream (PS5)",
   "Stream resolution (Xbox)": "Resolusi stream (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Gambar yang dikirim konsol. Stream dimulai lagi saat diubah.",

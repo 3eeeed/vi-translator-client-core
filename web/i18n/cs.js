@@ -584,7 +584,7 @@ I18N.add("cs", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Na Xboxu se přihlaste stejným účtem Microsoft jako v přehrávači.",
   "Streaming": "Streamování",
   "Stream resolution": "Rozlišení streamu",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Obraz, který konzole posílá (PS5 a Xbox). Po změně se stream spustí znovu.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Obraz, který konzole posílá (PS5 a Xbox). Po změně se stream spustí znovu.",
   "Stream resolution (PS5)": "Rozlišení streamu (PS5)",
   "Stream resolution (Xbox)": "Rozlišení streamu (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Obraz, který konzole posílá. Po změně se stream spustí znovu.",

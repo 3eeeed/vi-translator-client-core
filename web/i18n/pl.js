@@ -584,7 +584,7 @@ I18N.add("pl", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Zaloguj się na Xboxie tym samym kontem Microsoft co w odtwarzaczu.",
   "Streaming": "Strumieniowanie",
   "Stream resolution": "Rozdzielczość strumienia",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Obraz wysyłany przez konsolę (PS5 i Xbox). Po zmianie strumień uruchamia się ponownie.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Obraz wysyłany przez konsolę (PS5 i Xbox). Po zmianie strumień uruchamia się ponownie.",
   "Stream resolution (PS5)": "Rozdzielczość strumienia (PS5)",
   "Stream resolution (Xbox)": "Rozdzielczość strumienia (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Obraz wysyłany przez konsolę. Po zmianie strumień uruchamia się ponownie.",

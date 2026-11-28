@@ -584,7 +584,7 @@ I18N.add("fil", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Mag-sign in sa Xbox gamit ang parehong Microsoft account na nasa player.",
   "Streaming": "Streaming",
   "Stream resolution": "Resolusyon ng stream",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Ang larawang ipinapadala ng console (PS5 at Xbox). Magsisimula ulit ang stream kapag binago ito.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Ang larawang ipinapadala ng console (PS5 at Xbox). Magsisimula ulit ang stream kapag binago ito.",
   "Stream resolution (PS5)": "Resolusyon ng stream (PS5)",
   "Stream resolution (Xbox)": "Resolusyon ng stream (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Ang larawang ipinapadala ng console. Magsisimula ulit ang stream kapag binago ito.",

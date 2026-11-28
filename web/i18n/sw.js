@@ -584,7 +584,7 @@ I18N.add("sw", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Ingia kwenye Xbox kwa akaunti ileile ya Microsoft iliyo kwenye kicheza.",
   "Streaming": "Utiririshaji",
   "Stream resolution": "Ubora wa mtiririko",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Picha ambayo konsoli inatuma (PS5 na Xbox). Mtiririko huanza upya inapobadilishwa.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Picha ambayo konsoli inatuma (PS5 na Xbox). Mtiririko huanza upya inapobadilishwa.",
   "Stream resolution (PS5)": "Ubora wa mtiririko (PS5)",
   "Stream resolution (Xbox)": "Ubora wa mtiririko (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Picha ambayo konsoli inatuma. Mtiririko huanza upya inapobadilishwa.",

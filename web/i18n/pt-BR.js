@@ -584,7 +584,7 @@ I18N.add("pt-BR", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Entre no Xbox com a mesma conta Microsoft usada no player.",
   "Streaming": "Streaming",
   "Stream resolution": "Resolução da transmissão",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "A imagem que o console envia (PS5 e Xbox). A transmissão recomeça quando ela muda.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "A imagem que o console envia (PS5 e Xbox). A transmissão recomeça quando ela muda.",
   "Stream resolution (PS5)": "Resolução da transmissão (PS5)",
   "Stream resolution (Xbox)": "Resolução da transmissão (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "A imagem que o console envia. A transmissão recomeça quando ela muda.",

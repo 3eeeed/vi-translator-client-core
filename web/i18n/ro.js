@@ -584,7 +584,7 @@ I18N.add("ro", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Conectați-vă pe Xbox cu același cont Microsoft ca în player.",
   "Streaming": "Streaming",
   "Stream resolution": "Rezoluția streamului",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Imaginea pe care o trimite consola (PS5 și Xbox). Streamul pornește din nou când se schimbă.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "Imaginea pe care o trimite consola (PS5 și Xbox). Streamul pornește din nou când se schimbă.",
   "Stream resolution (PS5)": "Rezoluția streamului (PS5)",
   "Stream resolution (Xbox)": "Rezoluția streamului (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Imaginea pe care o trimite consola. Streamul pornește din nou când se schimbă.",

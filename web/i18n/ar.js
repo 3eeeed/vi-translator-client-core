@@ -584,7 +584,7 @@ I18N.add("ar", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "سجّل الدخول على Xbox بحساب Microsoft نفسه المستخدم في المشغّل.",
   "Streaming": "البث",
   "Stream resolution": "دقة البث",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "الصورة التي يرسلها الجهاز (PS5 وXbox). يبدأ البث من جديد عند تغييرها.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "الصورة التي يرسلها الجهاز (PS5 وXbox). يبدأ البث من جديد عند تغييرها.",
   "Stream resolution (PS5)": "دقة البث (PS5)",
   "Stream resolution (Xbox)": "دقة البث (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "الصورة التي يرسلها الجهاز. يبدأ البث من جديد عند تغييرها.",

@@ -584,7 +584,7 @@ I18N.add("fr", {
   "Sign in on the Xbox with the same Microsoft account as in the player.": "Connectez-vous sur la Xbox avec le même compte Microsoft que dans le lecteur.",
   "Streaming": "Streaming",
   "Stream resolution": "Résolution du flux",
-  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "L'image que la console envoie (PS5 et Xbox). Le flux redémarre quand elle change.",
+  "The picture the console sends (PS5 and Xbox). The stream starts again when it changes.": "L'image que la console envoie (PS5 et Xbox). Le flux redémarre quand elle change.",
   "Stream resolution (PS5)": "Résolution du flux (PS5)",
   "Stream resolution (Xbox)": "Résolution du flux (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "L'image que la console envoie. Le flux redémarre quand elle change.",
