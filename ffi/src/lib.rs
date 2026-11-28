@@ -25,6 +25,9 @@ use vi_translator_core::{Paths, Sink, langs, sync, tv};
 
 uniffi::setup_scaffolding!();
 
+mod ps;
+mod xbox;
+
 // ------------------------------------------------------------------------------------- what the app supplies
 
 /// A word the app's text recognizer read, in the picture it was given (pixels).

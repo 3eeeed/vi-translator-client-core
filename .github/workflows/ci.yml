@@ -25,7 +25,11 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
 
-      - name: Test (the core with the offline translator, and the phone API)
+      # (SDL, which the desktop's Xbox player is built with, wants these to build its sound)
+      - name: Build tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q cmake libasound2-dev > /dev/null
+
+      - name: Test (the core with the offline translator, Xbox with the desktop's player, PSN, and the phone API)
         run: cargo test --workspace --all-features --exclude vi-translator-ffi && cargo test -p vi-translator-ffi
 
       - name: The checked-in Kotlin bindings match the code
@@ -58,6 +62,11 @@ jobs:
           export BINDGEN_EXTRA_CLANG_ARGS_aarch64_apple_ios_sim="--sysroot=$(xcrun --sdk iphonesimulator --show-sdk-path)"
           cargo build -p vi-translator-ffi --release --target aarch64-apple-ios
           cargo build -p vi-translator-ffi --release --target aarch64-apple-ios-sim
+
+      # the Xbox stream's WebRTC (webrtc-rs) builds for iOS too, though the app streams with the
+      # system's libwebrtc: kept building so the phones can switch to it
+      - name: Xbox's WebRTC transport for iOS
+        run: cargo check -p vi-translator-xbox --features transport --target aarch64-apple-ios
 
       - name: Swift bindings
         run: |
@@ -108,6 +117,10 @@ jobs:
       - name: Build the Android libraries
         run: |
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o out/jniLibs build -p vi-translator-ffi --release
+
+      # (as for iOS: webrtc-rs keeps building for Android, though the app streams with libwebrtc)
+      - name: Xbox's WebRTC transport for Android
+        run: cargo ndk -t arm64-v8a -t armeabi-v7a check -p vi-translator-xbox --features transport
 
       - name: Kotlin bindings
         run: |
