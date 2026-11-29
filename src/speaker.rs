@@ -26,8 +26,8 @@ pub fn split<'a>(en: &'a str, phrases: &[(String, String)]) -> Option<(String, S
     let color = phrases
         .iter()
         .find(|(p, _)| {
-            // (the phrase's apostrophes made plain too: "Dre’Quan:" against "Dre'Quan")
-            let p = crate::ocr::plain_apostrophes(p.trim());
+            // (the phrase's marks made plain too: "Dre’Quan:" against "Dre'Quan", "Bae–Luxe" against "Bae-Luxe")
+            let p = crate::ocr::joined_name(p.trim());
             let p = p.as_str();
             p.starts_with(tagged.as_str()) || p.starts_with(name.as_str()) || (p.split_whitespace().next().map(word).as_deref() == Some(first.as_str()) && name.starts_with(word(p).as_str()))
         })?
@@ -43,7 +43,7 @@ pub fn split<'a>(en: &'a str, phrases: &[(String, String)]) -> Option<(String, S
 /// the name, read on its own, is paler than the line): a highlighted phrase at the start that is one
 /// of the game's speakers is the name, when the line goes on after it.
 fn split_lost_colon<'a>(en: &'a str, phrases: &[(String, String)]) -> Option<(String, String, &'a str)> {
-    let plain = crate::ocr::plain_apostrophes(en);
+    let plain = crate::ocr::plain_marks(en);
     let (p, color) = phrases.iter().find(|(p, _)| {
         let name = bare_name(p.trim());
         !name.is_empty() && plain.starts_with(name.as_str()) && is_known(&name)
@@ -66,13 +66,13 @@ fn split_lost_colon<'a>(en: &'a str, phrases: &[(String, String)]) -> Option<(St
 /// "Lucia.:" / "Jason…:" -> "Lucia" / "Jason": the name without its colon or the dots the OCR reads
 /// next to it.
 fn bare_name(tagged: &str) -> String {
-    let name = crate::ocr::plain_apostrophes(tagged).replace("' ", "'").replace(" '", "'");
+    let name = crate::ocr::joined_name(tagged);
     name.trim_end_matches(':').trim_end_matches(|c: char| matches!(c, '.' | '…' | ',' | ';')).trim().to_string()
 }
 
-/// A name as the lists hold it: lower case, plain apostrophes.
+/// A name as the lists hold it: lower case, plain apostrophes and hyphens.
 fn key(name: &str) -> String {
-    crate::ocr::plain_apostrophes(name).to_lowercase()
+    crate::ocr::plain_marks(name).to_lowercase()
 }
 
 /// One of the game's main people (KNOWN) in Arabic, also as the OCR misreads the longer names: without
@@ -155,7 +155,7 @@ pub fn phrases_without(phrases: &[(String, String)], name: &str) -> Vec<(String,
         .iter()
         .filter_map(|(p, c)| {
             // (the name's apostrophe may be read another way in the phrase: "Dre’Quan:")
-            let plain = crate::ocr::plain_apostrophes(p);
+            let plain = crate::ocr::joined_name(p);
             let rest = match plain.strip_prefix(&tag) {
                 Some(r) => r.trim().to_string(),
                 None => p.clone(),
@@ -305,7 +305,7 @@ fn role_ar(name: &str) -> Option<String> {
 /// (the downloaded translations can carry the names the game's people go by).
 pub fn name_in(lang: &str, name: &str, reviewed: Option<String>) -> String {
     if !arabic_script(lang) {
-        return crate::ocr::plain_apostrophes(name);
+        return crate::ocr::plain_marks(name);
     }
     let low = key(name);
     if let Some(ar) = known_ar(&low) {
@@ -864,6 +864,43 @@ mod tests {
         // a short name a letter off is not taken for one of them
         assert!(!is_known("Brain") && !is_known("Lama") && !is_known("Roxi"));
         assert_eq!(name_in("hi", "Dre’Quan", None), "Dre'Quan");
+    }
+
+    #[test]
+    fn a_name_with_a_hyphen_is_split_off() {
+        // the OCR reads the hyphen as a dash, or the name in two at it: the whole line went to the
+        // translator, and the name came out missing or mangled
+        for en in [
+            "Bae-Luxe: Hey girl.",
+            "Bae–Luxe: Hey girl.",
+            "Bae—Luxe: Hey girl.",
+            "Bae‐Luxe: Hey girl.",
+            "Bae- Luxe: Hey girl.",
+            "Bae -Luxe: Hey girl.",
+            "Bae - Luxe: Hey girl.",
+            "Bae – Luxe: Hey girl.",
+        ] {
+            let (name, rest) = plain_name(en).unwrap_or_else(|| panic!("{en}"));
+            assert_eq!((name.as_str(), rest), ("Bae-Luxe", "Hey girl."), "{en}");
+            assert!(is_known(&name));
+            assert_eq!(name_in("ar", &name, None), "بي-لوكس");
+            assert_eq!(name_in("hi", &name, None), "Bae-Luxe");
+        }
+        // a name the lists don't have: kept whole, spelt out by its parts
+        assert_eq!(plain_name("Mary–Jo: Hey."), Some(("Mary-Jo".to_string(), "Hey.")));
+        assert_eq!(name_in("ar", "Mary-Jo", None), "ماري-جو");
+        // coloured, the colour phrase read with the other dash
+        let ph = vec![("Bae-Luxe:".to_string(), "#ff9fd0".to_string())];
+        let (name, color, rest) = split("Bae–Luxe: Hey girl.", &ph).unwrap();
+        assert_eq!((name.as_str(), color.as_str(), rest), ("Bae-Luxe", "#ff9fd0", "Hey girl."));
+        let ph = vec![("Bae – Luxe:".to_string(), "#ff9fd0".to_string())];
+        assert_eq!(split("Bae – Luxe: Hey girl.", &ph).unwrap().0, "Bae-Luxe");
+        assert_eq!(without_name("Bae - Luxe: Hey girl."), Some("Hey girl."));
+        let ph = vec![("Bae–Luxe:".to_string(), "#ff9fd0".to_string()), ("Vice City".to_string(), "#ff0".to_string())];
+        assert_eq!(phrases_without(&ph, "Bae-Luxe"), vec![("Vice City".to_string(), "#ff0".to_string())]);
+        // a dash later in a sentence is not a name
+        assert!(without_name("Wait - stop: now.").is_none());
+        assert!(plain_name("- Jason: Hey.").is_none());
     }
 
     #[test]

@@ -263,7 +263,7 @@ fn with_speaker_name(mut words: Vec<Word>, first: &[Word]) -> Vec<Word> {
 }
 
 /// How many words at the start of a line make a speaker name: "Dobbs:" (1) or "Real Dimez:",
-/// "Officer Smith:" (2) — capitalised words, the last ending with a colon.
+/// "Officer Smith:" (2), "Bae - Luxe:" (3, the hyphen read apart) — capitalised words, the last ending with a colon.
 pub fn name_len(tokens: &[&str]) -> Option<usize> {
     let first = tokens.first()?;
     if speaker_name(first).is_some() {
@@ -271,9 +271,23 @@ pub fn name_len(tokens: &[&str]) -> Option<usize> {
     }
     let capital_word = first.chars().next().is_some_and(|c| c.is_ascii_uppercase())
         && first.chars().count() >= 2
-        && first.chars().all(|c| c.is_alphabetic() || is_apostrophe(c) || c == '-' || c == '.');
-    // (the second word may start with the name's apostrophe, read apart: "Dre 'Quan:")
-    (capital_word && tokens.get(1).is_some_and(|t| speaker_name(t.trim_start_matches(is_apostrophe)).is_some())).then_some(2)
+        && first.chars().all(|c| c.is_alphabetic() || is_apostrophe(c) || is_dash(c) || c == '.');
+    if !capital_word {
+        return None;
+    }
+    // (the second word may start with the name's apostrophe or hyphen, read apart: "Dre 'Quan:", "Bae -Luxe:")
+    let mark = |c: char| is_apostrophe(c) || is_dash(c);
+    if tokens.get(1).is_some_and(|t| speaker_name(t.trim_start_matches(mark)).is_some()) {
+        return Some(2);
+    }
+    // (or the hyphen read as a word of its own: "Bae - Luxe:")
+    let lone_dash = tokens.get(1).is_some_and(|t| !t.is_empty() && t.chars().all(is_dash));
+    (lone_dash && tokens.get(2).is_some_and(|t| speaker_name(t).is_some())).then_some(3)
+}
+
+/// A hyphen as the OCR reads one: - ‐ ‑ ‒ – — − (and the small and full-width ones).
+pub fn is_dash(c: char) -> bool {
+    matches!(c, '-' | '\u{2010}' | '\u{2011}' | '\u{2012}' | '\u{2013}' | '\u{2014}' | '\u{2212}' | '\u{fe63}' | '\u{ff0d}')
 }
 
 /// An apostrophe as the OCR reads one: ' ’ ‘ ʼ ` ´.
@@ -281,9 +295,19 @@ pub fn is_apostrophe(c: char) -> bool {
     matches!(c, '\'' | '\u{2019}' | '\u{2018}' | '\u{02bc}' | '`' | '\u{00b4}')
 }
 
-/// The OCR's apostrophes as the plain one ("Dre’Quan" -> "Dre'Quan").
-pub fn plain_apostrophes(s: &str) -> String {
-    s.chars().map(|c| if is_apostrophe(c) { '\'' } else { c }).collect()
+/// The OCR's apostrophes and hyphens as the plain ones ("Dre’Quan" -> "Dre'Quan", "Bae–Luxe" -> "Bae-Luxe").
+pub fn plain_marks(s: &str) -> String {
+    s.chars().map(|c| if is_apostrophe(c) { '\'' } else if is_dash(c) { '-' } else { c }).collect()
+}
+
+/// A name with plain marks, joined where the OCR split it at one ("Dre' Quan" -> "Dre'Quan",
+/// "Bae - Luxe" -> "Bae-Luxe").
+pub fn joined_name(s: &str) -> String {
+    let mut name = plain_marks(s);
+    for (from, to) in [(" - ", "-"), ("' ", "'"), (" '", "'"), ("- ", "-"), (" -", "-")] {
+        name = name.replace(from, to);
+    }
+    name
 }
 
 /// A line starting with a speaker name: (the name with its colon, "Real Dimez:"; the rest of the line).
@@ -292,8 +316,8 @@ pub fn split_name(text: &str) -> Option<(String, &str)> {
     let n = name_len(&tokens)?;
     let last = tokens[n - 1];
     let end = text.find(last)? + last.len();
-    // (the apostrophes made plain, and a name split at its apostrophe joined: "Dre' Quan:" -> "Dre'Quan:")
-    let name = plain_apostrophes(&tokens[..n].join(" ")).replace("' ", "'").replace(" '", "'");
+    // (the marks made plain, and a name split at one joined: "Dre' Quan:" -> "Dre'Quan:", "Bae - Luxe:" -> "Bae-Luxe:")
+    let name = joined_name(&tokens[..n].join(" "));
     Some((name, text[end..].trim_start()))
 }
 
@@ -395,13 +419,13 @@ pub fn box_around(c: &Crop, block: (u32, u32, u32, u32), line_h: u32) -> Option<
     (rx > lx && bottom > top).then_some((lx, top, rx - lx, bottom - top))
 }
 
-/// "Dobbs:" -> "Dobbs": a capitalised name of letters (an apostrophe or - inside) ending with a colon.
+/// "Dobbs:" -> "Dobbs": a capitalised name of letters (an apostrophe or hyphen inside) ending with a colon.
 pub fn speaker_name(word: &str) -> Option<&str> {
     let n = word.strip_suffix(':')?;
     let mut ch = n.chars();
     let ok = ch.next().is_some_and(|c| c.is_ascii_uppercase())
         && n.chars().count() >= 2
-        && n.chars().all(|c| c.is_alphabetic() || is_apostrophe(c) || c == '-' || c == '.');
+        && n.chars().all(|c| c.is_alphabetic() || is_apostrophe(c) || is_dash(c) || c == '.');
     ok.then_some(n)
 }
 

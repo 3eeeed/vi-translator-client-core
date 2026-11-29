@@ -2390,7 +2390,7 @@ fn translate_spoken(
             let named = if only_name { speaker::plain_name(&probe).map(|(n, _)| n) } else { None };
             let segs = match &named {
                 Some(name) => {
-                    let color = phrases.iter().find(|(p, _)| crate::ocr::plain_apostrophes(p).starts_with(name.as_str())).map(|(_, col)| col.clone()).unwrap_or_else(|| speaker::PLAIN_NAME_COLOR.to_string());
+                    let color = phrases.iter().find(|(p, _)| crate::ocr::plain_marks(p).starts_with(name.as_str())).map(|(_, col)| col.clone()).unwrap_or_else(|| speaker::PLAIN_NAME_COLOR.to_string());
                     let shown_name = speaker::name_in(&c.target_lang, name, reviewed_name(memory, c, name));
                     let mut s = speaker::with_name(&shown_name, &color, Vec::new());
                     s.truncate(2);
