@@ -796,7 +796,9 @@ pub fn bottom_stack(words: &[Word], crop_h: f64) -> Vec<Word> {
         // — the OCR missing a few words of a line pulls its centre off: "get around it." of "I know
         // you'll get around it." 100 px right of the long line above it, which was dropped)
         let (lx0, lx1) = (first_x.0.max(l.x0), first_x.1.min(l.x1));
-        let nested = lx1 - lx0 >= (l.x1 - l.x0).min(first_x.1 - first_x.0) - lh && (centre(l) - c).abs() <= (l.x1 - l.x0).max(first_x.1 - first_x.0) / 4.0;
+        // (a quarter of the other's width at least: a shop sign's "COLLECTION" over a long line isn't one)
+        let (narrow, wide) = ((l.x1 - l.x0).min(first_x.1 - first_x.0), (l.x1 - l.x0).max(first_x.1 - first_x.0));
+        let nested = lx1 - lx0 >= narrow - lh && narrow >= wide / 4.0 && (centre(l) - c).abs() <= wide / 4.0;
         if !(0.9 * lh..=2.4 * lh).contains(&pitch) || ((centre(l) - c).abs() > 3.0 * lh && !nested) {
             break;
         }
@@ -2241,6 +2243,13 @@ mod centered_tests {
             b("it.", 972, 350, 27, 29),
         ];
         assert_eq!(texts(&bottom_stack(&ws, 389.0)), "Oh, Jason, it'sjuytailittle favor for your fqvorite neighbor. get around it.");
+        // (a shop sign over the long line, inside its width: not a line of it — GTA VI's "COLLECTION", 2.3
+        // line heights over "Fucked up my chance at ORCA school. Failed the eye exam.", 136 px right of its centre)
+        let mut sign = vec![b("COLLECTION", 855, 406, 101, 20)];
+        for (t, x, w) in [("Fucked", 289, 113), ("up", 416, 38), ("my", 467, 45), ("chance", 524, 114), ("at", 650, 31), ("ORCA", 693, 96), ("school.", 800, 110), ("Failed", 923, 90), ("the", 1025, 53), ("eye", 1090, 56), ("exam.", 1158, 91)] {
+            sign.push(b(t, x, 462, w, 26));
+        }
+        assert_eq!(texts(&bottom_stack(&sign, 497.0)), "Fucked up my chance at ORCA school. Failed the eye exam.");
         // (a short line off to one side above it is still left out)
         let side = vec![b("Garage", 100, 306, 90, 25), b("menu", 200, 306, 60, 25), b("get", 738, 355, 54, 31), b("around", 805, 354, 108, 25), b("it.", 972, 350, 27, 29)];
         assert_eq!(texts(&bottom_stack(&side, 389.0)), "get around it.");
