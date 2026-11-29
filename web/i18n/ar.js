@@ -589,6 +589,7 @@ I18N.add("ar", {
   "Stream resolution (PS5)": "دقة البث (PS5)",
   "Stream resolution (Xbox)": "دقة البث (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "الصورة التي يرسلها الجهاز. يبدأ البث من جديد عند تغييرها.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "الصورة التي يرسلها الجهاز. تلقائي: 1080p، أو 720p على هاتف لا يستطيع مواكبتها. يبدأ البث من جديد عند تغييرها.",
   "Stream frame rate": "معدل إطارات البث",
   "PS5 only. 30 halves the work of the network and the decoder.": "لـ PS5 فقط. القيمة 30 تخفّض عمل الشبكة وفك الترميز إلى النصف.",
   "Stream bitrate": "معدل بت البث",

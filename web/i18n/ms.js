@@ -589,6 +589,7 @@ I18N.add("ms", {
   "Stream resolution (PS5)": "Resolusi strim (PS5)",
   "Stream resolution (Xbox)": "Resolusi strim (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Gambar yang dihantar konsol. Strim bermula semula apabila ia berubah.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Gambar yang dihantar konsol. Automatik: 1080p, atau 720p pada telefon yang tidak dapat mengikutinya. Strim bermula semula apabila ia ditukar.",
   "Stream frame rate": "Kadar bingkai strim",
   "PS5 only. 30 halves the work of the network and the decoder.": "PS5 sahaja. 30 mengurangkan separuh kerja rangkaian dan penyahkod.",
   "Stream bitrate": "Kadar bit strim",

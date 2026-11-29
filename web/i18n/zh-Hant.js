@@ -589,6 +589,7 @@ I18N.add("zh-Hant", {
   "Stream resolution (PS5)": "串流解析度 (PS5)",
   "Stream resolution (Xbox)": "串流解析度 (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "主機傳送的畫面。變更後串流會重新開始。",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "主機傳送的畫面。自動：1080p，跟不上的手機則為 720p。變更後串流會重新開始。",
   "Stream frame rate": "串流影格率",
   "PS5 only. 30 halves the work of the network and the decoder.": "僅限 PS5。30 可讓網路和解碼器的工作量減半。",
   "Stream bitrate": "串流位元率",

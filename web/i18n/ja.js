@@ -589,6 +589,7 @@ I18N.add("ja", {
   "Stream resolution (PS5)": "ストリームの解像度 (PS5)",
   "Stream resolution (Xbox)": "ストリームの解像度 (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "本体が送る映像。変更するとストリームが再開します。",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "本体が送る映像。自動：1080p、処理が追いつかないスマホでは720p。変更するとストリームが再開します。",
   "Stream frame rate": "ストリームのフレームレート",
   "PS5 only. 30 halves the work of the network and the decoder.": "PS5 のみ。30 にするとネットワークとデコーダーの負荷が半分になります。",
   "Stream bitrate": "ストリームのビットレート",

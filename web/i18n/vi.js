@@ -589,6 +589,7 @@ I18N.add("vi", {
   "Stream resolution (PS5)": "Độ phân giải luồng (PS5)",
   "Stream resolution (Xbox)": "Độ phân giải luồng (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Hình ảnh máy chơi game gửi. Luồng bắt đầu lại khi thay đổi.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Hình ảnh máy chơi game gửi. Tự động: 1080p, hoặc 720p trên điện thoại không theo kịp. Luồng phát sẽ bắt đầu lại khi thay đổi.",
   "Stream frame rate": "Tốc độ khung hình của luồng",
   "PS5 only. 30 halves the work of the network and the decoder.": "Chỉ PS5. 30 giảm một nửa công việc của mạng và bộ giải mã.",
   "Stream bitrate": "Tốc độ bit của luồng",

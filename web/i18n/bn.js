@@ -589,6 +589,7 @@ I18N.add("bn", {
   "Stream resolution (PS5)": "স্ট্রিমের রেজোলিউশন (PS5)",
   "Stream resolution (Xbox)": "স্ট্রিমের রেজোলিউশন (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "কনসোল যে ছবি পাঠায়। এটি বদলালে স্ট্রিম আবার শুরু হয়।",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "কনসোল যে ছবি পাঠায়। স্বয়ংক্রিয়: 1080p, অথবা যে ফোন তাল রাখতে পারে না তাতে 720p। এটি বদলালে স্ট্রিম আবার শুরু হয়।",
   "Stream frame rate": "স্ট্রিমের ফ্রেম রেট",
   "PS5 only. 30 halves the work of the network and the decoder.": "শুধু PS5। 30 দিলে নেটওয়ার্ক ও ডিকোডারের কাজ অর্ধেক হয়।",
   "Stream bitrate": "স্ট্রিমের বিটরেট",
