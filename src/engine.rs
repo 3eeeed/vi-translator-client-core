@@ -1964,11 +1964,11 @@ impl Reader {
                     let moving = ocr::stack_moving(&words, cr.h as f64);
                     let all = std::mem::take(&mut words);
                     words = ocr::bottom_stack(&all, cr.h as f64);
-                    if words.is_empty() && moving {
+                    let lifted = if words.is_empty() { ocr::lifted_stack(&all, cr.h as f64) } else { Vec::new() };
+                    if words.is_empty() && (moving || !lifted.is_empty()) {
                         // the block a place up: lines sliding up (what's up is what was on screen: it stays,
                         // 400 ms at most), or GTA VI's box keeping an empty line under a new line, which stays
                         // up: new text is read at once, and what's still up after the 400 ms too
-                        let lifted = ocr::lifted_stack(&all, cr.h as f64);
                         let shown = |t: &str| {
                             let squash = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
                             let t = squash(t);

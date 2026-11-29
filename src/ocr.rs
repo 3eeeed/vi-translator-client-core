@@ -840,19 +840,21 @@ pub fn stack_moving(words: &[Word], crop_h: f64) -> bool {
     lowest < base && lowest >= base - 2.6 * lh && looks_like_words(&clean(words))
 }
 
-/// A block one line's place up, with nothing where line 1 is (what `stack_moving` sees), read as if
-/// line 1 were there: GTA VI's subtitle box can keep an empty line under the text, two lines tall for
-/// a one-line subtitle ("Mia: of little dogs, and snakes, and shit." over an empty second line), and the
-/// line stays a place up for as long as it's shown. Empty when it isn't such a block.
+/// A block up to a line's place over line 1, with nothing where line 1 is, read as if line 1 were
+/// there: GTA VI's subtitle box can keep an empty line under the text, two lines tall for a one-line
+/// subtitle ("Mia: of little dogs, and snakes, and shit." over an empty second line), and the line stays
+/// up for as long as it's shown; lines sliding up for a new one are there too for a moment. Empty when
+/// `bottom_stack` reads the area (a line at line 1) or nothing is that low.
 pub fn lifted_stack(words: &[Word], crop_h: f64) -> Vec<Word> {
-    if !stack_moving(words, crop_h) {
+    if words.is_empty() || !bottom_stack(words, crop_h).is_empty() {
         return Vec::new();
     }
     let mut hs: Vec<u32> = words.iter().map(|w| w.rect.3).collect();
     hs.sort_unstable();
     let lh = hs[(hs.len() * 9 / 10).min(hs.len() - 1)].max(6) as f64;
-    // (one line pitch up: GTA VI's 1.9 line heights, up to 2.4 between two speakers' blocks)
-    bottom_stack(words, crop_h - 2.4 * lh)
+    // (a line's place up: GTA VI's lines are 1.9 line heights apart; with bottom_stack's own two line
+    // heights, a bottom line up to four over the area's bottom — a car's lettering 4.5 up isn't one)
+    bottom_stack(words, crop_h - 2.0 * lh)
 }
 
 /// GTA VI stacks subtitle lines: two people's, the one speaking now in white and the other in grey
@@ -2167,6 +2169,19 @@ mod centered_tests {
         assert_eq!(texts(&bottom_stack(&line1, 389.0)), "Mia: He's gonna save lives, you know, like");
         assert!(bottom_stack(&up, 389.0).is_empty() && stack_moving(&up, 389.0));
         assert_eq!(texts(&lifted_stack(&up, 389.0)), "Mia: of little dogs, and snakes, and shit.");
+        // the app's own OCR of it (crop 497 px): words 19 px tall with their middles at 446, "dogs," 24 with
+        // its middle at 449 — right at the edge of both line 1 and a line's place up
+        let app: Vec<Word> = ["Mia:", "of", "little", "dogs,", "and", "snakes,", "and", "shit."]
+            .iter()
+            .enumerate()
+            .map(|(i, t)| {
+                let h = if *t == "dogs," { 24 } else { 19 };
+                let mid = if *t == "dogs," { 449 } else { 446 };
+                Word { text: (*t).into(), rect: (741 + 50 * i as u32, mid - h / 2, 45, h), line: 0 }
+            })
+            .collect();
+        assert!(bottom_stack(&app, 497.0).is_empty());
+        assert_eq!(texts(&lifted_stack(&app, 497.0)), "Mia: of little dogs, and snakes, and shit.");
     }
 
     #[test]
