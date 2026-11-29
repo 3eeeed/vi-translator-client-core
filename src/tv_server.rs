@@ -143,12 +143,20 @@ const OLD_CHROMIUM: u32 = 83;
 /// Is this browser too old for the TV page (`web/tv.html`)? Only a Chromium that says its version:
 /// anything else (Safari, Firefox, an unknown one) gets the usual page.
 pub fn old_browser(user_agent: &str) -> bool {
-    user_agent
-        .split("Chrome/")
-        .nth(1)
-        .and_then(|v| v.split('.').next())
-        .and_then(|major| major.parse::<u32>().ok())
-        .is_some_and(|major| major <= OLD_CHROMIUM)
+    chromium_major(user_agent).is_some_and(|major| major <= OLD_CHROMIUM)
+}
+
+/// The Chromium version in a user agent: "Chrome/53.0…", or a Samsung (Tizen) TV's, which gives it
+/// without the name ("Tizen 4.0) AppleWebKit/537.36 (KHTML, like Gecko) 56.0.2924.0/4.0 TV Safari").
+fn chromium_major(user_agent: &str) -> Option<u32> {
+    let version = if let Some(v) = user_agent.split("Chrome/").nth(1) {
+        v
+    } else if user_agent.contains("Tizen") {
+        user_agent.split("like Gecko) ").nth(1)?
+    } else {
+        return None;
+    };
+    version.split('.').next()?.parse().ok()
 }
 
 /// What the overlays show now, for the TV page, with its version in `X-State`: when the page
@@ -408,7 +416,12 @@ mod tests {
         assert!(old_browser("Mozilla/5.0 (Linux; Android 9; BRAVIA 4K GB Build/PTT1.190515.001.S52; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36"));
         assert!(!old_browser("Mozilla/5.0 (Linux; Android 9; BRAVIA 4K GB; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/84.0.4147.125 Mobile Safari/537.36"));
         assert!(!old_browser("Mozilla/5.0 (Linux; Android 12; BRAVIA 4K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Safari/537.36"));
-        assert!(!old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36"));
+        // Samsung (Tizen) TVs say their Chromium without its name: 2018's 56 to 2020's 76; 2021's 85 not
+        assert!(old_browser("Mozilla/5.0 (SMART-TV; LINUX; Tizen 4.0) AppleWebKit/537.36 (KHTML, like Gecko) 56.0.2924.0/4.0 TV Safari/537.36"));
+        assert!(old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 5.5) AppleWebKit/537.36 (KHTML, like Gecko) 69.0.3497.106.1/5.5 TV Safari/537.36"));
+        assert!(old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36"));
+        assert!(!old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36"));
+        assert!(!old_browser("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"));
         assert!(!old_browser("") && !old_browser("Chrome/") && !old_browser("Chrome/x.1"));
 
         let cfg = Arc::new(Mutex::new(Config::default()));
