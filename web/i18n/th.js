@@ -413,6 +413,7 @@ I18N.add("th", {
   "How translations look": "ลักษณะของคำแปล",
   "Above the game's text": "เหนือข้อความของเกม",
   "Follow the game's lines up and down": "ขยับขึ้นลงตามบรรทัดของเกม",
+  "Read taller subtitle stacks": "อ่านซับไตเติลที่ซ้อนกันสูงขึ้น",
   "Over the game's text, on a black box that hides it": "ทับข้อความของเกม บนกล่องสีดำที่ปิดข้อความไว้",
   "Remote Play in VI Translator": "เล่นระยะไกลใน VI Translator",
   "Xbox (in VI Translator)": "Xbox (ใน VI Translator)",

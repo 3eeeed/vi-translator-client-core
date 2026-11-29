@@ -413,6 +413,7 @@ I18N.add("vi", {
   "How translations look": "Cách hiển thị bản dịch",
   "Above the game's text": "Phía trên chữ của game",
   "Follow the game's lines up and down": "Di chuyển lên xuống theo các dòng của game",
+  "Read taller subtitle stacks": "Đọc các chồng phụ đề cao hơn",
   "Over the game's text, on a black box that hides it": "Đè lên chữ của game, trên một khung đen che chữ đó",
   "Remote Play in VI Translator": "Chơi từ xa trong VI Translator",
   "Xbox (in VI Translator)": "Xbox (trong VI Translator)",

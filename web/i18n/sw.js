@@ -413,6 +413,7 @@ I18N.add("sw", {
   "How translations look": "Jinsi tafsiri zinavyoonekana",
   "Above the game's text": "Juu ya maandishi ya mchezo",
   "Follow the game's lines up and down": "Fuata mistari ya mchezo juu na chini",
+  "Read taller subtitle stacks": "Soma mirundo mirefu zaidi ya manukuu",
   "Over the game's text, on a black box that hides it": "Juu ya maandishi ya mchezo, kwenye kisanduku cheusi kinachoyaficha",
   "Remote Play in VI Translator": "Kucheza kwa Mbali ndani ya VI Translator",
   "Xbox (in VI Translator)": "Xbox (ndani ya VI Translator)",

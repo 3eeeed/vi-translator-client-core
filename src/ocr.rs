@@ -777,6 +777,7 @@ pub fn bottom_stack(words: &[Word], crop_h: f64) -> Vec<Word> {
     let centre = |l: &Line| (l.x0 + l.x1) / 2.0;
     let mut kept: Vec<Vec<usize>> = vec![first.idx.clone()];
     let (mut below, c) = (first.mid, centre(first));
+    let first_x = (first.x0, first.x1);
     for l in &lines[1..] {
         let pitch = below - l.mid;
         // (closer than a line: a piece of the same line the OCR read a little higher, a tall misread
@@ -787,7 +788,16 @@ pub fn bottom_stack(words: &[Word], crop_h: f64) -> Vec<Word> {
         }
         // (one speaker's wrapped lines are 34 px apart at 1080p, two speakers' blocks 44: a plate or a
         // sign as close is no words, left out above)
-        if !(1.15 * lh..=2.4 * lh).contains(&pitch) || (centre(l) - c).abs() > 3.0 * lh {
+        // (from 0.9 line heights, where "the same line" above ends: the OCR's line boxes are taller than
+        // the letters, 32 px for a line of the game's Small subtitles 35 px over the next — between 0.9
+        // and 1.15 line heights the line above was neither joined nor taken, and a wrapped line's top
+        // half went, now and then or for good: "He'll be alright." under "Jason: Hey, Cal's my guy…")
+        // (centred like it: its centre near the line under it, or the one of them inside the other's width
+        // — the OCR missing a few words of a line pulls its centre off: "get around it." of "I know
+        // you'll get around it." 100 px right of the long line above it, which was dropped)
+        let (lx0, lx1) = (first_x.0.max(l.x0), first_x.1.min(l.x1));
+        let nested = lx1 - lx0 >= (l.x1 - l.x0).min(first_x.1 - first_x.0) - lh && (centre(l) - c).abs() <= (l.x1 - l.x0).max(first_x.1 - first_x.0) / 4.0;
+        if !(0.9 * lh..=2.4 * lh).contains(&pitch) || ((centre(l) - c).abs() > 3.0 * lh && !nested) {
             break;
         }
         below = l.mid;
@@ -934,7 +944,7 @@ pub fn speaker_lines(c: &Crop, words: &[Word]) -> Vec<(String, f64)> {
 /// Acronyms ("LSPD", "FIB") and the usual vowel-less words ("Mr", "hmm", "shh") are fine.
 pub fn looks_like_words(text: &str) -> bool {
     let fixes = FIXES_EXTRA.read().unwrap();
-    const NO_VOWEL_OK: [&str; 16] = ["mr", "mrs", "ms", "dr", "st", "jr", "hmm", "hm", "mm", "shh", "sh", "psst", "pst", "brr", "grr", "pfft"];
+    const NO_VOWEL_OK: [&str; 23] = ["mr", "mrs", "ms", "dr", "st", "jr", "hmm", "hm", "mm", "shh", "sh", "psst", "pst", "brr", "grr", "pfft", "psh", "pssh", "tsk", "hmph", "pff", "mhm", "zzz"];
     let plausible = |w: &str| {
         let lower = w.to_lowercase();
         // (the game's layout update can name its own words, and junk it knows the OCR makes)
@@ -2188,6 +2198,65 @@ mod centered_tests {
         // a line off to the side above line 1 isn't joined to it
         let side = [line(&[("Locals:", 24), ("again!", 24)], 374), vec![at("Garage", 100, 330, 24), at("menu", 180, 330, 24)]].concat();
         assert_eq!(texts(&bottom_stack(&side, 389.0)), "Locals: again!");
+    }
+
+    #[test]
+    fn a_wrapped_line_keeps_its_top_half_with_tall_ocr_boxes() {
+        // GTA VI's Small subtitles over a PS5 Remote Play stream (1080p), in the subtitles area's crop (128 px
+        // tall, from y 864): macOS Vision gives every word its line's box, 32 px tall for the top line (a name,
+        // capitals and descenders) and 28 for the bottom one, their middles 35 px apart — a pitch of 1.09 line
+        // heights. The top line was dropped and only "He'll be alright." was translated.
+        let word = |t: &str, x: u32, y: u32, h: u32| Word { text: t.into(), rect: (x, y, 10 * t.len() as u32, h), line: 0 };
+        let mut x = 449;
+        let mut top = Vec::new();
+        for t in ["Jason:", "Hey,", "Cal's", "my", "guy.", "He's", "just-", "he's", "a", "little", "dramatic."] {
+            top.push(word(t, x, 62, 32));
+            x += 10 * t.len() as u32 + 8;
+        }
+        let bottom = vec![word("He'll", 683, 99, 28), word("be", 740, 99, 28), word("alright.", 770, 99, 28)];
+        let both = [top, bottom].concat();
+        assert_eq!(
+            texts(&bottom_stack(&both, 128.0)),
+            "Jason: Hey, Cal's my guy. He's just- he's a little dramatic. He'll be alright."
+        );
+    }
+
+    #[test]
+    fn a_stack_keeps_its_top_line_when_the_ocr_misses_words_of_the_bottom_one() {
+        // GTA VI at 1080p, Windows OCR, in the stacked reading's crop (389 px, from y 602): the bottom line
+        // "I know you'll get around it." read as "get around it.", its centre 100 px right of the long line
+        // above it (3 line heights and a pixel): the top line was dropped.
+        let b = |t: &str, x: u32, y: u32, w: u32, h: u32| Word { text: t.into(), rect: (x, y, w, h), line: 0 };
+        let ws = vec![
+            b("Oh,", 308, 306, 51, 28),
+            b("Jason,", 371, 306, 97, 28),
+            b("it'sjuytailittle", 481, 305, 221, 34),
+            b("favor", 714, 306, 82, 25),
+            b("for", 807, 306, 47, 25),
+            b("your", 867, 312, 67, 26),
+            b("fqvorite", 944, 306, 125, 33),
+            b("neighbor.", 1082, 306, 148, 32),
+            b("get", 738, 355, 54, 31),
+            b("around", 805, 354, 108, 25),
+            b("it.", 972, 350, 27, 29),
+        ];
+        assert_eq!(texts(&bottom_stack(&ws, 389.0)), "Oh, Jason, it'sjuytailittle favor for your fqvorite neighbor. get around it.");
+        // (a short line off to one side above it is still left out)
+        let side = vec![b("Garage", 100, 306, 90, 25), b("menu", 200, 306, 60, 25), b("get", 738, 355, 54, 31), b("around", 805, 354, 108, 25), b("it.", 972, 350, 27, 29)];
+        assert_eq!(texts(&bottom_stack(&side, 389.0)), "get around it.");
+    }
+
+    #[test]
+    fn a_short_sound_at_the_bottom_is_the_stack_s_line_1() {
+        // "psh..." under a long line (Windows OCR, 1080p, crop 389 px from y 602): no vowel, so not words,
+        // and the line above it, too high to be line 1, was nothing: the whole stack went untranslated.
+        let b = |t: &str, x: u32, y: u32, w: u32, h: u32| Word { text: t.into(), rect: (x, y, w, h), line: 0 };
+        let mut ws: Vec<Word> = [("Something", 262, 171), ("you", 445, 56), ("may", 514, 64), ("not", 590, 53), ("know,", 655, 88), ("Andy", 754, 81), ("was", 845, 59), ("an", 915, 35), ("early", 963, 75), ("bad", 1050, 58), ("influence.", 1121, 154)]
+            .iter()
+            .map(|&(t, x, w)| b(t, x, 306, w, 28))
+            .collect();
+        ws.push(b("psh...", 731, 354, 75, 25));
+        assert_eq!(texts(&bottom_stack(&ws, 389.0)), "Something you may not know, Andy was an early bad influence. psh...");
     }
 
     #[test]

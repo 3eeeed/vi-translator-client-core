@@ -413,6 +413,7 @@ I18N.add("cs", {
   "How translations look": "Vzhled překladů",
   "Above the game's text": "Nad textem hry",
   "Follow the game's lines up and down": "Posouvat se nahoru a dolů s řádky hry",
+  "Read taller subtitle stacks": "Číst vyšší stohy titulků",
   "Over the game's text, on a black box that hides it": "Přes text hry, na černém poli, které ho zakryje",
   "Remote Play in VI Translator": "Vzdálené hraní ve VI Translatoru",
   "Xbox (in VI Translator)": "Xbox (ve VI Translatoru)",

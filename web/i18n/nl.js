@@ -413,6 +413,7 @@ I18N.add("nl", {
   "How translations look": "Hoe vertalingen eruitzien",
   "Above the game's text": "Boven de tekst van de game",
   "Follow the game's lines up and down": "Met de regels van de game mee omhoog en omlaag",
+  "Read taller subtitle stacks": "Hogere stapels ondertitels lezen",
   "Over the game's text, on a black box that hides it": "Over de tekst van de game, op een zwart vlak dat die verbergt",
   "Remote Play in VI Translator": "Remote Play in VI Translator",
   "Xbox (in VI Translator)": "Xbox (in VI Translator)",

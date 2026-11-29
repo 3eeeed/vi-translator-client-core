@@ -413,6 +413,7 @@ I18N.add("ta", {
   "How translations look": "மொழிபெயர்ப்புகள் எப்படித் தெரிய வேண்டும்",
   "Above the game's text": "விளையாட்டின் உரைக்கு மேலே",
   "Follow the game's lines up and down": "விளையாட்டின் வரிகளுடன் மேலும் கீழும் நகரும்",
+  "Read taller subtitle stacks": "உயரமான வசன அடுக்குகளைப் படி",
   "Over the game's text, on a black box that hides it": "விளையாட்டின் உரையின் மேல், அதை மறைக்கும் கருப்புப் பெட்டியில்",
   "Remote Play in VI Translator": "VI Translator-இல் ரிமோட் பிளே",
   "Xbox (in VI Translator)": "Xbox (VI Translator-இல்)",

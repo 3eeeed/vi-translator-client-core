@@ -413,6 +413,7 @@ I18N.add("ar", {
   "How translations look": "شكل الترجمة",
   "Above the game's text": "أعلى نص اللعبة",
   "Follow the game's lines up and down": "تتبع أسطر اللعبة صعودًا ونزولًا",
+  "Read taller subtitle stacks": "قراءة الترجمات المكدّسة الأطول",
   "Over the game's text, on a black box that hides it": "فوق نص اللعبة، على مربع أسود يُخفيه",
   "Remote Play in VI Translator": "اللعب عن بُعد داخل VI Translator",
   "Xbox (in VI Translator)": "Xbox (داخل VI Translator)",

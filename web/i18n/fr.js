@@ -413,6 +413,7 @@ I18N.add("fr", {
   "How translations look": "Apparence des traductions",
   "Above the game's text": "Au-dessus du texte du jeu",
   "Follow the game's lines up and down": "Suivre les lignes du jeu vers le haut et vers le bas",
+  "Read taller subtitle stacks": "Lire les piles de sous-titres plus hautes",
   "Over the game's text, on a black box that hides it": "Par-dessus le texte du jeu, sur un cadre noir qui le cache",
   "Remote Play in VI Translator": "Jeu à distance dans VI Translator",
   "Xbox (in VI Translator)": "Xbox (dans VI Translator)",

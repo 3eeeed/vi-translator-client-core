@@ -413,6 +413,7 @@ I18N.add("fa", {
   "How translations look": "ظاهر ترجمه‌ها",
   "Above the game's text": "بالای متن بازی",
   "Follow the game's lines up and down": "همراه خطوط بازی بالا و پایین برود",
+  "Read taller subtitle stacks": "خواندن زیرنویس‌های چندخطی بلندتر",
   "Over the game's text, on a black box that hides it": "روی متن بازی، در یک کادر سیاه که آن را می‌پوشاند",
   "Remote Play in VI Translator": "بازی از راه دور در VI Translator",
   "Xbox (in VI Translator)": "Xbox (در VI Translator)",

@@ -1921,7 +1921,7 @@ impl Reader {
                 let own_read = matches!((&frame, &ocr_now), (Some(_), Some(_)));
                 let grown;
                 let area = if stacks && own_read {
-                    grown = crate::config::stack_grown(area_cfg);
+                    grown = crate::config::stack_grown(area_cfg, c.tall_stacks());
                     &grown
                 } else {
                     area_cfg
