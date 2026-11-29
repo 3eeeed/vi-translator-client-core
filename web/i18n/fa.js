@@ -412,6 +412,7 @@ I18N.add("fa", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "از اندازهٔ متن بازی پیروی می‌کند. آن را با «تنظیم دقیق» در بالا تغییر دهید یا تیک «هم‌اندازه با متن بازی» را بردارید.",
   "How translations look": "ظاهر ترجمه‌ها",
   "Above the game's text": "بالای متن بازی",
+  "Follow the game's lines up and down": "همراه خطوط بازی بالا و پایین برود",
   "Over the game's text, on a black box that hides it": "روی متن بازی، در یک کادر سیاه که آن را می‌پوشاند",
   "Remote Play in VI Translator": "بازی از راه دور در VI Translator",
   "Xbox (in VI Translator)": "Xbox (در VI Translator)",

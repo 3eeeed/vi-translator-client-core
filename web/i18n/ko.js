@@ -412,6 +412,7 @@ I18N.add("ko", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "게임의 글자 크기를 따릅니다. 위의 “미세 조정”(으)로 바꾸거나 “게임 텍스트 크기에 맞추기” 체크를 해제하세요.",
   "How translations look": "번역 표시 방식",
   "Above the game's text": "게임 글자 위쪽에",
+  "Follow the game's lines up and down": "게임 줄을 따라 위아래로 움직이기",
   "Over the game's text, on a black box that hides it": "게임 글자 위에, 글자를 가리는 검은 상자로",
   "Remote Play in VI Translator": "VI Translator 안의 리모트 플레이",
   "Xbox (in VI Translator)": "Xbox (VI Translator 안에서)",

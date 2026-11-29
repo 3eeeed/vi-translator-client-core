@@ -412,6 +412,7 @@ I18N.add("tr", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Oyunun yazı boyutunu izler. Yukarıdaki “İnce ayar” ile değiştirin ya da “Oyunun metin boyutuna uydur” işaretini kaldırın.",
   "How translations look": "Çevirilerin görünümü",
   "Above the game's text": "Oyunun yazısının üstünde",
+  "Follow the game's lines up and down": "Oyunun satırlarıyla birlikte yukarı aşağı hareket et",
   "Over the game's text, on a black box that hides it": "Oyunun yazısının üstünde, onu gizleyen siyah bir kutuda",
   "Remote Play in VI Translator": "VI Translator içinde Uzaktan Oynatma",
   "Xbox (in VI Translator)": "Xbox (VI Translator içinde)",

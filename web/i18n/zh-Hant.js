@@ -412,6 +412,7 @@ I18N.add("zh-Hant", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "跟隨遊戲的文字大小。請用上面的「微調」來改，或取消勾選「符合遊戲文字大小」。",
   "How translations look": "翻譯的顯示方式",
   "Above the game's text": "在遊戲文字上方",
+  "Follow the game's lines up and down": "隨遊戲文字的行上下移動",
   "Over the game's text, on a black box that hides it": "蓋在遊戲文字上，用黑色方框把它遮住",
   "Remote Play in VI Translator": "VI Translator 內的遠端遊玩",
   "Xbox (in VI Translator)": "Xbox（在 VI Translator 內）",

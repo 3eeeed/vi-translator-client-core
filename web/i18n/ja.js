@@ -412,6 +412,7 @@ I18N.add("ja", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "ゲームの文字サイズに合わせます。上の「微調整」で変えるか、「ゲームの文字サイズに合わせる」のチェックを外してください。",
   "How translations look": "翻訳の表示",
   "Above the game's text": "ゲームの文字の上に",
+  "Follow the game's lines up and down": "ゲームの行に合わせて上下に動く",
   "Over the game's text, on a black box that hides it": "ゲームの文字の上に、それを隠す黒い枠で",
   "Remote Play in VI Translator": "VI Translator 内のリモートプレイ",
   "Xbox (in VI Translator)": "Xbox（VI Translator 内）",

@@ -526,6 +526,10 @@ pub fn stack_grown(a: &Area) -> Area {
     Area { y: top, h: bottom - top, ..a.clone() }
 }
 
+/// The game profile's switch under the look "Above the game's text" (`Config::follow_look`), saved
+/// with the profile's page switches like "translation_cover".
+pub const FOLLOW: &str = "translation_follow";
+
 /// GTA VI's subtitles stack up from their bottom line (the built-in areas' ids).
 pub fn stack_default(area: &str) -> bool {
     area == "subtitles"
@@ -580,6 +584,17 @@ impl Config {
     /// The game profile's look puts each translation over the game's lines, on a black box.
     pub fn cover_look(&self) -> bool {
         self.profile_opts.more.get("translation_cover") == Some(&true)
+    }
+    /// With the look "Above the game's text": the translation moves up and down with the game's lines
+    /// (`AreaFx::ride`), each line keeping its place while it's up (`engine::LineSlots`). Off (the
+    /// profile's switch `translation_follow`): the area's own fixed place, as before. On unless set.
+    pub fn follow_look(&self) -> bool {
+        self.profile_opts.more.get(FOLLOW) != Some(&false)
+    }
+    /// This area's translation rides above the game's stacked lines now: its own switch, the look
+    /// above the game's text, and that look following the lines.
+    pub fn rides(&self, area: &str) -> bool {
+        !self.cover_look() && self.follow_look() && self.fx(area).rides(area)
     }
 }
 
@@ -1977,5 +1992,17 @@ mod profile_tests {
         for good in ["Segoe UI", "Bahnschrift SemiLight", "(A) Arslan Wessam A", "Font & Co.", "Kufi+", "خط", "Sakkal Majalla"] {
             assert_eq!(clean_font(good), good);
         }
+    }
+
+    #[test]
+    fn the_translation_follows_the_lines_unless_switched_off() {
+        let mut c = Config::default();
+        assert!(c.follow_look() && c.rides("subtitles") && c.rides("instructions") && !c.rides("help"));
+        // (saved with the profile's page switches, as the look itself)
+        c.profile_opts.more.insert(FOLLOW.into(), false);
+        assert!(!c.follow_look() && !c.rides("subtitles"));
+        c.profile_opts.more.insert(FOLLOW.into(), true);
+        c.profile_opts.more.insert("translation_cover".into(), true);
+        assert!(!c.rides("subtitles"), "over the game's text: nothing rides");
     }
 }

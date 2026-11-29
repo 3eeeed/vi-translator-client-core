@@ -412,6 +412,7 @@ I18N.add("es-ES", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Sigue el tamaño del texto del juego. Cámbialo con «Ajuste fino» arriba o desmarca «Igualar el tamaño del texto del juego».",
   "How translations look": "Aspecto de las traducciones",
   "Above the game's text": "Encima del texto del juego",
+  "Follow the game's lines up and down": "Seguir las líneas del juego arriba y abajo",
   "Over the game's text, on a black box that hides it": "Encima del texto del juego, en un recuadro negro que lo tapa",
   "Remote Play in VI Translator": "Juego remoto en VI Translator",
   "Xbox (in VI Translator)": "Xbox (en VI Translator)",

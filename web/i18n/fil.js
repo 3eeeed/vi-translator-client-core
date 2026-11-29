@@ -412,6 +412,7 @@ I18N.add("fil", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Sumusunod sa laki ng text ng laro. Baguhin ito gamit ang “Pinong pag-aayos” sa itaas, o alisin ang tsek sa “Itugma sa laki ng teksto ng laro”.",
   "How translations look": "Itsura ng mga salin",
   "Above the game's text": "Sa itaas ng text ng laro",
+  "Follow the game's lines up and down": "Sumunod pataas at pababa sa mga linya ng laro",
   "Over the game's text, on a black box that hides it": "Sa ibabaw ng text ng laro, sa itim na kahon na nagtatago rito",
   "Remote Play in VI Translator": "Remote Play sa VI Translator",
   "Xbox (in VI Translator)": "Xbox (sa VI Translator)",
