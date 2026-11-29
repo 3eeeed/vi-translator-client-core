@@ -840,6 +840,21 @@ pub fn stack_moving(words: &[Word], crop_h: f64) -> bool {
     lowest < base && lowest >= base - 2.6 * lh && looks_like_words(&clean(words))
 }
 
+/// A block one line's place up, with nothing where line 1 is (what `stack_moving` sees), read as if
+/// line 1 were there: GTA VI's subtitle box can keep an empty line under the text, two lines tall for
+/// a one-line subtitle ("Mia: of little dogs, and snakes, and shit." over an empty second line), and the
+/// line stays a place up for as long as it's shown. Empty when it isn't such a block.
+pub fn lifted_stack(words: &[Word], crop_h: f64) -> Vec<Word> {
+    if !stack_moving(words, crop_h) {
+        return Vec::new();
+    }
+    let mut hs: Vec<u32> = words.iter().map(|w| w.rect.3).collect();
+    hs.sort_unstable();
+    let lh = hs[(hs.len() * 9 / 10).min(hs.len() - 1)].max(6) as f64;
+    // (one line pitch up: GTA VI's 1.9 line heights, up to 2.4 between two speakers' blocks)
+    bottom_stack(words, crop_h - 2.4 * lh)
+}
+
 /// GTA VI stacks subtitle lines: two people's, the one speaking now in white and the other in grey
 /// ("Do not move." / "Idiot."), or two white ones, the second coming and going under the first.
 /// Each is split off as its own part — lines that differ clearly in brightness, or a line that ends
@@ -2142,6 +2157,19 @@ mod centered_tests {
     }
 
     #[test]
+    fn a_line_in_a_box_with_an_empty_line_under_it_is_read() {
+        // GTA VI at 1080p, Windows OCR, in the stacked reading's crop (389 px, from y 602): a one-line
+        // subtitle whose box keeps an empty second line under it sits a line's place up and stays there
+        // (debug frames 2026-11-29 22:59, frame 95), where the line before it sat at line 1 (frame 85)
+        let ws = |line: &[(&str, u32, u32, u32, u32)]| line.iter().map(|&(t, x, y, w, h)| Word { text: t.into(), rect: (x, y - 602, w, h), line: 0 }).collect::<Vec<_>>();
+        let up = ws(&[("Mia:", 741, 931, 39, 18), ("of", 789, 931, 24, 18), ("little", 822, 931, 50, 18), ("dogs,", 881, 931, 59, 23), ("and", 950, 931, 39, 18), ("snakes,", 998, 931, 80, 20), ("and", 1087, 931, 39, 18), ("shit.", 1135, 931, 45, 18)]);
+        let line1 = ws(&[("Mia:", 734, 966, 40, 17), ("He's", 783, 966, 45, 17), ("gonna", 836, 970, 68, 18), ("save", 914, 970, 48, 13), ("lives,", 971, 966, 52, 19), ("you", 1031, 970, 39, 18), ("know,", 1080, 966, 61, 19), ("like", 1150, 966, 37, 17)]);
+        assert_eq!(texts(&bottom_stack(&line1, 389.0)), "Mia: He's gonna save lives, you know, like");
+        assert!(bottom_stack(&up, 389.0).is_empty() && stack_moving(&up, 389.0));
+        assert_eq!(texts(&lifted_stack(&up, 389.0)), "Mia: of little dogs, and snakes, and shit.");
+    }
+
+    #[test]
     fn stacked_lines_count_from_the_bottom_line_up() {
         // GTA VI at 1080p, in a crop ending at the area's bottom (991): lines 24 px tall, 44 apart (in
         // the crop: line 1's middle at 976 - 602), with short words a third smaller ("on", "re")
@@ -2194,6 +2222,9 @@ mod centered_tests {
         let sliding = [line(&[("Local:", 24), ("Go", 24), ("away.", 24)], 286), line(&[("Cops:", 24), ("Stop!", 24)], 330)].concat();
         assert!(bottom_stack(&sliding, 389.0).is_empty() && stack_moving(&sliding, 389.0));
         assert!(!stack_moving(&three, 389.0)); // (line 1 there: not moving)
+        // …and read as if line 1 were there (a box keeping an empty line under the text: the line stays up)
+        assert_eq!(texts(&lifted_stack(&sliding, 389.0)), "Local: Go away. Cops: Stop!");
+        assert!(lifted_stack(&three, 389.0).is_empty() && lifted_stack(&car, 389.0).is_empty());
         // a stray mark before a name goes
         let marked = line(&[("-", 10), ("Local:", 24), ("What", 24), ("the", 24), ("hell?", 24)], 374);
         assert_eq!(texts(&bottom_stack(&marked, 389.0)), "Local: What the hell?");
