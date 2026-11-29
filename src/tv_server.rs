@@ -140,10 +140,14 @@ pub fn route(req: &Request, s: TcpStream, cfg: &Mutex<Config>, live: &Live, serv
 /// `legacy_page`). The page made for old browsers runs on all of them.
 const OLD_CHROMIUM: u32 = 83;
 
-/// Is this browser too old for the TV page (`web/tv.html`)? Only a Chromium that says its version:
+/// Is this browser too old for the TV page (`web/tv.html`)? A Chromium that says its version, or a
+/// Samsung TV from before Chromium (Tizen 2.3 and 2.4, 2015–2016: WebKit, "SamsungBrowser/1.1"):
 /// anything else (Safari, Firefox, an unknown one) gets the usual page.
 pub fn old_browser(user_agent: &str) -> bool {
-    chromium_major(user_agent).is_some_and(|major| major <= OLD_CHROMIUM)
+    match chromium_major(user_agent) {
+        Some(major) => major <= OLD_CHROMIUM,
+        None => user_agent.contains("Tizen"),
+    }
 }
 
 /// The Chromium version in a user agent: "Chrome/53.0…", or a Samsung (Tizen) TV's, which gives it
@@ -421,6 +425,11 @@ mod tests {
         assert!(old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 5.5) AppleWebKit/537.36 (KHTML, like Gecko) 69.0.3497.106.1/5.5 TV Safari/537.36"));
         assert!(old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36"));
         assert!(!old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36"));
+        // and 2015–2017's: WebKit (2.3, 2.4) and Chromium 47 (3.0)
+        assert!(old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 2.3) AppleWebkit/538.1 (KHTML, like Gecko) SamsungBrowser/1.0 TV Safari/538.1"));
+        assert!(old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebkit/538.1 (KHTML, like Gecko) SamsungBrowser/1.1 TV Safari/538.1"));
+        assert!(old_browser("Mozilla/5.0 (SMART-TV; LINUX; Tizen 3.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/3.0 TV Safari/537.36"));
+        assert!(old_browser("Mozilla/5.0 (SMART-TV; LINUX; Tizen 3.0) AppleWebKit/537.36 (KHTML, like Gecko) 47.0.2526.69/3.0 TV Safari/537.36"));
         assert!(!old_browser("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"));
         assert!(!old_browser("") && !old_browser("Chrome/") && !old_browser("Chrome/x.1"));
 
