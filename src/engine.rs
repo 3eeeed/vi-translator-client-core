@@ -443,6 +443,26 @@ fn same_text(a: &str, la: &[String], b: &str, lb: &[String]) -> bool {
     }
 }
 
+/// `reading` is `line` with a word or two missing (the OCR missing a faint word): the same speaker,
+/// its other words all there, in order, and at least half of the line's. Words compared in lower-case
+/// letters and digits.
+fn words_dropped(reading: &str, line: &str) -> bool {
+    let (Some(r_rest), Some(l_rest)) = (speaker::without_name(reading), speaker::without_name(line)) else { return false };
+    let norm = |t: &str| t.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect::<String>();
+    let (r_name, l_name) = (norm(&reading[..reading.len() - r_rest.len()]), norm(&line[..line.len() - l_rest.len()]));
+    if r_name.is_empty() || r_name != l_name {
+        return false;
+    }
+    let words = |t: &str| t.split_whitespace().map(norm).filter(|w| !w.is_empty()).collect::<Vec<_>>();
+    let (rw, lw) = (words(r_rest), words(l_rest));
+    if rw.is_empty() || rw.len() >= lw.len() || rw.len() * 2 < lw.len() {
+        return false;
+    }
+    // (in order: each of the reading's words found after the one before it)
+    let mut it = lw.iter();
+    rw.iter().all(|w| it.any(|l| l == w))
+}
+
 /// How long the game's box is remembered where it was found last.
 const GAME_BOX_KEEP: Duration = Duration::from_secs(15);
 
@@ -2060,6 +2080,7 @@ impl Reader {
                     text.clear();
                 }
                 if !text.is_empty() {
+                    let seen_before = st.last_seen;
                     st.last_seen = Some(now);
                     // The line on screen read again; or other text read in its place for as long as it takes
                     // the English to count as gone: it's gone (an instruction replaced by the next, which
@@ -2073,6 +2094,16 @@ impl Reader {
                     // (the same line, its pale coloured name faded out first or not read this time: the line
                     // on screen goes on, not a new one translated and shown again without its name)
                     if speaker::without_name(&st.candidate).is_some_and(|rest| ocr::similar(rest, &text)) {
+                        text = st.candidate.clone();
+                        lines_now = st.candidate_lines.clone();
+                    }
+                    // (the same line with a word or two not read this time — "Boobie: yo!" of "Boobie: 'Ey, yo!", the
+                    // OCR missing the faint "'Ey," every other frame — read with no gap since the line: the line on
+                    // screen goes on, not translated and shown again each time, flickering)
+                    if !same_text(&text, &lines_now, &st.candidate, &st.candidate_lines)
+                        && seen_before.is_some_and(|t| now.saturating_duration_since(t) <= Duration::from_millis(500))
+                        && words_dropped(&text, &st.candidate)
+                    {
                         text = st.candidate.clone();
                         lines_now = st.candidate_lines.clone();
                     }
@@ -3128,5 +3159,22 @@ mod line_slot_tests {
         // (parts that don't pair up: one slot for all of it)
         let odd = ev(vec![s(A), s("\n"), s(B)], vec![s("اركبي السيارة حسنًا")]);
         assert_eq!(slots_for(&mut k, &TranslationEvent { en: format!("{A} {B}"), ..odd }, t + ms(2000)).0.len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod dropped_word_tests {
+    use super::*;
+
+    #[test]
+    fn a_reading_with_a_word_missing_is_the_same_line() {
+        assert!(words_dropped("Boobie: yo!", "Boobie: 'Ey, yo!"));
+        assert!(words_dropped("Boobie: yo!", "Boobie: Ey yo!"));
+        assert!(words_dropped("Jason: I ain't finished.", "Jason: Boobie, I ain't finished."));
+        // another speaker, a word that isn't in the line, or too little of it: not the same
+        assert!(!words_dropped("Mike: yo!", "Boobie: Ey yo!"));
+        assert!(!words_dropped("Boobie: no!", "Boobie: Ey yo!"));
+        assert!(!words_dropped("Jason: No.", "Jason: I said no to that, man."));
+        assert!(!words_dropped("Boobie: Ey yo!", "Boobie: Ey yo!"));
     }
 }
