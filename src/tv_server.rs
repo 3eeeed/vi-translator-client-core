@@ -135,8 +135,10 @@ pub fn route(req: &Request, s: TcpStream, cfg: &Mutex<Config>, live: &Live, serv
 }
 
 /// The newest Chromium that gets the page made for old browsers (web/legacy/): LG webOS 3 has 38,
-/// webOS 4 has 53; the page itself needs what webOS 5's Chromium 68 has.
-const OLD_CHROMIUM: u32 = 67;
+/// webOS 4 has 53, and an Android TV whose System WebView was never updated can have anything older
+/// than the 84 the Android TV app used to ask for (it now shows the page when this app says it serves
+/// `legacy_page`). The page made for old browsers runs on all of them.
+const OLD_CHROMIUM: u32 = 83;
 
 /// Is this browser too old for the TV page (`web/tv.html`)? Only a Chromium that says its version:
 /// anything else (Safari, Firefox, an unknown one) gets the usual page.
@@ -401,7 +403,10 @@ mod tests {
     #[test]
     fn old_tv_browsers_get_the_page_made_for_them() {
         assert!(old_browser(WEBOS_3) && old_browser(WEBOS_4));
-        assert!(!old_browser(WEBOS_5));
+        // webOS 5 (68) too, and an Android TV's WebView up to 83; 84 and newer get the page itself
+        assert!(old_browser(WEBOS_5));
+        assert!(old_browser("Mozilla/5.0 (Linux; Android 9; BRAVIA 4K GB Build/PTT1.190515.001.S52; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36"));
+        assert!(!old_browser("Mozilla/5.0 (Linux; Android 9; BRAVIA 4K GB; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/84.0.4147.125 Mobile Safari/537.36"));
         assert!(!old_browser("Mozilla/5.0 (Linux; Android 12; BRAVIA 4K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Safari/537.36"));
         assert!(!old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36"));
         assert!(!old_browser("") && !old_browser("Chrome/") && !old_browser("Chrome/x.1"));
@@ -417,7 +422,7 @@ mod tests {
         assert!(head.starts_with("HTTP/1.1 200"), "{head}");
         assert_eq!(body, asset("legacy/tv.html").unwrap().1);
         assert!(live.tvs.list()[0].online, "online from its page");
-        assert_eq!(get_as(server.port, "/tv?t=key1", WEBOS_5).1, asset("tv.html").unwrap().1);
+        assert_eq!(get_as(server.port, "/tv?t=key1", WEBOS_5).1, asset("legacy/tv.html").unwrap().1);
         assert_eq!(get(server.port, "/tv?t=key1").1, asset("tv.html").unwrap().1);
         // still for connected TVs only
         assert!(get_as(server.port, "/tv?t=nope", WEBOS_3).0.starts_with("HTTP/1.1 403"));
