@@ -85,6 +85,84 @@ fn rank(source: &str) -> u8 {
     }
 }
 
+/// The numbers in a text, in order: "16:24", "4", "1,500", "3.5" (Arabic-Indic digits too), each with
+/// where it is (byte range).
+fn numbers(t: &str) -> Vec<(usize, usize)> {
+    let digit = |c: char| c.is_ascii_digit() || ('\u{660}'..='\u{669}').contains(&c) || ('\u{6f0}'..='\u{6f9}').contains(&c);
+    let cs: Vec<(usize, char)> = t.char_indices().collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < cs.len() {
+        if !digit(cs[i].1) {
+            i += 1;
+            continue;
+        }
+        let start = cs[i].0;
+        let mut j = i;
+        // (digits, and a ":" "." "," between two digits: one number)
+        while j < cs.len() && (digit(cs[j].1) || (matches!(cs[j].1, ':' | '.' | ',') && j + 1 < cs.len() && digit(cs[j + 1].1) && j > i)) {
+            j += 1;
+        }
+        let end = cs.get(j).map_or(t.len(), |c| c.0);
+        out.push((start, end));
+        i = j;
+    }
+    out
+}
+
+/// The game's own variable tokens left in a translation ("~1T~", a time; "~1~"), with where they are.
+fn game_tokens(t: &str) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut from = 0;
+    while let Some(a) = t[from..].find('~').map(|i| from + i) {
+        let Some(b) = t[a + 1..].find('~').map(|i| a + 1 + i) else { break };
+        let inner = &t[a + 1..b];
+        if !inner.is_empty() && inner.len() <= 4 && inner.chars().next().is_some_and(|c| c.is_ascii_digit()) && inner.chars().all(|c| c.is_ascii_alphanumeric()) {
+            out.push((a, b + 1));
+            from = b + 1;
+        } else {
+            from = a + 1;
+        }
+    }
+    out
+}
+
+/// A near match's Arabic for this line: the line's own number in it. A near match is another line
+/// ("…arrive at 4:07 pm.", or the game's "…arrive at ~1T~." with its time token), and its number isn't
+/// this one's ("…arrive at 16:24."): the line's one number takes the place of the translation's one
+/// number or token. With no numbers on either side, as it is. Otherwise (the same numbers in both, as
+/// they are; different ones that can't be matched one to one): None — no translation with a wrong number.
+fn renumbered(ar: &str, line: &str) -> Option<String> {
+    // (a token's own digit, "1" of "~1T~", isn't a number of its own)
+    let tokens = game_tokens(ar);
+    let mut slots: Vec<(usize, usize)> = numbers(ar).into_iter().filter(|&(a, b)| !tokens.iter().any(|&(ta, tb)| a >= ta && b <= tb)).collect();
+    slots.extend(tokens);
+    slots.sort_unstable();
+    let nums = numbers(line);
+    if slots.is_empty() && nums.is_empty() {
+        return Some(ar.to_string());
+    }
+    let ascii = |t: &str| -> String {
+        t.chars()
+            .map(|c| match c {
+                '\u{660}'..='\u{669}' => char::from(b'0' + (c as u32 - 0x660) as u8),
+                '\u{6f0}'..='\u{6f9}' => char::from(b'0' + (c as u32 - 0x6f0) as u8),
+                _ => c,
+            })
+            .collect()
+    };
+    let theirs: Vec<String> = slots.iter().map(|&(a, b)| ascii(&ar[a..b])).collect();
+    let ours: Vec<String> = nums.iter().map(|&(a, b)| ascii(&line[a..b])).collect();
+    if theirs == ours {
+        return Some(ar.to_string());
+    }
+    if slots.len() == 1 && nums.len() == 1 {
+        let (a, b) = slots[0];
+        return Some(format!("{}{}{}", &ar[..a], ours[0], &ar[b..]));
+    }
+    None
+}
+
 /// An icon "⟦n⟧" or "{n}" stuck to text ("⟦1⟧m", "(⟦1⟧/⟦2⟧)", "⟦1⟧⟦2⟧") as a word of its own: spaces
 /// round each one.
 fn icons_apart(line: &str) -> String {
@@ -380,12 +458,15 @@ impl Memory {
     }
 
     /// The remembered Arabic for this line (with this frame's icons and colours) and its source.
+    /// A near match (another line, a little different) gets this line's number: see `renumbered`.
     pub fn get(&self, line: &str, icons: &[String], phrases: &[(String, String)]) -> Option<(Segments, String)> {
         let key = key_of(line);
         if key.is_empty() {
             return None;
         }
-        self.find(&key).map(|e| (fill(&e.ar, icons, phrases), e.source.clone()))
+        let e = self.find(&key)?;
+        let ar = if e.en == key { e.ar.clone() } else { renumbered(&e.ar, line)? };
+        Some((fill(&ar, icons, phrases), e.source.clone()))
     }
 
     /// A remembered line that starts with `start`, a line the game cut off ("Me again. Can't wait
@@ -794,6 +875,32 @@ mod tests {
 #[cfg(test)]
 mod perf {
     use super::*;
+
+    #[test]
+    fn a_near_match_gets_the_lines_own_number() {
+        let fresh = |n: &str| {
+            let path = std::env::temp_dir().join(format!("vi-translator-mem-num-{n}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&path);
+            Memory::load(path, "ar")
+        };
+        let add = |m: &mut Memory, en: &str, ar: &str| m.insert(key_of(en), Entry { en: key_of(en), ar: ar.into(), source: "reviewed".into() });
+        // the game's time token in a reviewed line, and another time: "16:24" read
+        let mut m = fresh("a");
+        add(&mut m, "The next bus is estimated to arrive at ~1T~.", "من المتوقع أن تصل الحافلة التالية في ~1T~.");
+        let (segs, _) = m.get("The next bus is estimated to arrive at 16:24.", &[], &[]).expect("near");
+        assert_eq!(slot_text(&segs), "من المتوقع أن تصل الحافلة التالية في 16:24.");
+        let mut m = fresh("b");
+        add(&mut m, "The next bus is estimated to arrive at 4:07 pm.", "من المتوقع أن تصل الحافلة التالية الساعة 4:07 مساءً.");
+        let (segs, _) = m.get("The next bus is estimated to arrive at 4:09 pm.", &[], &[]).expect("near");
+        assert_eq!(slot_text(&segs), "من المتوقع أن تصل الحافلة التالية الساعة 4:09 مساءً.");
+        // an exact line keeps its own; numbers that can't be matched one to one: none
+        let (segs, _) = m.get("The next bus is estimated to arrive at 4:07 pm.", &[], &[]).expect("exact");
+        assert_eq!(slot_text(&segs), "من المتوقع أن تصل الحافلة التالية الساعة 4:07 مساءً.");
+        assert_eq!(renumbered("بين 3 و 5 دقائق", "between 4 and 6 minutes"), None);
+        assert_eq!(renumbered("بين 3 و 5 دقائق", "between 3 and 5 minutes").as_deref(), Some("بين 3 و 5 دقائق"));
+        assert_eq!(renumbered("اذهب إلى المتجر", "Go to the store").as_deref(), Some("اذهب إلى المتجر"));
+        assert_eq!(renumbered("الحافلة في ١٦:٢٤", "bus at 16:24").as_deref(), Some("الحافلة في ١٦:٢٤"));
+    }
 
     #[test]
     fn lookup_stays_fast_with_thousands_of_lines() {
