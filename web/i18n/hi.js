@@ -412,6 +412,7 @@ I18N.add("hi", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "गेम के टेक्स्ट का आकार अपनाता है। इसे ऊपर “बारीक समायोजन” से बदलें, या “गेम के टेक्स्ट जितना आकार” से टिक हटाएँ।",
   "How translations look": "अनुवाद कैसे दिखें",
   "Above the game's text": "गेम के टेक्स्ट के ऊपर",
+  "Follow the game's lines up and down": "गेम की लाइनों के साथ ऊपर-नीचे चले",
   "Over the game's text, on a black box that hides it": "गेम के टेक्स्ट के ऊपर, एक काले बॉक्स पर जो उसे ढक दे",
   "Remote Play in VI Translator": "VI Translator में रिमोट प्ले",
   "Xbox (in VI Translator)": "Xbox (VI Translator में)",

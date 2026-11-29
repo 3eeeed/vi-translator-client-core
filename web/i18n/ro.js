@@ -412,6 +412,7 @@ I18N.add("ro", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Urmează mărimea textului din joc. Schimb-o cu „Reglaj fin” de mai sus sau debifează „Potrivește mărimea textului jocului”.",
   "How translations look": "Aspectul traducerilor",
   "Above the game's text": "Deasupra textului jocului",
+  "Follow the game's lines up and down": "Urmează rândurile jocului în sus și în jos",
   "Over the game's text, on a black box that hides it": "Peste textul jocului, pe o casetă neagră care îl ascunde",
   "Remote Play in VI Translator": "Joc la distanță în VI Translator",
   "Xbox (in VI Translator)": "Xbox (în VI Translator)",

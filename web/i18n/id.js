@@ -412,6 +412,7 @@ I18N.add("id", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Mengikuti ukuran teks game. Ubah dengan “Penyesuaian halus” di atas, atau hapus centang “Samakan dengan ukuran teks game”.",
   "How translations look": "Tampilan terjemahan",
   "Above the game's text": "Di atas teks game",
+  "Follow the game's lines up and down": "Ikuti baris game naik dan turun",
   "Over the game's text, on a black box that hides it": "Di atas teks game, pada kotak hitam yang menutupinya",
   "Remote Play in VI Translator": "Remote Play di VI Translator",
   "Xbox (in VI Translator)": "Xbox (di VI Translator)",

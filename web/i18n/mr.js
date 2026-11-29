@@ -412,6 +412,7 @@ I18N.add("mr", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "गेमच्या मजकुराचा आकार वापरते. तो वरील “बारीक समायोजन” ने बदला, किंवा “गेमच्या मजकुराच्या आकाराशी जुळवा” ची खूण काढा.",
   "How translations look": "भाषांतरे कशी दिसावीत",
   "Above the game's text": "गेमच्या मजकुराच्या वर",
+  "Follow the game's lines up and down": "गेमच्या ओळींसोबत वर-खाली सरकणे",
   "Over the game's text, on a black box that hides it": "गेमच्या मजकुरावर, तो झाकणाऱ्या काळ्या चौकटीत",
   "Remote Play in VI Translator": "VI Translator मध्ये रिमोट प्ले",
   "Xbox (in VI Translator)": "Xbox (VI Translator मध्ये)",

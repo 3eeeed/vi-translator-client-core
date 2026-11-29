@@ -412,6 +412,7 @@ I18N.add("sw", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Hufuata ukubwa wa maandishi ya mchezo. Ubadilishe kwa “Rekebisha kwa kina” hapo juu, au ondoa alama kwenye “Linganisha na ukubwa wa maandishi ya mchezo”.",
   "How translations look": "Jinsi tafsiri zinavyoonekana",
   "Above the game's text": "Juu ya maandishi ya mchezo",
+  "Follow the game's lines up and down": "Fuata mistari ya mchezo juu na chini",
   "Over the game's text, on a black box that hides it": "Juu ya maandishi ya mchezo, kwenye kisanduku cheusi kinachoyaficha",
   "Remote Play in VI Translator": "Kucheza kwa Mbali ndani ya VI Translator",
   "Xbox (in VI Translator)": "Xbox (ndani ya VI Translator)",

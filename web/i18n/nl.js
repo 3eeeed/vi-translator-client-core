@@ -412,6 +412,7 @@ I18N.add("nl", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Volgt de tekstgrootte van de game. Wijzig die met ‘Fijnafstelling’ hierboven, of vink ‘Tekstgrootte van de game volgen’ uit.",
   "How translations look": "Hoe vertalingen eruitzien",
   "Above the game's text": "Boven de tekst van de game",
+  "Follow the game's lines up and down": "Met de regels van de game mee omhoog en omlaag",
   "Over the game's text, on a black box that hides it": "Over de tekst van de game, op een zwart vlak dat die verbergt",
   "Remote Play in VI Translator": "Remote Play in VI Translator",
   "Xbox (in VI Translator)": "Xbox (in VI Translator)",

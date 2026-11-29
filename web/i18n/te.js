@@ -412,6 +412,7 @@ I18N.add("te", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "గేమ్ టెక్స్ట్ పరిమాణాన్ని అనుసరిస్తుంది. పైన ఉన్న “సూక్ష్మ సర్దుబాటు”తో మార్చండి, లేదా “గేమ్ టెక్స్ట్ పరిమాణానికి సరిపోల్చండి” టిక్ తీసేయండి.",
   "How translations look": "అనువాదాలు ఎలా కనిపించాలి",
   "Above the game's text": "గేమ్ టెక్స్ట్ పైన",
+  "Follow the game's lines up and down": "గేమ్ లైన్లతో పాటు పైకి కిందికి కదులుతుంది",
   "Over the game's text, on a black box that hides it": "గేమ్ టెక్స్ట్ పైన, దాన్ని కప్పే నల్ల పెట్టెలో",
   "Remote Play in VI Translator": "VI Translator‌లో రిమోట్ ప్లే",
   "Xbox (in VI Translator)": "Xbox (VI Translator‌లో)",

@@ -412,6 +412,7 @@ I18N.add("bn", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "গেমের লেখার আকার অনুসরণ করে। উপরের “সূক্ষ্ম সমন্বয়” দিয়ে বদলান, অথবা “গেমের টেক্সটের আকারের সাথে মেলান” থেকে টিক সরান।",
   "How translations look": "অনুবাদ দেখতে কেমন",
   "Above the game's text": "গেমের লেখার উপরে",
+  "Follow the game's lines up and down": "গেমের লাইনের সঙ্গে ওপরে-নিচে সরবে",
   "Over the game's text, on a black box that hides it": "গেমের লেখার উপর, একটি কালো বাক্সে যা সেটি ঢেকে দেয়",
   "Remote Play in VI Translator": "VI Translator-এ রিমোট প্লে",
   "Xbox (in VI Translator)": "Xbox (VI Translator-এ)",

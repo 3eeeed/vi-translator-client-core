@@ -412,6 +412,7 @@ I18N.add("el", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Ακολουθεί το μέγεθος του κειμένου του παιχνιδιού. Αλλάξτε το με «Λεπτομερής ρύθμιση» παραπάνω ή αποεπιλέξτε «Ίδιο μέγεθος κειμένου με το παιχνίδι».",
   "How translations look": "Εμφάνιση μεταφράσεων",
   "Above the game's text": "Πάνω από το κείμενο του παιχνιδιού",
+  "Follow the game's lines up and down": "Ακολουθεί τις γραμμές του παιχνιδιού πάνω και κάτω",
   "Over the game's text, on a black box that hides it": "Πάνω στο κείμενο του παιχνιδιού, σε μαύρο πλαίσιο που το κρύβει",
   "Remote Play in VI Translator": "Απομακρυσμένο παιχνίδι στο VI Translator",
   "Xbox (in VI Translator)": "Xbox (στο VI Translator)",

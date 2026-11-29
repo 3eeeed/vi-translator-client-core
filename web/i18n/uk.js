@@ -412,6 +412,7 @@ I18N.add("uk", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Дорівнює розміру тексту гри. Змініть його за допомогою «Точне налаштування» вище або зніміть позначку «Підганяти під розмір тексту гри».",
   "How translations look": "Вигляд перекладів",
   "Above the game's text": "Над текстом гри",
+  "Follow the game's lines up and down": "Рухатися вгору й униз разом із рядками гри",
   "Over the game's text, on a black box that hides it": "Поверх тексту гри, на чорній плашці, що його ховає",
   "Remote Play in VI Translator": "Віддалена гра у VI Translator",
   "Xbox (in VI Translator)": "Xbox (у VI Translator)",

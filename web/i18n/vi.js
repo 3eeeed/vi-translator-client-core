@@ -412,6 +412,7 @@ I18N.add("vi", {
   "Follows the game's text size. Change it with Fine-tune above, or untick “Match the game's text size”.": "Theo cỡ chữ của game. Thay đổi bằng “Tinh chỉnh” ở trên, hoặc bỏ chọn “Khớp cỡ chữ của game”.",
   "How translations look": "Cách hiển thị bản dịch",
   "Above the game's text": "Phía trên chữ của game",
+  "Follow the game's lines up and down": "Di chuyển lên xuống theo các dòng của game",
   "Over the game's text, on a black box that hides it": "Đè lên chữ của game, trên một khung đen che chữ đó",
   "Remote Play in VI Translator": "Chơi từ xa trong VI Translator",
   "Xbox (in VI Translator)": "Xbox (trong VI Translator)",
