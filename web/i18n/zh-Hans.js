@@ -413,6 +413,7 @@ I18N.add("zh-Hans", {
   "How translations look": "翻译的显示方式",
   "Above the game's text": "在游戏文字上方",
   "Follow the game's lines up and down": "随游戏文字的行上下移动",
+  "Read taller subtitle stacks": "读取更高的字幕堆叠",
   "Over the game's text, on a black box that hides it": "盖在游戏文字上，用黑色方框把它遮住",
   "Remote Play in VI Translator": "VI Translator 内的远程游玩",
   "Xbox (in VI Translator)": "Xbox（在 VI Translator 内）",

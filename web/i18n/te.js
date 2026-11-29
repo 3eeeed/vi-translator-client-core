@@ -413,6 +413,7 @@ I18N.add("te", {
   "How translations look": "అనువాదాలు ఎలా కనిపించాలి",
   "Above the game's text": "గేమ్ టెక్స్ట్ పైన",
   "Follow the game's lines up and down": "గేమ్ లైన్లతో పాటు పైకి కిందికి కదులుతుంది",
+  "Read taller subtitle stacks": "ఎత్తైన ఉపశీర్షికల వరుసలను చదువు",
   "Over the game's text, on a black box that hides it": "గేమ్ టెక్స్ట్ పైన, దాన్ని కప్పే నల్ల పెట్టెలో",
   "Remote Play in VI Translator": "VI Translator‌లో రిమోట్ ప్లే",
   "Xbox (in VI Translator)": "Xbox (VI Translator‌లో)",

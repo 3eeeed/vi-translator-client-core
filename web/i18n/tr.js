@@ -413,6 +413,7 @@ I18N.add("tr", {
   "How translations look": "Çevirilerin görünümü",
   "Above the game's text": "Oyunun yazısının üstünde",
   "Follow the game's lines up and down": "Oyunun satırlarıyla birlikte yukarı aşağı hareket et",
+  "Read taller subtitle stacks": "Daha yüksek altyazı yığınlarını oku",
   "Over the game's text, on a black box that hides it": "Oyunun yazısının üstünde, onu gizleyen siyah bir kutuda",
   "Remote Play in VI Translator": "VI Translator içinde Uzaktan Oynatma",
   "Xbox (in VI Translator)": "Xbox (VI Translator içinde)",

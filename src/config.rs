@@ -505,9 +505,14 @@ impl Default for AreaFx {
     }
 }
 
-/// How far above its area a stacking area reads (fraction of the picture's height): ten lines of
-/// GTA VI's subtitles.
-pub const STACK_H: f64 = 0.36;
+/// How far above its area a stacking area reads (fraction of the picture's height): thirteen lines of
+/// GTA VI's subtitles. Only while the lines go on up from the area's own line 1 (see
+/// `engine::read_stacked`): text higher up with nothing at the bottom is never a subtitle.
+pub const STACK_H: f64 = 0.46;
+
+/// The game profile's switch "Read taller subtitle stacks" (`Config::tall_stacks`), saved with the
+/// profile's page switches like "translation_follow".
+pub const TALL: &str = "subtitle_tall";
 
 /// GTA VI's help box (top left), measured on 2,700 frames of a 1080p stream (124 with its edges
 /// clear, to the pixel): its left edge at 32 px, its top at 288, at most 445 px wide (its width and
@@ -521,7 +526,10 @@ pub fn box_anchor(a: &Area) -> Option<[f64; 3]> {
 }
 
 /// The part of the picture an area whose lines stack up is read in: up to STACK_H above its bottom.
-pub fn stack_grown(a: &Area) -> Area {
+pub fn stack_grown(a: &Area, tall: bool) -> Area {
+    if !tall {
+        return a.clone();
+    }
     let bottom = (a.y + a.h).clamp(0.0, 1.0);
     let top = (bottom - STACK_H).max(0.0).min(a.y);
     Area { y: top, h: bottom - top, ..a.clone() }
@@ -596,6 +604,12 @@ impl Config {
     /// above the game's text, and that look following the lines.
     pub fn rides(&self, area: &str) -> bool {
         !self.cover_look() && self.follow_look() && self.fx(area).rides(area)
+    }
+    /// An area whose lines stack up is read up to STACK_H above it, while the lines go on up from its
+    /// own line 1 (`stack_grown`). Off (the profile's switch `subtitle_tall`): only the area's own
+    /// height, about two lines. On unless set.
+    pub fn tall_stacks(&self) -> bool {
+        self.profile_opts.more.get(TALL) != Some(&false)
     }
 }
 
@@ -2028,5 +2042,18 @@ mod profile_tests {
         c.profile_opts.more.insert(FOLLOW.into(), true);
         c.profile_opts.more.insert("translation_cover".into(), true);
         assert!(!c.rides("subtitles"), "over the game's text: nothing rides");
+    }
+
+    #[test]
+    fn taller_stacks_are_read_unless_switched_off() {
+        let mut c = Config::default();
+        let a = c.areas.iter().find(|a| a.id == "subtitles").unwrap().clone();
+        assert!(c.tall_stacks());
+        let g = stack_grown(&a, c.tall_stacks());
+        assert!((g.y + g.h - (a.y + a.h)).abs() < 1e-9, "the same bottom");
+        assert!((g.y - (a.y + a.h - STACK_H)).abs() < 1e-9 && g.y < 0.5, "up to thirteen lines above: {}", g.y);
+        c.profile_opts.more.insert(TALL.into(), false);
+        let g = stack_grown(&a, c.tall_stacks());
+        assert!((g.y - a.y).abs() < 1e-9 && (g.h - a.h).abs() < 1e-9, "the area as it is");
     }
 }

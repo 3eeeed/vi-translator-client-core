@@ -413,6 +413,7 @@ I18N.add("ro", {
   "How translations look": "Aspectul traducerilor",
   "Above the game's text": "Deasupra textului jocului",
   "Follow the game's lines up and down": "Urmează rândurile jocului în sus și în jos",
+  "Read taller subtitle stacks": "Citește stive de subtitrări mai înalte",
   "Over the game's text, on a black box that hides it": "Peste textul jocului, pe o casetă neagră care îl ascunde",
   "Remote Play in VI Translator": "Joc la distanță în VI Translator",
   "Xbox (in VI Translator)": "Xbox (în VI Translator)",

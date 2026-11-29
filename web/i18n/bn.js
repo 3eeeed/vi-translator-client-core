@@ -413,6 +413,7 @@ I18N.add("bn", {
   "How translations look": "অনুবাদ দেখতে কেমন",
   "Above the game's text": "গেমের লেখার উপরে",
   "Follow the game's lines up and down": "গেমের লাইনের সঙ্গে ওপরে-নিচে সরবে",
+  "Read taller subtitle stacks": "আরও উঁচু সাবটাইটেলের স্তূপ পড়ুন",
   "Over the game's text, on a black box that hides it": "গেমের লেখার উপর, একটি কালো বাক্সে যা সেটি ঢেকে দেয়",
   "Remote Play in VI Translator": "VI Translator-এ রিমোট প্লে",
   "Xbox (in VI Translator)": "Xbox (VI Translator-এ)",

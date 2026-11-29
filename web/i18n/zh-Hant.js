@@ -413,6 +413,7 @@ I18N.add("zh-Hant", {
   "How translations look": "翻譯的顯示方式",
   "Above the game's text": "在遊戲文字上方",
   "Follow the game's lines up and down": "隨遊戲文字的行上下移動",
+  "Read taller subtitle stacks": "讀取更高的字幕堆疊",
   "Over the game's text, on a black box that hides it": "蓋在遊戲文字上，用黑色方框把它遮住",
   "Remote Play in VI Translator": "VI Translator 內的遠端遊玩",
   "Xbox (in VI Translator)": "Xbox（在 VI Translator 內）",

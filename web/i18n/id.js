@@ -413,6 +413,7 @@ I18N.add("id", {
   "How translations look": "Tampilan terjemahan",
   "Above the game's text": "Di atas teks game",
   "Follow the game's lines up and down": "Ikuti baris game naik dan turun",
+  "Read taller subtitle stacks": "Baca tumpukan subtitle yang lebih tinggi",
   "Over the game's text, on a black box that hides it": "Di atas teks game, pada kotak hitam yang menutupinya",
   "Remote Play in VI Translator": "Remote Play di VI Translator",
   "Xbox (in VI Translator)": "Xbox (di VI Translator)",

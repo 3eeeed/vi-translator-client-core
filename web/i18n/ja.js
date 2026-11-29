@@ -413,6 +413,7 @@ I18N.add("ja", {
   "How translations look": "翻訳の表示",
   "Above the game's text": "ゲームの文字の上に",
   "Follow the game's lines up and down": "ゲームの行に合わせて上下に動く",
+  "Read taller subtitle stacks": "より高く積み重なった字幕も読む",
   "Over the game's text, on a black box that hides it": "ゲームの文字の上に、それを隠す黒い枠で",
   "Remote Play in VI Translator": "VI Translator 内のリモートプレイ",
   "Xbox (in VI Translator)": "Xbox（VI Translator 内）",

@@ -413,6 +413,7 @@ I18N.add("mr", {
   "How translations look": "भाषांतरे कशी दिसावीत",
   "Above the game's text": "गेमच्या मजकुराच्या वर",
   "Follow the game's lines up and down": "गेमच्या ओळींसोबत वर-खाली सरकणे",
+  "Read taller subtitle stacks": "उंच सबटायटल रांगा वाचा",
   "Over the game's text, on a black box that hides it": "गेमच्या मजकुरावर, तो झाकणाऱ्या काळ्या चौकटीत",
   "Remote Play in VI Translator": "VI Translator मध्ये रिमोट प्ले",
   "Xbox (in VI Translator)": "Xbox (VI Translator मध्ये)",

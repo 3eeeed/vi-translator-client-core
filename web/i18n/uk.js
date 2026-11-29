@@ -413,6 +413,7 @@ I18N.add("uk", {
   "How translations look": "Вигляд перекладів",
   "Above the game's text": "Над текстом гри",
   "Follow the game's lines up and down": "Рухатися вгору й униз разом із рядками гри",
+  "Read taller subtitle stacks": "Читати вищі стоси субтитрів",
   "Over the game's text, on a black box that hides it": "Поверх тексту гри, на чорній плашці, що його ховає",
   "Remote Play in VI Translator": "Віддалена гра у VI Translator",
   "Xbox (in VI Translator)": "Xbox (у VI Translator)",

@@ -413,6 +413,7 @@ I18N.add("ko", {
   "How translations look": "번역 표시 방식",
   "Above the game's text": "게임 글자 위쪽에",
   "Follow the game's lines up and down": "게임 줄을 따라 위아래로 움직이기",
+  "Read taller subtitle stacks": "더 높이 쌓인 자막 읽기",
   "Over the game's text, on a black box that hides it": "게임 글자 위에, 글자를 가리는 검은 상자로",
   "Remote Play in VI Translator": "VI Translator 안의 리모트 플레이",
   "Xbox (in VI Translator)": "Xbox (VI Translator 안에서)",
