@@ -1927,7 +1927,7 @@ window.AS = (() => {
     }
     placeRide(box, { bottom: st.bottom, cx: R.cx, maxW: R.maxW }, P, 0);
     for (const [slot, el, live] of els) {
-      if (live) st.h[slot] = el.offsetHeight;
+      if (live) st.h[slot] = el.getBoundingClientRect().height;
       if (live && el.style.opacity === "0") {
         void el.offsetWidth;
         el.style.opacity = "1";
