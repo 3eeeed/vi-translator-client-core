@@ -271,8 +271,19 @@ pub fn name_len(tokens: &[&str]) -> Option<usize> {
     }
     let capital_word = first.chars().next().is_some_and(|c| c.is_ascii_uppercase())
         && first.chars().count() >= 2
-        && first.chars().all(|c| c.is_alphabetic() || c == '\'' || c == '-' || c == '.');
-    (capital_word && tokens.get(1).is_some_and(|t| speaker_name(t).is_some())).then_some(2)
+        && first.chars().all(|c| c.is_alphabetic() || is_apostrophe(c) || c == '-' || c == '.');
+    // (the second word may start with the name's apostrophe, read apart: "Dre 'Quan:")
+    (capital_word && tokens.get(1).is_some_and(|t| speaker_name(t.trim_start_matches(is_apostrophe)).is_some())).then_some(2)
+}
+
+/// An apostrophe as the OCR reads one: ' ’ ‘ ʼ ` ´.
+pub fn is_apostrophe(c: char) -> bool {
+    matches!(c, '\'' | '\u{2019}' | '\u{2018}' | '\u{02bc}' | '`' | '\u{00b4}')
+}
+
+/// The OCR's apostrophes as the plain one ("Dre’Quan" -> "Dre'Quan").
+pub fn plain_apostrophes(s: &str) -> String {
+    s.chars().map(|c| if is_apostrophe(c) { '\'' } else { c }).collect()
 }
 
 /// A line starting with a speaker name: (the name with its colon, "Real Dimez:"; the rest of the line).
@@ -281,7 +292,9 @@ pub fn split_name(text: &str) -> Option<(String, &str)> {
     let n = name_len(&tokens)?;
     let last = tokens[n - 1];
     let end = text.find(last)? + last.len();
-    Some((tokens[..n].join(" "), text[end..].trim_start()))
+    // (the apostrophes made plain, and a name split at its apostrophe joined: "Dre' Quan:" -> "Dre'Quan:")
+    let name = plain_apostrophes(&tokens[..n].join(" ")).replace("' ", "'").replace(" '", "'");
+    Some((name, text[end..].trim_start()))
 }
 
 /// The words of the top line, left to right (by position: the OCR can number two stacked lines alike).
@@ -382,13 +395,13 @@ pub fn box_around(c: &Crop, block: (u32, u32, u32, u32), line_h: u32) -> Option<
     (rx > lx && bottom > top).then_some((lx, top, rx - lx, bottom - top))
 }
 
-/// "Dobbs:" -> "Dobbs": a capitalised name of letters (a ' or - inside) ending with a colon.
+/// "Dobbs:" -> "Dobbs": a capitalised name of letters (an apostrophe or - inside) ending with a colon.
 pub fn speaker_name(word: &str) -> Option<&str> {
     let n = word.strip_suffix(':')?;
     let mut ch = n.chars();
     let ok = ch.next().is_some_and(|c| c.is_ascii_uppercase())
         && n.chars().count() >= 2
-        && n.chars().all(|c| c.is_alphabetic() || c == '\'' || c == '-' || c == '.');
+        && n.chars().all(|c| c.is_alphabetic() || is_apostrophe(c) || c == '-' || c == '.');
     ok.then_some(n)
 }
 
