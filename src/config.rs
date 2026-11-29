@@ -386,8 +386,9 @@ pub struct Config {
     /// name it had in a test build.)
     #[serde(alias = "stream_resolution")]
     pub ps5_resolution: u32,
-    /// The Xbox stream's height: 1080 or 720. 0 until the app moves its own saved one in; read it
-    /// through `xbox_resolution()`.
+    /// The Xbox stream's height: 1080 or 720, or `XBOX_AUTO_RESOLUTION` (the app picks from what the
+    /// device can do, the default). 0 until the app moves its own saved one in; read it through
+    /// `xbox_resolution()` (a height) or `xbox_resolution_choice()` (Auto kept).
     pub xbox_resolution: u32,
     /// After lost frames or a picture the decoder couldn't read, a new whole picture (a keyframe) is
     /// asked for at once instead of waiting for the stream's own recovery.
@@ -1012,6 +1013,11 @@ pub const STREAM_FPS: [u32; 2] = [60, 30];
 pub const STREAM_READ_FPS: [u32; 4] = [0, 30, 20, 12];
 pub const STREAM_BITRATES: [u32; 6] = [0, 5000, 8000, 10000, 15000, 20000];
 pub const STREAM_RESOLUTIONS: [u32; 2] = [1080, 720];
+/// The Xbox's "Automatic" resolution: each app picks the height (a phone 720p when it can't keep up
+/// with 1080p, Android's StreamOptions; anywhere else 1080p).
+pub const XBOX_AUTO_RESOLUTION: u32 = 1;
+/// The Xbox's choices: Automatic, then the heights.
+pub const XBOX_RESOLUTIONS: [u32; 3] = [XBOX_AUTO_RESOLUTION, 1080, 720];
 
 /// The built-in GTA VI profile with its look "Over the game's text" (the black box over the English).
 fn cover_shown() -> std::collections::BTreeMap<String, Shown> {
@@ -1319,7 +1325,7 @@ impl Config {
         if !STREAM_RESOLUTIONS.contains(&self.ps5_resolution) {
             self.ps5_resolution = 0;
         }
-        if !STREAM_RESOLUTIONS.contains(&self.xbox_resolution) {
+        if !XBOX_RESOLUTIONS.contains(&self.xbox_resolution) {
             self.xbox_resolution = 0;
         }
     }
@@ -1331,23 +1337,30 @@ impl Config {
     }
 
     /// The PS5's resolution an app streams at unless the player chose: the desktop's 1080p, a
-    /// phone's 720p (as each did before the setting). The Xbox's is 1080p everywhere.
+    /// phone's 720p (as each did before the setting). The Xbox's is Automatic everywhere.
     pub fn default_ps5_resolution(&self) -> u32 {
         if self.phone { 720 } else { 1080 }
     }
-    pub const DEFAULT_XBOX_RESOLUTION: u32 = 1080;
+    pub const DEFAULT_XBOX_RESOLUTION: u32 = XBOX_AUTO_RESOLUTION;
+    /// The Xbox's height for Automatic in an app that doesn't pick one of its own.
+    pub const XBOX_AUTO_HEIGHT: u32 = 1080;
 
     /// The PS5 stream's height: the player's, else the app's default.
     pub fn ps5_resolution(&self) -> u32 {
         if STREAM_RESOLUTIONS.contains(&self.ps5_resolution) { self.ps5_resolution } else { self.default_ps5_resolution() }
     }
-    /// The Xbox stream's height: the player's, else 1080.
+    /// The Xbox stream's height: the player's, else (Automatic) 1080. An app that picks Automatic's
+    /// height itself reads `xbox_resolution_choice()`.
     pub fn xbox_resolution(&self) -> u32 {
-        if STREAM_RESOLUTIONS.contains(&self.xbox_resolution) { self.xbox_resolution } else { Self::DEFAULT_XBOX_RESOLUTION }
+        if STREAM_RESOLUTIONS.contains(&self.xbox_resolution) { self.xbox_resolution } else { Self::XBOX_AUTO_HEIGHT }
+    }
+    /// The Xbox's setting: 1080, 720 or `XBOX_AUTO_RESOLUTION` (also for 0, not moved in yet).
+    pub fn xbox_resolution_choice(&self) -> u32 {
+        if XBOX_RESOLUTIONS.contains(&self.xbox_resolution) { self.xbox_resolution } else { Self::DEFAULT_XBOX_RESOLUTION }
     }
 
     /// Moves the resolutions each app kept on its own (before they were shared settings) in, once:
-    /// only one still 0 takes the app's value (or its default when that isn't 1080 or 720). True when
+    /// only one still 0 takes the app's value (or its default when that isn't one of its choices). True when
     /// anything changed (save then). Each app calls it once it has its settings.
     pub fn adopt_stream_resolutions(&mut self, ps5: u32, xbox: u32) -> bool {
         let mut changed = false;
@@ -1356,7 +1369,7 @@ impl Config {
             changed = true;
         }
         if self.xbox_resolution == 0 {
-            self.xbox_resolution = if STREAM_RESOLUTIONS.contains(&xbox) { xbox } else { Self::DEFAULT_XBOX_RESOLUTION };
+            self.xbox_resolution = if XBOX_RESOLUTIONS.contains(&xbox) { xbox } else { Self::DEFAULT_XBOX_RESOLUTION };
             changed = true;
         }
         changed
@@ -1497,7 +1510,7 @@ mod profile_tests {
         assert_eq!(p.stream_bitrate(), 10000, "the 720p preset");
         // nonsense from a file or another app: the defaults; a choice is kept
         let mut c: Config = serde_json::from_str(
-            r#"{"stream_codec": "av1", "stream_decoder": "gpu", "stream_fps": 45, "stream_read_fps": 7, "stream_bitrate_kbps": 1234, "ps5_resolution": 2160, "xbox_resolution": 1}"#,
+            r#"{"stream_codec": "av1", "stream_decoder": "gpu", "stream_fps": 45, "stream_read_fps": 7, "stream_bitrate_kbps": 1234, "ps5_resolution": 2160, "xbox_resolution": 4}"#,
         )
         .unwrap();
         c.normalize();
@@ -1508,6 +1521,14 @@ mod profile_tests {
         assert_eq!((c.stream_codec.as_str(), c.stream_decoder.as_str(), c.stream_bitrate(), c.stream_fps, c.ps5_resolution(), c.stream_read_fps), ("h265", "hardware", 8000, 30, 720, 12));
         c.stream_bitrate_kbps = 0;
         assert_eq!(c.stream_bitrate(), 10000, "the 720p preset");
+        // the Xbox's Automatic is kept: a height of 1080 where the app doesn't pick one
+        let mut c: Config = serde_json::from_str(r#"{"xbox_resolution": 1, "ps5_resolution": 1}"#).unwrap();
+        c.normalize();
+        assert_eq!((c.xbox_resolution, c.xbox_resolution_choice(), c.xbox_resolution()), (XBOX_AUTO_RESOLUTION, XBOX_AUTO_RESOLUTION, 1080));
+        assert_eq!(c.ps5_resolution, 0, "the PS5 has no Automatic");
+        let mut c: Config = serde_json::from_str(r#"{"xbox_resolution": 720}"#).unwrap();
+        c.normalize();
+        assert_eq!((c.xbox_resolution_choice(), c.xbox_resolution()), (720, 720));
         // the test build's one shared resolution reads as the PS5's
         let c: Config = serde_json::from_str(r#"{"stream_resolution": 720}"#).unwrap();
         assert_eq!(c.ps5_resolution, 720);
@@ -1526,17 +1547,20 @@ mod profile_tests {
         // nothing saved in the app (or nonsense): its defaults
         let mut p = Config { phone: true, ..Config::default() };
         assert!(p.adopt_stream_resolutions(0, 4));
-        assert_eq!((p.ps5_resolution, p.xbox_resolution), (720, 1080));
+        assert_eq!((p.ps5_resolution, p.xbox_resolution), (720, XBOX_AUTO_RESOLUTION), "the Xbox Automatic");
         let mut d = Config::default();
         assert!(d.adopt_stream_resolutions(0, 0));
-        assert_eq!((d.ps5_resolution, d.xbox_resolution), (1080, 1080));
+        assert_eq!((d.ps5_resolution, d.xbox_resolution, d.xbox_resolution()), (1080, XBOX_AUTO_RESOLUTION, 1080));
+        let mut d = Config::default();
+        assert!(d.adopt_stream_resolutions(0, XBOX_AUTO_RESOLUTION));
+        assert_eq!(d.xbox_resolution, XBOX_AUTO_RESOLUTION);
         // saved and read back: kept
         let dir = std::env::temp_dir().join(format!("vit-stream-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("config.json");
         p.save(&path).unwrap();
         let back = Config::load(&path);
-        assert_eq!((back.ps5_resolution, back.xbox_resolution), (720, 1080));
+        assert_eq!((back.ps5_resolution, back.xbox_resolution), (720, XBOX_AUTO_RESOLUTION));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

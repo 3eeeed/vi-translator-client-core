@@ -589,6 +589,7 @@ I18N.add("id", {
   "Stream resolution (PS5)": "Resolusi stream (PS5)",
   "Stream resolution (Xbox)": "Resolusi stream (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Gambar yang dikirim konsol. Stream dimulai lagi saat diubah.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Gambar yang dikirim konsol. Otomatis: 1080p, atau 720p di ponsel yang tidak sanggup mengikutinya. Streaming dimulai ulang saat diubah.",
   "Stream frame rate": "Frame rate stream",
   "PS5 only. 30 halves the work of the network and the decoder.": "Hanya PS5. 30 membagi dua kerja jaringan dan dekoder.",
   "Stream bitrate": "Bitrate stream",

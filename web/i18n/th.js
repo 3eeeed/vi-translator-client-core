@@ -589,6 +589,7 @@ I18N.add("th", {
   "Stream resolution (PS5)": "ความละเอียดของสตรีม (PS5)",
   "Stream resolution (Xbox)": "ความละเอียดของสตรีม (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "ภาพที่คอนโซลส่งมา สตรีมจะเริ่มใหม่เมื่อเปลี่ยน",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "ภาพที่คอนโซลส่งมา อัตโนมัติ: 1080p หรือ 720p บนโทรศัพท์ที่ตามไม่ทัน สตรีมจะเริ่มใหม่เมื่อเปลี่ยน",
   "Stream frame rate": "อัตราเฟรมของสตรีม",
   "PS5 only. 30 halves the work of the network and the decoder.": "เฉพาะ PS5 ค่า 30 ลดงานของเครือข่ายและตัวถอดรหัสลงครึ่งหนึ่ง",
   "Stream bitrate": "บิตเรตของสตรีม",

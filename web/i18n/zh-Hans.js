@@ -589,6 +589,7 @@ I18N.add("zh-Hans", {
   "Stream resolution (PS5)": "串流分辨率 (PS5)",
   "Stream resolution (Xbox)": "串流分辨率 (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "主机发送的画面。更改后串流会重新开始。",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "主机发送的画面。自动：1080p，跟不上的手机则为 720p。更改后串流会重新开始。",
   "Stream frame rate": "串流帧率",
   "PS5 only. 30 halves the work of the network and the decoder.": "仅 PS5。30 可让网络和解码器的工作量减半。",
   "Stream bitrate": "串流码率",

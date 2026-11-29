@@ -589,6 +589,7 @@ I18N.add("tr", {
   "Stream resolution (PS5)": "Yayın çözünürlüğü (PS5)",
   "Stream resolution (Xbox)": "Yayın çözünürlüğü (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Konsolun gönderdiği görüntü. Değiştiğinde yayın yeniden başlar.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Konsolun gönderdiği görüntü. Otomatik: 1080p ya da buna yetişemeyen bir telefonda 720p. Değiştiğinde yayın yeniden başlar.",
   "Stream frame rate": "Yayın kare hızı",
   "PS5 only. 30 halves the work of the network and the decoder.": "Yalnızca PS5. 30, ağın ve kod çözücünün işini yarıya indirir.",
   "Stream bitrate": "Yayın bit hızı",

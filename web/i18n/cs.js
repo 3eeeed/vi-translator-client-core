@@ -589,6 +589,7 @@ I18N.add("cs", {
   "Stream resolution (PS5)": "Rozlišení streamu (PS5)",
   "Stream resolution (Xbox)": "Rozlišení streamu (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Obraz, který konzole posílá. Po změně se stream spustí znovu.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Obraz, který konzole posílá. Automaticky: 1080p, nebo 720p na telefonu, který na to nestačí. Při změně se stream spustí znovu.",
   "Stream frame rate": "Snímková frekvence streamu",
   "PS5 only. 30 halves the work of the network and the decoder.": "Jen PS5. 30 snímků zmenší práci sítě a dekodéru na polovinu.",
   "Stream bitrate": "Datový tok streamu",

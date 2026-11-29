@@ -589,6 +589,7 @@ I18N.add("fr", {
   "Stream resolution (PS5)": "Résolution du flux (PS5)",
   "Stream resolution (Xbox)": "Résolution du flux (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "L'image que la console envoie. Le flux redémarre quand elle change.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "L'image envoyée par la console. Automatique : 1080p, ou 720p sur un téléphone qui ne suit pas. Le flux redémarre quand elle change.",
   "Stream frame rate": "Images par seconde du flux",
   "PS5 only. 30 halves the work of the network and the decoder.": "PS5 uniquement. 30 divise par deux le travail du réseau et du décodeur.",
   "Stream bitrate": "Débit du flux",

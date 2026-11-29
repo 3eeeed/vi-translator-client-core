@@ -589,6 +589,7 @@ I18N.add("ko", {
   "Stream resolution (PS5)": "스트림 해상도 (PS5)",
   "Stream resolution (Xbox)": "스트림 해상도 (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "콘솔이 보내는 화면. 바꾸면 스트림이 다시 시작됩니다.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "콘솔이 보내는 화면입니다. 자동: 1080p, 따라가지 못하는 휴대폰에서는 720p. 바꾸면 스트리밍이 다시 시작됩니다.",
   "Stream frame rate": "스트림 프레임 속도",
   "PS5 only. 30 halves the work of the network and the decoder.": "PS5 전용. 30으로 하면 네트워크와 디코더의 작업이 절반으로 줄어듭니다.",
   "Stream bitrate": "스트림 비트레이트",

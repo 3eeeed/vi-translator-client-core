@@ -589,6 +589,7 @@ I18N.add("el", {
   "Stream resolution (PS5)": "Ανάλυση ροής (PS5)",
   "Stream resolution (Xbox)": "Ανάλυση ροής (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Η εικόνα που στέλνει η κονσόλα. Η ροή ξεκινά ξανά όταν αλλάξει.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Η εικόνα που στέλνει η κονσόλα. Αυτόματα: 1080p, ή 720p σε τηλέφωνο που δεν προλαβαίνει. Η ροή ξεκινά ξανά όταν αλλάζει.",
   "Stream frame rate": "Ρυθμός καρέ ροής",
   "PS5 only. 30 halves the work of the network and the decoder.": "Μόνο PS5. Το 30 μειώνει στο μισό τη δουλειά του δικτύου και του αποκωδικοποιητή.",
   "Stream bitrate": "Ρυθμός bit ροής",

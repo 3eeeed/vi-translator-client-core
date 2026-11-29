@@ -589,6 +589,7 @@ I18N.add("uk", {
   "Stream resolution (PS5)": "Роздільність трансляції (PS5)",
   "Stream resolution (Xbox)": "Роздільність трансляції (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Зображення, яке надсилає консоль. Після зміни трансляція починається знову.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Зображення, яке надсилає консоль. Автоматично: 1080p або 720p на телефоні, що не встигає. Після зміни трансляція перезапускається.",
   "Stream frame rate": "Частота кадрів трансляції",
   "PS5 only. 30 halves the work of the network and the decoder.": "Лише PS5. 30 удвічі зменшує роботу мережі та декодера.",
   "Stream bitrate": "Бітрейт трансляції",

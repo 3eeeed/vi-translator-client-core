@@ -589,6 +589,7 @@ I18N.add("fa", {
   "Stream resolution (PS5)": "وضوح استریم (PS5)",
   "Stream resolution (Xbox)": "وضوح استریم (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "تصویری که کنسول می‌فرستد. با تغییر آن، استریم از نو شروع می‌شود.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "تصویری که کنسول می‌فرستد. خودکار: 1080p، یا 720p روی گوشی‌ای که از پسش برنمی‌آید. با تغییر آن، پخش دوباره شروع می‌شود.",
   "Stream frame rate": "نرخ فریم استریم",
   "PS5 only. 30 halves the work of the network and the decoder.": "فقط PS5. مقدار 30 کار شبکه و رمزگشا را نصف می‌کند.",
   "Stream bitrate": "نرخ بیت استریم",

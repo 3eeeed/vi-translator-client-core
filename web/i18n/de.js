@@ -589,6 +589,7 @@ I18N.add("de", {
   "Stream resolution (PS5)": "Stream-Auflösung (PS5)",
   "Stream resolution (Xbox)": "Stream-Auflösung (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Das Bild, das die Konsole sendet. Der Stream startet neu, wenn sie sich ändert.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Das Bild, das die Konsole sendet. Automatisch: 1080p, oder 720p auf einem Handy, das nicht mithält. Bei einer Änderung startet der Stream neu.",
   "Stream frame rate": "Stream-Bildrate",
   "PS5 only. 30 halves the work of the network and the decoder.": "Nur PS5. 30 halbiert die Arbeit von Netzwerk und Decoder.",
   "Stream bitrate": "Stream-Bitrate",

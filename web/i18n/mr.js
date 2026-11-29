@@ -589,6 +589,7 @@ I18N.add("mr", {
   "Stream resolution (PS5)": "स्ट्रीमचे रिझोल्यूशन (PS5)",
   "Stream resolution (Xbox)": "स्ट्रीमचे रिझोल्यूशन (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "कन्सोल पाठवत असलेले चित्र. ते बदलल्यावर स्ट्रीम पुन्हा सुरू होतो.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "कन्सोल पाठवत असलेले चित्र. आपोआप: 1080p, किंवा ज्या फोनला ते झेपत नाही त्यावर 720p. ते बदलल्यावर स्ट्रीम पुन्हा सुरू होते.",
   "Stream frame rate": "स्ट्रीमचा फ्रेम रेट",
   "PS5 only. 30 halves the work of the network and the decoder.": "फक्त PS5. 30 ने नेटवर्क आणि डिकोडरचे काम निम्मे होते.",
   "Stream bitrate": "स्ट्रीमचा बिटरेट",

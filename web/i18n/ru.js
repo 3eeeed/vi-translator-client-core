@@ -589,6 +589,7 @@ I18N.add("ru", {
   "Stream resolution (PS5)": "Разрешение трансляции (PS5)",
   "Stream resolution (Xbox)": "Разрешение трансляции (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Изображение, которое отправляет консоль. После изменения трансляция начинается заново.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Картинка, которую отправляет консоль. Автоматически: 1080p или 720p на телефоне, который не успевает. При изменении трансляция перезапускается.",
   "Stream frame rate": "Частота кадров трансляции",
   "PS5 only. 30 halves the work of the network and the decoder.": "Только PS5. 30 вдвое снижает нагрузку на сеть и декодер.",
   "Stream bitrate": "Битрейт трансляции",

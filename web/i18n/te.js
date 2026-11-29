@@ -589,6 +589,7 @@ I18N.add("te", {
   "Stream resolution (PS5)": "స్ట్రీమ్ రిజల్యూషన్ (PS5)",
   "Stream resolution (Xbox)": "స్ట్రీమ్ రిజల్యూషన్ (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "కన్సోల్ పంపే చిత్రం. దీన్ని మార్చితే స్ట్రీమ్ మళ్లీ మొదలవుతుంది.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "కన్సోల్ పంపే చిత్రం. ఆటోమేటిక్: 1080p, లేదా దాన్ని అందుకోలేని ఫోన్‌లో 720p. మార్చినప్పుడు స్ట్రీమ్ మళ్లీ మొదలవుతుంది.",
   "Stream frame rate": "స్ట్రీమ్ ఫ్రేమ్ రేట్",
   "PS5 only. 30 halves the work of the network and the decoder.": "PS5 మాత్రమే. 30 నెట్‌వర్క్ మరియు డీకోడర్ పనిని సగం చేస్తుంది.",
   "Stream bitrate": "స్ట్రీమ్ బిట్‌రేట్",

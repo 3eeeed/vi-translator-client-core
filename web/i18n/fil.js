@@ -589,6 +589,7 @@ I18N.add("fil", {
   "Stream resolution (PS5)": "Resolusyon ng stream (PS5)",
   "Stream resolution (Xbox)": "Resolusyon ng stream (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Ang larawang ipinapadala ng console. Magsisimula ulit ang stream kapag binago ito.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Ang larawang ipinapadala ng console. Awtomatiko: 1080p, o 720p sa phone na hindi makasabay. Magsisimula muli ang stream kapag binago ito.",
   "Stream frame rate": "Frame rate ng stream",
   "PS5 only. 30 halves the work of the network and the decoder.": "PS5 lang. Hinahati ng 30 ang trabaho ng network at ng decoder.",
   "Stream bitrate": "Bitrate ng stream",

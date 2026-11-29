@@ -589,6 +589,7 @@ I18N.add("sw", {
   "Stream resolution (PS5)": "Ubora wa mtiririko (PS5)",
   "Stream resolution (Xbox)": "Ubora wa mtiririko (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "Picha ambayo konsoli inatuma. Mtiririko huanza upya inapobadilishwa.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "Picha ambayo konsoli inatuma. Kiotomatiki: 1080p, au 720p kwenye simu isiyoweza kwenda nayo. Mtiririko huanza upya inapobadilishwa.",
   "Stream frame rate": "Kasi ya fremu za mtiririko",
   "PS5 only. 30 halves the work of the network and the decoder.": "PS5 pekee. 30 hupunguza nusu kazi ya mtandao na ya kisimbuzi.",
   "Stream bitrate": "Kasi ya biti za mtiririko",

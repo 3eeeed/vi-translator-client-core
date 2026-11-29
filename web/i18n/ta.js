@@ -589,6 +589,7 @@ I18N.add("ta", {
   "Stream resolution (PS5)": "ஸ்ட்ரீம் தெளிவுத்திறன் (PS5)",
   "Stream resolution (Xbox)": "ஸ்ட்ரீம் தெளிவுத்திறன் (Xbox)",
   "The picture the console sends. The stream starts again when it changes.": "கன்சோல் அனுப்பும் படம். இதை மாற்றினால் ஸ்ட்ரீம் மீண்டும் தொடங்கும்.",
+  "The picture the console sends. Automatic: 1080p, or 720p on a phone that can't keep up with it. The stream starts again when it changes.": "கன்சோல் அனுப்பும் படம். தானியங்கி: 1080p, அல்லது தாக்குப்பிடிக்க முடியாத போனில் 720p. மாற்றும்போது ஸ்ட்ரீம் மீண்டும் தொடங்கும்.",
   "Stream frame rate": "ஸ்ட்ரீம் ஃபிரேம் வீதம்",
   "PS5 only. 30 halves the work of the network and the decoder.": "PS5 மட்டும். 30 என்பது நெட்வொர்க் மற்றும் டிகோடரின் வேலையைப் பாதியாக்கும்.",
   "Stream bitrate": "ஸ்ட்ரீம் பிட்ரேட்",
