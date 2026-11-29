@@ -3,6 +3,8 @@
 //! phone running this core.
 //!
 //! - `/tv?t=<key>`: the TV page (web/tv.html, with web/common.js, fonts.css and the fonts, bundled here);
+//!   a browser older than Chromium 68 (LG webOS 3 and 4) gets the same page made for it (web/legacy/,
+//!   tools/legacy-tv-page), with `/legacy/common.js` and `/legacy/polyfills.js`;
 //! - `/tv.json?t=<key>&h=<version>`: what the overlays show now (`live::overlay_state`), long-polled;
 //! - `/tv/forget?t=<key>`: the TV disconnected itself;
 //! - `POST /vit-tv/offer` (with `X-VIT`): a Samsung TV offering the code it shows (see tv.rs).
@@ -25,6 +27,10 @@ const ASSETS: &[(&str, &str, &[u8])] = &[
     ("tv.html", "text/html", include_bytes!("../web/tv.html")),
     ("common.js", "text/javascript", include_bytes!("../web/common.js")),
     ("fonts.css", "text/css", include_bytes!("../web/fonts.css")),
+    // the TV page for old TV browsers (tools/legacy-tv-page)
+    ("legacy/tv.html", "text/html", include_bytes!("../web/legacy/tv.html")),
+    ("legacy/common.js", "text/javascript", include_bytes!("../web/legacy/common.js")),
+    ("legacy/polyfills.js", "text/javascript", include_bytes!("../web/legacy/polyfills.js")),
     // the live page (lan_page.rs)
     ("live.html", "text/html", include_bytes!("../web/live.html")),
     ("snapshot.js", "text/javascript", include_bytes!("../web/snapshot.js")),
@@ -97,8 +103,10 @@ pub fn route(req: &Request, s: TcpStream, cfg: &Mutex<Config>, live: &Live, serv
         "/tv" | "/tv.json" | "/tv/forget" if !live.tvs.allowed(param(query, "t")) => respond(s, "403 Forbidden", "text/plain", b"not connected"),
         "/tv" => {
             live.tvs.touch(param(query, "t"));
-            serve(s, "tv.html")
+            serve(s, if old_browser(&req.user_agent) { "legacy/tv.html" } else { "tv.html" })
         }
+        // (the old browsers' page's scripts: the same code as common.js, nothing private)
+        "/legacy/common.js" | "/legacy/polyfills.js" => serve(s, path.trim_start_matches('/')),
         "/tv.json" => {
             live.tvs.touch(param(query, "t"));
             tv_state(cfg, live, s, param(query, "t"), param(query, "h"))
@@ -124,6 +132,21 @@ pub fn route(req: &Request, s: TcpStream, cfg: &Mutex<Config>, live: &Live, serv
         _ => return Some(s),
     }
     None
+}
+
+/// The newest Chromium that gets the page made for old browsers (web/legacy/): LG webOS 3 has 38,
+/// webOS 4 has 53; the page itself needs what webOS 5's Chromium 68 has.
+const OLD_CHROMIUM: u32 = 67;
+
+/// Is this browser too old for the TV page (`web/tv.html`)? Only a Chromium that says its version:
+/// anything else (Safari, Firefox, an unknown one) gets the usual page.
+pub fn old_browser(user_agent: &str) -> bool {
+    user_agent
+        .split("Chrome/")
+        .nth(1)
+        .and_then(|v| v.split('.').next())
+        .and_then(|major| major.parse::<u32>().ok())
+        .is_some_and(|major| major <= OLD_CHROMIUM)
 }
 
 /// What the overlays show now, for the TV page, with its version in `X-State`: when the page
@@ -360,6 +383,71 @@ mod tests {
         assert!(get(server.port, "/i18n/ar.js").0.starts_with("HTTP/1.1 200"));
         assert!(bundled_fonts().iter().any(|f| f == "Cairo"), "{:?}", bundled_fonts());
         server.stop();
+    }
+
+    fn get_as(port: u16, target: &str, user_agent: &str) -> (String, Vec<u8>) {
+        let mut c = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        c.write_all(format!("GET {target} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: {user_agent}\r\n\r\n").as_bytes()).unwrap();
+        let mut all = Vec::new();
+        c.read_to_end(&mut all).unwrap();
+        let at = all.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+        (String::from_utf8_lossy(&all[..at]).to_string(), all[at + 4..].to_vec())
+    }
+
+    const WEBOS_3: &str = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/5.2.1 Chrome/38.0.2125.122 Safari/537.36 WebAppManager";
+    const WEBOS_4: &str = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/53.0.2785.34 Safari/537.36 WebAppManager";
+    const WEBOS_5: &str = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/68.0.3440.106 Safari/537.36 WebAppManager";
+
+    #[test]
+    fn old_tv_browsers_get_the_page_made_for_them() {
+        assert!(old_browser(WEBOS_3) && old_browser(WEBOS_4));
+        assert!(!old_browser(WEBOS_5));
+        assert!(!old_browser("Mozilla/5.0 (Linux; Android 12; BRAVIA 4K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Safari/537.36"));
+        assert!(!old_browser("Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36"));
+        assert!(!old_browser("") && !old_browser("Chrome/") && !old_browser("Chrome/x.1"));
+
+        let cfg = Arc::new(Mutex::new(Config::default()));
+        let live = Arc::new(Live::default());
+        let dir = std::env::temp_dir().join(format!("vit-tvlegacy-{}", uuid::Uuid::new_v4().simple()));
+        std::fs::create_dir_all(&dir).unwrap();
+        live.tvs.load(dir.join("tvs.json"));
+        live.tvs.add(crate::tv::PairedTv { id: "tv1".into(), name: "Bedroom".into(), token: "key1".into(), off: false });
+        let server = TvServer::start(0, cfg, live.clone(), None).unwrap();
+        let (head, body) = get_as(server.port, "/tv?t=key1", WEBOS_3);
+        assert!(head.starts_with("HTTP/1.1 200"), "{head}");
+        assert_eq!(body, asset("legacy/tv.html").unwrap().1);
+        assert!(live.tvs.list()[0].online, "online from its page");
+        assert_eq!(get_as(server.port, "/tv?t=key1", WEBOS_5).1, asset("tv.html").unwrap().1);
+        assert_eq!(get(server.port, "/tv?t=key1").1, asset("tv.html").unwrap().1);
+        // still for connected TVs only
+        assert!(get_as(server.port, "/tv?t=nope", WEBOS_3).0.starts_with("HTTP/1.1 403"));
+        for f in ["/legacy/common.js", "/legacy/polyfills.js"] {
+            let (head, body) = get_as(server.port, f, WEBOS_3);
+            assert!(head.starts_with("HTTP/1.1 200") && body.len() > 10_000, "{f}: {head}");
+        }
+        assert!(get(server.port, "/legacy/tv.html").0.starts_with("HTTP/1.1 404"), "only as /tv, with a key");
+        // the TV app learns from tv.json that this app has the page (an older one doesn't say so)
+        let state: serde_json::Value = serde_json::from_slice(&get_as(server.port, "/tv.json?t=key1&h=", WEBOS_3).1).unwrap();
+        assert_eq!(state["legacy_page"], true);
+        server.stop();
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// web/legacy/ is made from web/tv.html and web/common.js (tools/legacy-tv-page): each of its files
+    /// says the sha256 of the sources it came from, which must be the current ones.
+    #[test]
+    fn the_old_browsers_page_is_made_from_the_current_page() {
+        use sha2::{Digest, Sha256};
+        let web = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("web");
+        let lf = |f: &str| std::fs::read_to_string(web.join(f)).unwrap().replace("\r\n", "\n");
+        let hash: String = Sha256::digest(format!("{}\n--\n{}", lf("tv.html"), lf("common.js"))).iter().map(|b| format!("{b:02x}")).collect();
+        for f in ["legacy/tv.html", "legacy/common.js", "legacy/polyfills.js"] {
+            let text = std::str::from_utf8(asset(f).unwrap().1).unwrap();
+            assert!(
+                text.contains(&format!("sha256 {hash}")),
+                "web/{f} was made from an older web/tv.html or web/common.js: cd tools/legacy-tv-page && npm ci && npm run build"
+            );
+        }
     }
 
     #[test]
