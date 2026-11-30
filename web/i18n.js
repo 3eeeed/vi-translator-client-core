@@ -105,7 +105,10 @@ window.I18N = (() => {
       "Connecting to {name} …",
       "Playing on {name} ({n} controller(s))",
       "The Xbox refused the stream. ({error})",
-      "Microsoft refused the sign-in ({error})."
+      "Microsoft refused the sign-in ({error}).",
+      "Playing the video \"{name}\"",
+      "Playing the recording \"{name}\"",
+      "Can't play \"{name}\": {error}"
   ];
   const MSG_RE = MSGS.map((m) => {
     const names = [];
