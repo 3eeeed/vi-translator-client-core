@@ -498,6 +498,8 @@ I18N.add("ar", {
   "The map's buttons at the bottom right: Recenter, 2D view, Add marker and the rest.": "أزرار الخريطة أسفل اليمين: توسيط وعرض ثنائي الأبعاد وإضافة علامة وغيرها.",
   "Brief": "الموجز (Brief)",
   "The Brief tab: what was said, help texts and objectives so far.": "تبويب الموجز: ما قيل ونصوص المساعدة والأهداف حتى الآن.",
+  "Brief text only": "نص الموجز (Brief) فقط",
+  "In the Brief tab, only the text on the right: the dialogue, help texts and objectives. The rest of the pause menu isn't translated while it's on.": "في تبويب الموجز (Brief)، النص في الجهة اليمنى فقط: الحوارات ونصوص المساعدة والأهداف. ولا تُترجم بقية قائمة الإيقاف ما دام مفعّلاً.",
   "Jason & Lucia": "جيسون ولوسيا",
   "The Jason & Lucia tab.": "تبويب جيسون ولوسيا.",
   "Progress and stats": "التقدّم والإحصاءات",

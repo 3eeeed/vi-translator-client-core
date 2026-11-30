@@ -1947,17 +1947,18 @@ mod content_tests {
         let ids: Vec<&str> = groups.iter().map(|g| g["id"].as_str().unwrap()).collect();
         assert_eq!(ids, [
             "phone_text", "phone_bubble",
-            "pause_home", "pause_map", "pause_map_index", "pause_map_box", "pause_map_buttons", "pause_brief", "pause_jason_lucia", "pause_progress", "pause_help", "pause_settings", "pause_tabs",
+            "pause_home", "pause_map", "pause_map_index", "pause_map_box", "pause_map_buttons", "pause_brief", "brief_text", "pause_jason_lucia", "pause_progress", "pause_help", "pause_settings", "pause_tabs",
             "help", "instructions", "game_notices",
             "wasted", "mission_failed", "weapon_wheel",
         ]);
-        // each page switch on by default (today's behaviour), and every switch the script declares is one of them
+        // each page switch on by default (today's behaviour) but one that replaces another ("Brief text only"),
+        // and every switch the script declares is one of them
         // (none left over as a card of its own, none covering another)
         let options = v["options"].as_array().unwrap();
         let page_ids: Vec<&serde_json::Value> = groups.iter().flat_map(|g| g["pages"].as_array().unwrap()).collect();
         for opt in options {
             assert!(page_ids.contains(&&opt["id"]), "{} has a checkbox", opt["id"]);
-            assert_eq!(opt["on"], true, "{}", opt["id"]);
+            assert_eq!(opt["on"], opt["replaces"] == "", "{}", opt["id"]);
         }
         // the pause menu looked for while any of its parts is on
         let pause = v["pages"].as_array().unwrap().iter().find(|p| p["id"] == "gta6_pause").unwrap();

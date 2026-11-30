@@ -647,6 +647,8 @@ pub fn content_switches(game: &str) -> Vec<ContentSwitch> {
             page("menus", "pause_map_box"),
             page("menus", "pause_map_buttons"),
             page("menus", "pause_brief"),
+            // (the Brief tab's dialogue column alone, instead of the whole menu: off unless set)
+            page("menus", "brief_text"),
             page("menus", "pause_jason_lucia"),
             page("menus", "pause_progress"),
             page("menus", "pause_help"),

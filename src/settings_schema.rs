@@ -266,6 +266,7 @@ fn content() -> (Value, Value) {
         ("pause_map_box", "Map place box", "The box of the place or mission under the cursor, drawn again under it."),
         ("pause_map_buttons", "Map buttons", "The map's buttons at the bottom right: Recenter, 2D view, Add marker and the rest."),
         ("pause_brief", "Brief", "The Brief tab: what was said, help texts and objectives so far."),
+        ("brief_text", "Brief text only", "In the Brief tab, only the text on the right: the dialogue, help texts and objectives. The rest of the pause menu isn't translated while it's on."),
         ("pause_jason_lucia", "Jason & Lucia", "The Jason & Lucia tab."),
         ("pause_progress", "Progress and stats", "The Progress tab's cards and the stats pages."),
         ("pause_help", "Help pages", "The Help menu's pages: Basics, Inventory, Vehicles and the rest."),
