@@ -165,5 +165,8 @@
  "the capture card could not be opened": "kad tangkapan tidak dapat dibuka",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "telefon mengesan {name} melalui USB, tetapi Android tidak menawarkannya kepada aplikasi sebagai kamera (lihat Persediaan › Sumber)",
  "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Pemain xbox.com sendiri dalam aplikasi: log masuk dan pilih konsol di sana. Skrin telefon kekal menyala.",
- "{n} read · {ms} ms": "{n} dibaca · {ms} ms"
+ "{n} read · {ms} ms": "{n} dibaca · {ms} ms",
+ "The code expired. Get a new code.": "Kod telah tamat tempoh. Dapatkan kod baharu.",
+ "The sign-in was declined. Get a new code.": "Log masuk ditolak. Dapatkan kod baharu.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft menolak log masuk: {reason}. Dapatkan kod baharu."
 }

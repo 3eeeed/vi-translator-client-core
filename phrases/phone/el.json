@@ -153,5 +153,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "η συνδεδεμένη συσκευή USB δεν είναι συσκευή βίντεο (δείτε Ρύθμιση › Πηγή)",
  "the capture card could not be opened": "δεν ήταν δυνατό να ανοίξει η κάρτα καταγραφής",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "το τηλέφωνο βλέπει τη συσκευή {name} μέσω USB, αλλά το Android δεν τη διαθέτει στις εφαρμογές ως κάμερα (δείτε Ρύθμιση › Πηγή)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Το ίδιο το player του xbox.com μέσα στην εφαρμογή: συνδεθείτε και επιλέξτε την κονσόλα εκεί. Η οθόνη του τηλεφώνου μένει αναμμένη."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Το ίδιο το player του xbox.com μέσα στην εφαρμογή: συνδεθείτε και επιλέξτε την κονσόλα εκεί. Η οθόνη του τηλεφώνου μένει αναμμένη.",
+ "The code expired. Get a new code.": "Ο κωδικός έληξε. Πάρτε νέο κωδικό.",
+ "The sign-in was declined. Get a new code.": "Η σύνδεση απορρίφθηκε. Πάρτε νέο κωδικό.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Η Microsoft απέρριψε τη σύνδεση: {reason}. Πάρτε νέο κωδικό."
 }

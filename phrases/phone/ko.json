@@ -156,5 +156,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "연결된 USB 기기가 영상 기기가 아님(설정 › 소스 참고)",
  "the capture card could not be opened": "캡처 카드를 열 수 없음",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "휴대폰이 USB로 {name}을(를) 인식하지만 Android가 카메라로 앱에 제공하지 않음(설정 › 소스 참고)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "앱 안에서 여는 xbox.com 자체 플레이어: 그곳에서 로그인하고 콘솔을 선택합니다. 휴대폰 화면이 켜진 상태로 유지됩니다."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "앱 안에서 여는 xbox.com 자체 플레이어: 그곳에서 로그인하고 콘솔을 선택합니다. 휴대폰 화면이 켜진 상태로 유지됩니다.",
+ "The code expired. Get a new code.": "코드가 만료되었습니다. 새 코드를 받으세요.",
+ "The sign-in was declined. Get a new code.": "로그인이 거부되었습니다. 새 코드를 받으세요.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft가 로그인을 거부했습니다: {reason}. 새 코드를 받으세요."
 }

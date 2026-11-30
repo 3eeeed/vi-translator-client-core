@@ -156,5 +156,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "dispozitivul USB conectat nu este un dispozitiv video (vedeți Configurare › Sursă)",
  "the capture card could not be opened": "placa de captură nu a putut fi deschisă",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "telefonul vede {name} prin USB, dar Android nu îl oferă aplicațiilor drept cameră (vedeți Configurare › Sursă)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Playerul propriu al xbox.com, în aplicație: conectați-vă și alegeți consola acolo. Ecranul telefonului rămâne aprins."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Playerul propriu al xbox.com, în aplicație: conectați-vă și alegeți consola acolo. Ecranul telefonului rămâne aprins.",
+ "The code expired. Get a new code.": "Codul a expirat. Obțineți un cod nou.",
+ "The sign-in was declined. Get a new code.": "Conectarea a fost refuzată. Obțineți un cod nou.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft a refuzat conectarea: {reason}. Obțineți un cod nou."
 }

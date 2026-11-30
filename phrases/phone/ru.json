@@ -148,5 +148,8 @@
  "the capture card could not be opened": "не удалось открыть карту захвата",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "телефон видит {name} через USB, но Android не предоставляет его приложениям как камеру (см. Настройка › Источник)",
  "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Собственный проигрыватель xbox.com в приложении: войдите и выберите консоль там. Экран телефона остаётся включённым.",
- "{n} read · {ms} ms": "Прочитано: {n} · {ms} мс"
+ "{n} read · {ms} ms": "Прочитано: {n} · {ms} мс",
+ "The code expired. Get a new code.": "Срок действия кода истёк. Получите новый код.",
+ "The sign-in was declined. Get a new code.": "Вход был отклонён. Получите новый код.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft отклонила вход: {reason}. Получите новый код."
 }

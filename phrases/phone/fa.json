@@ -143,5 +143,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "دستگاه USB وصل‌شده دستگاه ویدیویی نیست (راه‌اندازی › منبع را ببینید)",
  "the capture card could not be opened": "کارت کپچر باز نشد",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "گوشی {name} را از طریق USB می‌بیند، اما Android آن را به‌عنوان دوربین در اختیار برنامه‌ها نمی‌گذارد (راه‌اندازی › منبع را ببینید)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "پخش‌کنندهٔ خود xbox.com درون برنامه: همان‌جا وارد شوید و کنسول را انتخاب کنید. صفحهٔ گوشی روشن می‌ماند."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "پخش‌کنندهٔ خود xbox.com درون برنامه: همان‌جا وارد شوید و کنسول را انتخاب کنید. صفحهٔ گوشی روشن می‌ماند.",
+ "The code expired. Get a new code.": "کد منقضی شد. یک کد جدید بگیرید.",
+ "The sign-in was declined. Get a new code.": "ورود رد شد. یک کد جدید بگیرید.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft ورود را رد کرد: {reason}. یک کد جدید بگیرید."
 }

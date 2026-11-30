@@ -153,5 +153,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "el dispositivo USB conectado no es de video (consulta Configuración › Origen)",
  "the capture card could not be opened": "no se pudo abrir la capturadora",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "el teléfono ve {name} por USB, pero Android no lo ofrece a las apps como cámara (consulta Configuración › Origen)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "El propio reproductor de xbox.com en la app: inicia sesión y elige la consola ahí. La pantalla del teléfono se queda encendida."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "El propio reproductor de xbox.com en la app: inicia sesión y elige la consola ahí. La pantalla del teléfono se queda encendida.",
+ "The code expired. Get a new code.": "El código expiró. Obtén un código nuevo.",
+ "The sign-in was declined. Get a new code.": "Se rechazó el inicio de sesión. Obtén un código nuevo.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft rechazó el inicio de sesión: {reason}. Obtén un código nuevo."
 }

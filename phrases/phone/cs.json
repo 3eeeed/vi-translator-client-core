@@ -153,5 +153,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "připojené zařízení USB není video zařízení (viz Nastavení › Zdroj)",
  "the capture card could not be opened": "záznamovou kartu se nepodařilo otevřít",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "telefon vidí {name} přes USB, ale Android ho aplikacím nenabízí jako kameru (viz Nastavení › Zdroj)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Vlastní přehrávač xbox.com v aplikaci: přihlaste se a vyberte konzoli přímo v něm. Obrazovka telefonu zůstane zapnutá."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Vlastní přehrávač xbox.com v aplikaci: přihlaste se a vyberte konzoli přímo v něm. Obrazovka telefonu zůstane zapnutá.",
+ "The code expired. Get a new code.": "Platnost kódu vypršela. Získejte nový kód.",
+ "The sign-in was declined. Get a new code.": "Přihlášení bylo odmítnuto. Získejte nový kód.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft přihlášení odmítl: {reason}. Získejte nový kód."
 }
