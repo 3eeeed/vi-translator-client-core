@@ -501,16 +501,53 @@ window.AS = (() => {
   // to bottom): a second phone beside the game's, upright, where the core put it once — the hand sways the
   // phone, this one stays still. Its pieces one under the other as a chat's (others' on the left, the
   // player's own on the right, as the game's), their text as big as fits the screen.
+  // Can this browser draw a colour vector font (the emoji font, COLRv1)? Old TV browsers can't: they get the picture.
+  let COLOUR_FONT;
+  function colourEmojiFont() {
+    if (COLOUR_FONT === undefined) {
+      try { COLOUR_FONT = !!(window.CSS && CSS.supports && CSS.supports("font-tech(color-COLRv1)")); } catch (e) { COLOUR_FONT = false; }
+      // (the font itself — Google's Noto Color Emoji, vector, no flags; OFL 1.1, fonts/NotoColorEmoji-OFL.txt — declared
+      // here, not in fonts.css: that's the fonts a translation can be written in)
+      if (COLOUR_FONT && !document.getElementById("vt-emoji-font")) {
+        const st = document.createElement("style");
+        st.id = "vt-emoji-font";
+        st.textContent = '@font-face { font-family: "VT Emoji"; src: url("fonts/NotoColorEmoji-COLRv1.ttf") format("truetype"); font-display: block; }';
+        document.head.appendChild(st);
+      }
+    }
+    return COLOUR_FONT;
+  }
+
+  // Text with the phone's emojis in it (put in their places by the reader): the emojis drawn with the emoji font where
+  // the browser can draw it, the rest as it is.
+  const EMOJI_RUN = /((?:\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDEFF]|\uD83E[\uDD00-\uDEFF]|[\u2600-\u27BF])\uFE0F?)/;
+  function emojiText(parent, text) {
+    const parts = String(text || "").split(EMOJI_RUN);
+    for (let i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      if (i % 2 === 1 && colourEmojiFont()) {
+        const e = document.createElement("span");
+        Object.assign(e.style, { fontFamily: '"VT Emoji"', fontSize: "1.1em", lineHeight: "1" });
+        e.textContent = parts[i];
+        parent.appendChild(e);
+      } else {
+        parent.appendChild(document.createTextNode(parts[i]));
+      }
+    }
+  }
+
   function renderPhoneRead(root, P) {
     const W = root.clientWidth, H = root.clientHeight;
     if (!W || !H) return;
     const R = P.read;
-    // (read, and nothing on it to translate: no second phone)
-    if (R && !R.title && !(R.items || []).length) return;
+    // (only the message bubbles, no phone round them: nothing to draw until the first reading is translated)
+    const items = ((R && R.items) || []).filter((it) => (it.text || (it.emojis || []).length || /^photo/.test(it.k)) && ["msg", "me", "choice", "note", "card", "card_alone", "contact", "contact_alone", "link", "photo", "photo_in", "photo_me"].includes(it.k));
+    if (!items.length) return;
     const [sx, sy, sw, sh] = [P.screen[0] * W, P.screen[1] * H, P.screen[2] * W, P.screen[3] * H];
-    const side = 0.045 * sw, topB = 0.09 * sw, botB = 0.1 * sw, gap = 0.012 * W;
-    // (on the side with more room)
-    const x = sx > W - sx - sw ? sx - gap - side - sw : sx + sw + gap + side;
+    const gap = 0.02 * W;
+    // (beside the phone, on the side with more room: the bubbles alone, see-through, so the road or the street
+    // behind them still shows while driving or walking)
+    const x = sx > W - sx - sw ? sx - gap - sw : sx + sw + gap;
     const el = (parent, css, text) => {
       const d = document.createElement("div");
       Object.assign(d.style, css);
@@ -518,59 +555,196 @@ window.AS = (() => {
       parent.appendChild(d);
       return d;
     };
-    const body = el(root, {
-      position: "absolute",
-      left: `${x - side}px`,
-      top: `${sy - topB}px`,
-      width: `${sw + 2 * side}px`,
-      height: `${sh + topB + botB}px`,
-      borderRadius: `${Math.max(6, 0.12 * sw)}px`,
-      background: "linear-gradient(135deg, #3a3b3f 0%, #1d1e21 45%, #0e0f11 100%)",
-      boxShadow: `0 ${0.04 * sw}px ${0.12 * sw}px rgba(0,0,0,0.55), inset 0 0 0 ${Math.max(1, 0.008 * sw)}px rgba(255,255,255,0.10)`,
-    });
     let fs = 0.058 * sw;
-    const panel = el(body, {
+    // (level with the phone's own bubbles when the reading says where they are: the column the picture's height,
+    // each bubble put at its original's height; else in the phone's box, in the middle)
+    const tilt = Math.max(-30, Math.min(30, +(R.tilt || 0)));
+    // (each bubble level with its original: tried, and the column came out worse than one stack — kept off)
+    const placed = false;
+    // (the stack's bottom level with the bottom of the phone's screen as read, when the reading says where that is)
+    const screenBottom = Array.isArray(R.box) ? (R.box[1] + R.box[3]) * H : null;
+    // (placed: a column turned as the phone is, its left side along the phone's right edge — from the middle of
+    // that edge, worked out from the box round the turned phone — each bubble about level with its original)
+    const t = (tilt * Math.PI) / 180, [ct, st] = [Math.cos(t), Math.sin(t)];
+    let piv = [0, 0], half = 0;
+    if (placed) {
+      const [bx, by, bw, bh] = [R.box[0] * W, R.box[1] * H, R.box[2] * W, R.box[3] * H];
+      const a = Math.abs(t), c2 = Math.cos(a) ** 2 - Math.sin(a) ** 2;
+      let wr = c2 > 0.3 ? (bw * Math.cos(a) - bh * Math.sin(a)) / c2 : bw;
+      let hr = c2 > 0.3 ? (bh * Math.cos(a) - bw * Math.sin(a)) / c2 : bh;
+      if (!(wr > 0.3 * bw && hr > 0.3 * bh)) [wr, hr] = [bw, bh];
+      const [cx, cy] = [bx + bw / 2, by + bh / 2];
+      piv = [cx + (wr / 2) * ct + 0.015 * W, cy + (wr / 2) * st];
+      half = hr / 2 + 0.25 * hr;
+    }
+    // (where an original's top is, down the turned column: the same along a line of the phone, whatever its x)
+    const down = (it) => -(it.x * W - piv[0]) * st + (it.y * H - piv[1]) * ct + half;
+    const list = el(root, {
       position: "absolute",
-      left: `${side}px`,
-      top: `${topB}px`,
+      left: `${placed ? piv[0] : x}px`,
+      top: `${placed ? piv[1] : screenBottom != null ? Math.max(0, screenBottom - sh) : sy}px`,
       width: `${sw}px`,
-      height: `${sh}px`,
+      height: `${placed ? half + (H - piv[1]) / Math.max(0.5, ct) : sh}px`,
       boxSizing: "border-box",
-      overflow: "hidden",
       display: "flex",
       flexDirection: "column",
-      background: P.screen_bg || "#f2f3f6",
-      borderRadius: `${Math.max(2, 0.025 * sw)}px`,
+      justifyContent: placed ? "flex-start" : screenBottom != null ? "flex-end" : "center",
+      gap: placed ? "0" : "0.4em",
+      padding: "0.3em 0.7em", // (room for the tails at the sides)
+      overflow: "hidden",
       fontFamily: `"Noto Sans Arabic", ${fonts()}`,
       fontSize: `${fs}px`,
       lineHeight: "1.45",
-      color: "#1b1c20",
+      color: "#14151a",
+      // (turned as the phone in the hand is: its lines' slant — each bubble on its own when they're placed level
+      // with the phone's, so turning doesn't move them off their heights)
+      transform: placed ? `rotate(${tilt}deg) translateY(${-half}px)` : `rotate(${tilt}deg)`,
+      transformOrigin: placed ? "0 0" : screenBottom != null ? "left bottom" : "center center",
+      pointerEvents: "none",
     });
-    if (!R) {
-      // (its first reading on its way)
-      el(panel, { margin: "auto", fontSize: "2em", opacity: "0.45" }, "…");
-      return;
-    }
-    if (R.title) el(panel, { flex: "none", padding: "0.45em 0.6em", textAlign: "center", fontWeight: "700", direction: dir(), background: "rgba(255,255,255,0.55)", borderBottom: "1px solid rgba(0,0,0,0.12)" }, R.title);
-    // (what was read last stays, as it is, until a reading differs)
-    const list = el(panel, { flex: "1 1 auto", minHeight: "0", display: "flex", flexDirection: "column", gap: "0.4em", padding: "0.5em", overflow: "hidden" });
+    // (as the game draws them: the contact's on white, the player's on light blue, each with its little tail at
+    // the bottom on its own side; a reply to pick on dark blue, white letters, no tail; the chat's notes — "Messages
+    // encrypted", "New message" — small, blue on a white tag, in the middle)
+    const WHITE = "rgba(255,255,255,0.72)", BLUE = "rgba(196,219,247,0.72)";
     const LOOK = {
-      msg: { alignSelf: "flex-start", background: "rgba(255,255,255,0.9)", border: "1px solid rgba(70,90,200,0.35)" },
-      me: { alignSelf: "flex-end", background: "#cfe1f7" },
-      card: { alignSelf: "flex-start", background: "rgba(0,0,0,0.07)", border: "1px solid rgba(0,0,0,0.12)", fontWeight: "700", fontSize: "0.9em" },
-      label: { alignSelf: "center", fontSize: "0.82em", opacity: "0.7", padding: "0 0.4em" },
+      msg: { alignSelf: "flex-start", background: "none", boxShadow: "none", tail: [WHITE, "left"] },
+      me: { alignSelf: "flex-end", background: "none", boxShadow: "none", tail: [BLUE, "right"] },
+      choice: { alignSelf: "flex-end", background: "rgba(28,44,150,0.85)", color: "#ffffff", border: "1.5px solid rgba(255,255,255,0.85)" },
+      note: { alignSelf: "center", background: "rgba(255,255,255,0.8)", color: "#3348c8", fontSize: "0.78em", padding: "0.12em 0.6em", borderRadius: "0.45em", boxShadow: "none" },
     };
-    for (const it of R.items || []) {
-      if (!it.text) continue;
-      const d = el(list, Object.assign({ flex: "none", maxWidth: "92%", padding: "0.3em 0.6em", borderRadius: "0.6em", direction: dir(), textAlign: "start", overflowWrap: "anywhere" }, LOOK[it.k] || LOOK.msg));
+    // (an attachment — a map pin, a news story's link — set in its bubble as the game does: a greyer box inside the
+    // white one, see-through like it, its icon and its words in bold)
+    const embed = (parent, kind, text) => {
+      const box = el(parent, { display: "flex", alignItems: "center", gap: "0.45em", marginTop: parent.childNodes.length ? "0.35em" : "0", padding: "0.3em 0.5em", borderRadius: "0.45em", background: "rgba(150,152,160,0.38)", border: "1px solid rgba(0,0,0,0.12)", fontWeight: "700", fontSize: "0.92em", direction: dir(), textAlign: "start" });
+      icon(box, kind);
+      el(box, {}, text);
+    };
+    // a small icon drawn in the page itself (no picture to load): the map's pin, or a news story's red tag
+    const NS0 = "http://www.w3.org/2000/svg";
+    const icon = (parent, kind) => {
+      const svg = document.createElementNS(NS0, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      Object.assign(svg.style, { width: "1.2em", height: "1.2em", flex: "none", maxWidth: "none" });
+      const p = document.createElementNS(NS0, "path");
+      if (kind === "photo") {
+        p.setAttribute("d", "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 12h16l-5-6-4 5-3-3-4 4zm4-7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z");
+        p.setAttribute("fill", "#6b6f7a");
+      } else if (kind === "person") {
+        p.setAttribute("d", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z");
+        p.setAttribute("fill", "#c2477a");
+      } else if (kind === "lock") {
+        p.setAttribute("d", "M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z");
+        p.setAttribute("fill", "#3348c8");
+      } else if (kind === "pin") {
+        p.setAttribute("d", "M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z");
+        p.setAttribute("fill", "#3a8fd6");
+      } else {
+        p.setAttribute("d", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h10V7H7zm0 4v2h10v-2H7zm0 4v2h6v-2H7z");
+        p.setAttribute("fill", "#d23a3a");
+      }
+      svg.appendChild(p);
+      parent.appendChild(svg);
+    };
+    let lastBubble = null;
+    const tailed = [];
+    for (const it of items) {
+      // (a link's preview — a news story — inside the message it came with, under its words, as the game shows it)
+      // (a map pin too, in the message over it: the game sets it in that bubble)
+      const kindIcon = /^card/.test(it.k) ? "pin" : /^contact/.test(it.k) || /^@/.test(it.en || "") ? "person" : "news";
+      if ((it.k === "link" || it.k === "card" || it.k === "contact") && lastBubble) {
+        embed(lastBubble, kindIcon, it.text);
+        continue;
+      }
+      // (a photo: a placeholder where it is — in the message it came with, or a bubble of its own)
+      if (/^photo/.test(it.k)) {
+        const holder = it.k === "photo_in" && lastBubble ? lastBubble : null;
+        // (a bubble of its own as wide as a message's; in a message, as wide as it — the placeholder fills it, as the photo does)
+        // (its own bubble: the same shape as a message's, tail and all — the player's blue on the right)
+        const mine = it.k === "photo_me";
+        const host = holder || el(list, { position: "relative", zIndex: "0", flex: "none", width: "72%", boxSizing: "border-box", padding: "0.35em", alignSelf: mine ? "flex-end" : "flex-start", background: "none" });
+        if (!holder) tailed.push([host, mine ? [BLUE, "right"] : [WHITE, "left"]]);
+        const ph = el(host, { display: "flex", alignItems: "center", justifyContent: "center", marginTop: holder ? "0.35em" : "0", width: "100%", minWidth: "6em", boxSizing: "border-box", height: "5em", borderRadius: "0.45em", background: "rgba(150,152,160,0.38)", border: "1px solid rgba(0,0,0,0.12)" });
+        icon(ph, "photo");
+        ph.lastChild.style.width = ph.lastChild.style.height = "1.8em";
+        if (!holder) lastBubble = null;
+        continue;
+      }
+      // (a map pin, or a link with no message over it: in a white bubble of its own)
+      const kind = /^(card|contact|link)/.test(it.k) ? "msg" : it.k;
+      const { tail, ...look } = LOOK[kind];
+      // (z-index 0: its shape, drawn under its words, stays in it)
+      const d = el(list, Object.assign({ position: "relative", zIndex: "0", flex: "none", maxWidth: "92%", padding: "0.3em 0.6em", borderRadius: "0.7em", direction: dir(), textAlign: "start", overflowWrap: "anywhere", boxShadow: "0 1px 4px rgba(0,0,0,0.25)" }, look));
+      if (tail) tailed.push([d, tail]);
+      if (placed) d.dataset.down = String(down(it));
+      lastBubble = it.k === "msg" || it.k === "me" ? d : null;
+      if (/^(card|contact|link)/.test(it.k)) {
+        d.style.padding = "0.35em";
+        embed(d, kindIcon, it.text);
+        continue;
+      }
       // (the sender's name in the colour the game writes it in — each sender's own, as read off the phone — else purple)
       if (it.from) el(d, { fontWeight: "700", fontSize: "0.9em", color: /^#[0-9a-f]{6}$/i.test(it.color || "") ? it.color : "#5b46b0" }, it.from);
-      el(d, {}, it.text);
+      // ("Messages encrypted": its lock, as on the phone)
+      if (it.k === "note" && /encrypt/i.test(it.en || "")) {
+        Object.assign(d.style, { display: "flex", alignItems: "center", gap: "0.3em" });
+        icon(d, "lock");
+        d.lastChild.style.width = d.lastChild.style.height = "0.95em";
+      }
+      const words = el(d, {});
+      emojiText(words, it.text);
+      // (an emoji the message ends with: one of the game's the app knows, drawn sharp with the emoji font where the
+      // browser can draw it; else its picture as it is on the phone — the reader reads no emoji)
+      // (all of the message's emojis, in order, after its words: a translation's words aren't in the English order)
+      const alone = !it.text;
+      for (const em of it.emojis || []) {
+        const big = alone ? "1.6em" : "1.1em";
+        if (em.ch && colourEmojiFont()) {
+          el(words, { display: "inline", fontFamily: '"VT Emoji"', marginInlineStart: alone ? "0.1em" : "0.2em", fontSize: big, lineHeight: "1" }, em.ch);
+        } else if (em.img) {
+          const img = document.createElement("img");
+          img.src = em.img;
+          Object.assign(img.style, { height: alone ? "1.8em" : "1.25em", width: "auto", verticalAlign: "-0.25em", marginInlineStart: "0.2em" });
+          words.appendChild(img);
+        }
+      }
     }
-    // (as big as fits: smaller until its last piece is on the screen, no smaller than half the size)
+    // (as big as fits: smaller until its last bubble is in, no smaller than about half the size)
     for (let i = 0; i < 12 && list.scrollHeight > list.clientHeight + 1; i++) {
       fs *= 0.94;
-      panel.style.fontSize = `${fs}px`;
+      list.style.fontSize = `${fs}px`;
+    }
+    // Each bubble level with its original: its top where the original's is, unless the one before it (the Arabic
+    // longer than the English) reaches further down — then just under it.
+    if (placed) {
+      // (never closer than a gap to the one before: the Arabic is often longer than the English)
+      const gapPx = 0.4 * fs;
+      let bottom = 0;
+      Array.prototype.slice.call(list.children).forEach((d, i) => {
+        const want = d.dataset.down ? +d.dataset.down : bottom;
+        const top = Math.max(want, bottom + (i ? gapPx : 0));
+        d.style.marginTop = `${Math.max(0, top - bottom)}px`;
+        bottom = top + d.offsetHeight;
+      });
+    }
+    // A chat bubble and its tail as one shape (once the words are laid out at their size): one outline, one fill,
+    // one shadow — its rounded box with the tail coming out of its bottom corner on its own side, as the game's.
+    const NS = "http://www.w3.org/2000/svg";
+    for (const [d, [colour, side]] of tailed) {
+      const w = d.offsetWidth, h = d.offsetHeight;
+      const rr = Math.min(0.7 * fs, h / 2), t = 0.55 * fs, ty = Math.min(1.3 * t, h - rr);
+      const path = side === "left"
+        ? `M${t + rr},0 H${t + w - rr} A${rr},${rr} 0 0 1 ${t + w},${rr} V${h - rr} A${rr},${rr} 0 0 1 ${t + w - rr},${h} H0 Q${t},${h} ${t},${h - ty} V${rr} A${rr},${rr} 0 0 1 ${t + rr},0 Z`
+        : `M${rr},0 H${w - rr} A${rr},${rr} 0 0 1 ${w},${rr} V${h - ty} Q${w},${h} ${w + t},${h} H${rr} A${rr},${rr} 0 0 1 0,${h - rr} V${rr} A${rr},${rr} 0 0 1 ${rr},0 Z`;
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("width", w + t);
+      svg.setAttribute("height", h);
+      svg.setAttribute("viewBox", `0 0 ${w + t} ${h}`);
+      Object.assign(svg.style, { position: "absolute", top: "0", left: side === "left" ? `${-t}px` : "0", width: `${w + t}px`, height: `${h}px`, maxWidth: "none", zIndex: "-1", overflow: "visible", filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.3))" });
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", path);
+      p.setAttribute("fill", colour);
+      svg.appendChild(p);
+      d.appendChild(svg);
     }
   }
 
@@ -766,7 +940,7 @@ window.AS = (() => {
     }
     // (in the panel: places relative to its top left)
     const put = (d, left, top) => Object.assign(d.style, { left: `${left - x}px`, top: `${top - panelTop}px` });
-    phoneButtons(root, P, W, H);
+    // (its buttons bottom right: the buttons page's, drawn by renderButtons)
     let below = -1e9;
     const fitList = [];
     // (the other person's bubbles' left margin, the smallest: the character's own keep the same on the right)
@@ -1285,6 +1459,34 @@ window.AS = (() => {
   // L: layout from the backend (all rects are fractions of the game frame).
   // reasonSegs: Arabic segments for the reason line. opts: { title_font, text_font }.
   // root: element covering exactly the game picture (overlay window or preview layer).
+  // The font size at which `text`'s letters are `px` tall, top of the tallest to the bottom of the lowest (a
+  // canvas measures them), kept within lo … hi.
+  const INK = {};
+  function inkFit(text, family, weight, px, lo, hi) {
+    const key = `${weight} ${family}|${text}`;
+    let k = INK[key];
+    if (!k) {
+      try {
+        const cx = (inkFit.c = inkFit.c || document.createElement("canvas")).getContext("2d");
+        cx.font = `${weight} 100px ${family}`;
+        const m = cx.measureText(text || "");
+        const tall = (m.actualBoundingBoxAscent || 0) + (m.actualBoundingBoxDescent || 0);
+        k = tall > 10 ? tall / 100 : 0.75;
+      } catch (e) {
+        k = 0.75;
+      }
+      // (measured once the font is in: not before, when another font stands in)
+      if (!document.fonts || document.fonts.status === "loaded") INK[key] = k;
+    }
+    return Math.max(lo, Math.min(hi, px / k));
+  }
+
+  // The game's buttons bottom right (a pages script's `alongside` page, "buttons"): drawn like a page's, on their
+  // own, beside whatever else is up.
+  function renderButtons(root, L, opts) {
+    renderScreen(root, L && L.buttons && L.buttons.length ? L : null, [], opts);
+  }
+
   function renderScreen(root, L, reasonSegs, opts) {
     root.innerHTML = "";
     if (!L) return;
@@ -1653,32 +1855,26 @@ window.AS = (() => {
       for (const b of L.buttons) {
         if (!b.ar) continue;
         const capH = b.text_rect.h * H;
-        const bfs = capH * 1.35;
+        // (the word as tall as its icon, as in a row of buttons)
+        const family = `"${opts.text_font}", ${fonts()}`;
+        // (the game's letters' height, whatever its icon's: a ringed icon is much bigger)
+        const bfs = capH * 1.15; // (the game's letters' size: its capitals' height)
         const item = mk({
-          right: `${W - b.text_rect.x * W + capH * 1.6}px`,
+          right: `${W - b.text_rect.x * W + capH * 0.8}px`,
           top: `${(b.text_rect.y + b.text_rect.h / 2) * H}px`,
           transform: "translateY(-50%)",
           display: "flex",
           alignItems: "center",
           gap: `${capH * 0.45}px`,
-          fontFamily: `"${opts.text_font}", ${fonts()}`,
+          fontFamily: family,
           fontWeight: "700",
           fontSize: `${bfs}px`,
+          lineHeight: "1",
           color: b.fg || "#ffffff",
           // (the map's: a black outline round the letters, as the game's, white or greyed out)
           textShadow: b.outline ? outlined(bfs) : shadow(bfs),
         }, "");
-        // (right to left: the icon on the right, as the game's after its word)
-        if (b.icon && b.icon_rect) {
-          const img = document.createElement("img");
-          img.src = b.icon;
-          // (a greyed-out button: the game draws its icon solid, its white turned the grey of its word and its black
-          // outline and symbol kept: the clean white icon darkened to that grey, not made see-through)
-          const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(b.fg || "");
-          const lum = m ? Math.max(parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)) : 255;
-          Object.assign(img.style, { height: `${b.icon_rect.h * H}px`, width: `${b.icon_rect.w * W}px`, objectFit: "contain", flex: "none", display: "block", filter: lum < 200 ? `brightness(${(lum / 255).toFixed(2)})` : "none" });
-          item.appendChild(img);
-        }
+        // (no icon: the game's own is right there beside it)
         const label = document.createElement("span");
         label.textContent = b.ar;
         item.appendChild(label);
@@ -1687,15 +1883,21 @@ window.AS = (() => {
     const placed = !beside && L.buttons && L.buttons.length && L.buttons.every((b) => b.icon_rect && b.text_rect);
     if (placed) {
       // right to left; a label longer than its English pushes the ones to its left further left
-      let room = Infinity; // where the item to the right begins (px from the left)
+      const rooms = {}; // per row: where the item to the right begins (px from the left)
       const order = L.buttons.slice().sort((a, b) => b.icon_rect.x - a.icon_rect.x);
       // (all on one middle line: a bigger icon, a ringed "RESTORE ALL", grows up and down alike, its word level
       // with the others', not pushed up by the extra height)
       const stdH = Math.min(...order.map((b) => b.icon_rect.h));
       for (const b of order) {
         const capH = b.text_rect.h * H;
-        const bfs = capH * 1.45;
-        const iconRight = Math.min((b.icon_rect.x + b.icon_rect.w) * W, room - capH * 0.8);
+        // (the word as tall as its icon: its letters' own height, top to bottom, the icon's — not the game's
+        // smaller capitals)
+        const family = `"${opts.text_font}", ${fonts()}`;
+        const bfs = capH * 1.15; // (the game's letters' size: its capitals' height)
+        const rowKey = Math.round(b.icon_rect.y * 40);
+        const room = rooms[rowKey] === undefined ? Infinity : rooms[rowKey];
+        // (over the game's word, its right edge with the word's: no icon, the game's own is right under it)
+        const iconRight = Math.min((b.text_rect.x + b.text_rect.w) * W, room - capH * 0.8);
         const extra = (b.icon_rect.h - stdH) * H;
         const item = mk({
           right: `${W - iconRight}px`,
@@ -1703,28 +1905,17 @@ window.AS = (() => {
           transform: "translateY(-100%)",
           display: "flex",
           alignItems: "center",
-          gap: `${Math.max(2, (b.icon_rect.x - (b.text_rect.x + b.text_rect.w)) * W)}px`,
-          // (no picture: keep the icon's room, so the label sits where it would beside it)
-          paddingRight: b.icon ? "0" : `${b.icon_rect.w * W + Math.max(2, (b.icon_rect.x - (b.text_rect.x + b.text_rect.w)) * W)}px`,
-          fontFamily: `"${opts.text_font}", ${fonts()}`,
+          fontFamily: family,
           fontWeight: "700",
           fontSize: `${bfs}px`,
+          lineHeight: "1",
           color: b.fg || "#ffffff",
           textShadow: shadow(bfs),
         }, "");
-        // (right to left: the icon first, on the right, like the game's after its word)
-        for (const src of (b.icon ? [b.icon, ...(b.more_icons || [])] : []).reverse()) {
-          const img = document.createElement("img");
-          img.src = src;
-          // the icon's place, not its picture's own width: a grey icon cuts out narrower than a white one,
-          // and a picture not loaded yet has none (the label beside it moved left and right)
-          Object.assign(img.style, { height: `${b.icon_rect.h * H}px`, width: `${b.icon_rect.w * W}px`, objectFit: "contain", flex: "none", display: "block" });
-          item.appendChild(img);
-        }
         const label = document.createElement("span");
         label.textContent = b.ar;
         item.appendChild(label);
-        room = iconRight - item.offsetWidth;
+        rooms[rowKey] = iconRight - item.offsetWidth;
       }
     }
     // Buttons: the game's own icons + Arabic labels, a row just above the English one, right-aligned to it.
@@ -1893,9 +2084,13 @@ window.AS = (() => {
       const line = parseFloat(getComputedStyle(t).lineHeight) || lh;
       const limit = Math.max(W * 0.6, r[2]);
       Object.assign(t.style, { width: "", textWrap: "balance" });
-      for (let w = Math.ceil(one / rows); ; w += lh / 2) {
-        t.style.maxWidth = `${w}px`;
-        if (t.getBoundingClientRect().height <= rows * line + 1 || w >= limit) break;
+      // (measured as nothing — drawn while the window wasn't laid out yet, or hidden for a moment: left as it is.
+      // Balanced from a width of 0 it stayed 0, one letter a line down a tall black box over the picture)
+      if (one > 0 && lh > 0) {
+        for (let w = Math.max(Math.ceil(one / rows), 4 * lh); ; w += lh / 2) {
+          t.style.maxWidth = `${w}px`;
+          if (t.getBoundingClientRect().height <= rows * line + 1 || w >= limit) break;
+        }
       }
     }
   }
@@ -2134,5 +2329,5 @@ window.AS = (() => {
   // An area's text style: its own, else the profile's (areas from before had none of their own).
   const styleOf = (area, base) => (area && area.style) || base;
 
-  return { _phone: { PHONE_BOX: PHONE_BOX, PHONE_FIT: PHONE_FIT, PHONE_QUAD: PHONE_QUAD }, STEADY, steady, setLang, styleOf, esc, segHtml, rectFor, alignOf, anchor, renderBox, renderScreen, matchedPx, COVER_MATCH, placeUnderText, atText, placeAtText, look, COVER, FOLLOW, fxOf, coverLook, followLook, drawLine, ridePlace, measureBox, renderPhone };
+  return { _phone: { PHONE_BOX: PHONE_BOX, PHONE_FIT: PHONE_FIT, PHONE_QUAD: PHONE_QUAD }, STEADY, steady, setLang, styleOf, esc, segHtml, rectFor, alignOf, anchor, renderBox, renderScreen, renderButtons, matchedPx, COVER_MATCH, placeUnderText, atText, placeAtText, look, COVER, FOLLOW, fxOf, coverLook, followLook, drawLine, ridePlace, measureBox, renderPhone };
 })();

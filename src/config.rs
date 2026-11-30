@@ -658,10 +658,13 @@ pub fn content_switches(game: &str) -> Vec<ContentSwitch> {
             area("notices", "help"),
             area("notices", "instructions"),
             page("notices", "game_notices"),
+            // the game's buttons bottom right, wherever they show (a page of their own, up beside the others)
+            page("notices", "buttons"),
             // the game's other screens
             page("screens", "wasted"),
             page("screens", "mission_failed"),
             page("screens", "weapon_wheel"),
+            page("screens", "photo_mode"),
         ],
         _ => Vec::new(),
     }

@@ -1179,7 +1179,7 @@ impl Reader {
                 // the script's pages whose switch is on in the profile
                 let script_pages: Vec<String> = pages
                     .as_ref()
-                    .map(|p| p.list.iter().filter(|i| p.page_on(&c.profile_opts, i)).map(|i| i.id.clone()).collect())
+                    .map(|p| p.list.iter().filter(|i| !i.alongside && p.page_on(&c.profile_opts, i)).map(|i| i.id.clone()).collect())
                     .unwrap_or_default();
                 let screens_on = !script_pages.is_empty();
                 // (the parts of a page the player switches one by one: what its script reads, `vi.on`)
@@ -1555,7 +1555,28 @@ impl Reader {
                         screen = Some(layout);
                     }
                 }
+                // The pages up alongside the others (the game's buttons bottom right): looked for on every frame,
+                // whatever else is up. (A page with buttons of its own — the map's column, a failed mission's —
+                // keeps them: none drawn twice.)
+                {
+                    let own = screen.as_ref().is_some_and(|s| !s.buttons.is_empty());
+                    let cache = ctx.live.menu_cache.lock().unwrap().map.clone();
+                    let mut ask = |en: &str| {
+                        if menu_asked.insert(en.to_string()) {
+                            seq_counter += 1;
+                            let _ = jobs.send(Job { area: MENU_TEXT.into(), seq: seq_counter, en: en.to_string(), phrases: Vec::new(), icons: Vec::new(), line_h: 0.0, en_start: Instant::now(), text_box: None, game_box: None, parts: Vec::new() });
+                        }
+                    };
+                    alongside_pages(ctx, &c, pages.as_ref(), frame, ocr, own, &cache, &mut ask);
+                }
                 if screen.is_some() {
+                    // (a page up and the phone in the hand too — a chat with a map pin picked shows the game's button
+                    // bar, "SET DESTINATION", a page of its own: the phone is read all the same; its chat went untranslated)
+                    if screen.is_some() && c.phone_text() && std::env::var_os("VI_TRANSLATOR_PHONE_PIECES").is_none() {
+                        if let Some(ocr) = ocr_now {
+                            let _ = phone_whole(ctx, &c, frame, ocr);
+                        }
+                    }
                     // The pause menu is checked on every new frame (its checks are tiny), so its Arabic
                     // goes the moment the English does: pace by the capture rate, not the read interval.
                     let pause = screen.is_some();
@@ -2446,6 +2467,11 @@ static PHONE_TR: Mutex<Option<Translator>> = Mutex::new(None);
 /// after a scroll — a piece of one the memory has whole — is shown as the whole message's translation (the
 /// piece alone isn't in it, and each scroll showed another piece: another translation asked each time).
 fn phone_page(c: &Config, memory: &Arc<Mutex<memory::Memory>>, model_dir: PathBuf, title: String, items: Vec<crate::phone_read::Item>) -> anyhow::Result<serde_json::Value> {
+    // (the message bubbles only — the contact's and the player's: no chat title, no cards or labels; what's
+    // drawn is the bubbles alone)
+    let items: Vec<_> = items.into_iter().filter(|it| matches!(it.k, "msg" | "me" | "choice" | "note" | "link" | "card" | "photo" | "photo_in" | "photo_me" | "card_alone" | "contact" | "contact_alone")).collect();
+    let _ = &title;
+    let title = String::new();
     let translate = |tr: &mut Translator, en: &str| {
         let whole = {
             let m = memory.lock().unwrap();
@@ -2456,12 +2482,50 @@ fn phone_page(c: &Config, memory: &Arc<Mutex<memory::Memory>>, model_dir: PathBu
             None => translate_spoken(tr, c, memory, en, &[], &[], &|_| {}).0.map(|segs| segs.iter().map(|s| s.0.as_str()).collect::<String>()),
         }
     };
-    let needs = |it: &crate::phone_read::Item| it.k != "card" && it.en.chars().any(char::is_alphabetic);
+    // (a card is a place's or a contact's name, as the game writes it — but a map pin's own words are words: "Map Pin
+    // Unavailable", "Map Pin Expired", its "Locating…" while it loads)
+    let pin_words = |en: &str| en.starts_with("Map Pin") || en.trim_end_matches(['.', '…']).eq_ignore_ascii_case("locating");
+    // (a sentence with an emoji in its middle — "thnx hon 😘 my rum is behind…": each part translated on its own, the
+    // emoji back between them where it was. Translated whole, the translator dropped it, and it went to the end)
+    let is_emoji = |c: char| matches!(c as u32, 0x1F300..=0x1FAFF | 0x2600..=0x27BF | 0xFE0F);
+    let translate = |tr: &mut Translator, en: &str| -> anyhow::Result<String> {
+        let parts: Vec<String> = {
+            let mut out = vec![String::new()];
+            for c in en.chars() {
+                let e = is_emoji(c);
+                let last_e = out.last().unwrap().chars().last().is_some_and(is_emoji);
+                if !out.last().unwrap().is_empty() && e != last_e {
+                    out.push(String::new());
+                }
+                out.last_mut().unwrap().push(c);
+            }
+            out
+        };
+        let words = |p: &str| p.chars().any(char::is_alphabetic);
+        if parts.iter().filter(|p| words(p)).count() < 2 {
+            return translate(tr, en);
+        }
+        let mut done = Vec::new();
+        for p in parts {
+            done.push(if words(&p) { translate(tr, p.trim())? } else { p.trim().to_string() });
+        }
+        Ok(done.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(" "))
+    };
+    let needs = |it: &crate::phone_read::Item| (!it.k.starts_with("card") || pin_words(&it.en)) && !it.k.starts_with("contact") && !it.en.starts_with('@') && it.en.chars().any(char::is_alphabetic);
+    // (a map pin's words asked as a sentence: "Map Pin Unavailable" came back from the offline translator as just
+    // "unavailable", and "The map pin is unavailable." whole)
+    let asked = |en: &str| -> String {
+        match en.strip_prefix("Map Pin ").map(str::trim) {
+            Some(w) if w.eq_ignore_ascii_case("expired") => "The map pin has expired.".into(),
+            Some(w) if !w.is_empty() => format!("The map pin is {}.", w.to_lowercase()),
+            _ => en.to_string(),
+        }
+    };
     let mut got: Vec<Option<anyhow::Result<String>>> = if c.engine == "local" {
         // (the offline translator: one, kept — it holds a model — a message after another)
         let mut guard = PHONE_TR.lock().unwrap();
         let tr = guard.get_or_insert_with(|| Translator::new(model_dir));
-        items.iter().map(|it| needs(it).then(|| translate(tr, &it.en))).collect()
+        items.iter().map(|it| needs(it).then(|| translate(tr, &asked(&it.en)))).collect()
     } else {
         // (a translator on the internet — DeepL, Claude: all the messages asked at once, the screen's translation
         // there in the time of its slowest one, not of them all)
@@ -2471,7 +2535,7 @@ fn phone_page(c: &Config, memory: &Arc<Mutex<memory::Memory>>, model_dir: PathBu
                 .map(|it| {
                     needs(it).then(|| {
                         let dir = model_dir.clone();
-                        s.spawn(move || translate(&mut Translator::new(dir), &it.en))
+                        s.spawn(move || translate(&mut Translator::new(dir), &asked(&it.en)))
                     })
                 })
                 .collect();
@@ -2481,10 +2545,14 @@ fn phone_page(c: &Config, memory: &Arc<Mutex<memory::Memory>>, model_dir: PathBu
     let mut failed = None;
     let mut out = Vec::new();
     for (it, got) in items.iter().zip(got.drain(..)) {
+        let mut not_done = None;
         let text = match got {
             Some(Ok(t)) => t,
-            // (not translated — refused, came back in English: its English, in its place)
+            // (not translated — refused, came back in English: its English, in its place, and said so: the next
+            // reading of the same screen replaces it — the offline translator still loading its model failed a
+            // message once, and it stayed in English as long as the screen didn't change)
             Some(Err(e)) => {
+                not_done = Some(format!("{e:#}"));
                 failed.get_or_insert(e);
                 it.en.clone()
             }
@@ -2493,7 +2561,21 @@ fn phone_page(c: &Config, memory: &Arc<Mutex<memory::Memory>>, model_dir: PathBu
             None => it.en.clone(),
         };
         let from = if it.from.is_empty() { String::new() } else { speaker::name_in(&c.target_lang, &it.from, None) };
-        out.push(serde_json::json!({ "k": it.k, "from": from, "color": it.color, "en": it.en, "text": text.trim() }));
+        // (a known notice: its words as the app has them, the person in it written as the speakers are; a map pin's
+        // own words, the same)
+        let text = match (it.k, crate::phone_read::notice(&it.en)) {
+            ("note", Some(person)) => known_notice(&c.target_lang, &it.en, person.as_deref()).unwrap_or(text),
+            ("card" | "card_alone", _) => known_card(&c.target_lang, &it.en).unwrap_or(text),
+            // (a contact's card: its name written as the speakers' are)
+            ("contact" | "contact_alone", _) => known_contact(&c.target_lang, &it.en).unwrap_or_else(|| speaker::name_in(&c.target_lang, &it.en, None)),
+            _ => text,
+        };
+        // (the emojis the sentence had: kept, after it if the translation lost them)
+        let text = with_emojis_of(&it.en, text);
+        let from = known_contact(&c.target_lang, &it.from).unwrap_or(from);
+        // (a map pin's sentence back as a label: no full stop)
+        let text = if it.k.starts_with("card") { text.trim().trim_end_matches(['.', '\u{6d4}', '\u{3002}']).to_string() } else { text };
+        out.push(serde_json::json!({ "k": it.k, "from": from, "color": it.color, "en": it.en, "text": text.trim(), "failed": not_done.is_some(), "error": not_done, "emojis": it.emojis.iter().map(|(img, ch)| serde_json::json!({ "img": img, "ch": ch })).collect::<Vec<_>>(), "y": (it.top * 10000.0).round() / 10000.0, "x": (it.left * 10000.0).round() / 10000.0 }));
     }
     // (nothing translated at all: why, said — the language not downloaded, no key)
     if let Some(e) = failed.filter(|_| out.iter().all(|o| o["k"] == "card" || o["text"] == o["en"])) {
@@ -2513,6 +2595,74 @@ fn phone_page(c: &Config, memory: &Arc<Mutex<memory::Memory>>, model_dir: PathBu
     Ok(serde_json::json!({ "title": title, "items": out }))
 }
 
+/// A chat notice's words in a language the app has them in (Arabic): "Messages encrypted", "New message",
+/// "<name> started a group chat" with the name written as the speakers' are. Else None: the translator's.
+fn known_notice(lang: &str, en: &str, person: Option<&str>) -> Option<String> {
+    if lang != "ar" {
+        return None;
+    }
+    if let Some(name) = person {
+        let n = known_contact(lang, name).unwrap_or_else(|| speaker::name_in(lang, name, None));
+        let low = en.to_lowercase();
+        return Some(if low.contains("was added") {
+            format!("تمت إضافة {n} إلى المجموعة")
+        } else if low.contains(" left the group") {
+            format!("غادر {n} المجموعة")
+        } else {
+            format!("بدأ {n} محادثة جماعية")
+        });
+    }
+    if en.to_lowercase().contains("added to the group") {
+        return Some("تمت إضافتك إلى المحادثة الجماعية".into());
+    }
+    let low = en.trim().trim_end_matches('.').to_lowercase();
+    Some(match low.trim_start_matches(|c: char| !c.is_alphabetic()) {
+        "messages encrypted" | "message encrypted" => "الرسائل مشفّرة",
+        "new message" => "رسالة جديدة",
+        "new messages" => "رسائل جديدة",
+        _ => return None,
+    }.to_string())
+}
+
+/// A map pin's own words in a language the app has them in (Arabic): "Map Pin Expired", "Map Pin Unavailable",
+/// "Locating…". Else None: the translator's.
+fn known_card(lang: &str, en: &str) -> Option<String> {
+    if lang != "ar" {
+        return None;
+    }
+    let low = en.trim().trim_end_matches(['.', '…']).to_lowercase();
+    Some(match low.as_str() {
+        "map pin expired" => "دبوس الخريطة منتهي",
+        "map pin unavailable" => "دبوس الخريطة غير متوفر",
+        "locating" => "جارٍ تحديد الموقع…",
+        _ => return None,
+    }.to_string())
+}
+
+/// A contact whose name is words, not a person's ("Automated Machine"): translated, not written out letter by letter.
+fn known_contact(lang: &str, name: &str) -> Option<String> {
+    if lang != "ar" {
+        return None;
+    }
+    Some(match name.trim().to_lowercase().as_str() {
+        "automated machine" => "الآلة المؤتمتة",
+        _ => return None,
+    }.to_string())
+}
+
+/// The emojis in an English sentence (the phone's: put in its place by the reader), kept in its translation — any the
+/// translator dropped go after it.
+fn with_emojis_of(en: &str, text: String) -> String {
+    let is_emoji = |c: char| matches!(c as u32, 0x1F300..=0x1FAFF | 0x2600..=0x27BF);
+    let mut out = text;
+    for c in en.chars().filter(|c| is_emoji(*c)) {
+        if !out.contains(c) {
+            out = format!("{} {}", out.trim_end(), c);
+        }
+    }
+    out
+}
+
 /// The phone being read whole (phone_read.rs).
 struct PhoneRead {
     watch: crate::phone_read::Watch,
@@ -2528,7 +2678,17 @@ struct PhoneRead {
     /// the last reading, translated, and the one awaited
     shown: Option<serde_json::Value>,
     rx: Option<mpsc::Receiver<anyhow::Result<serde_json::Value>>>,
+    /// when what's shown went up, and a different reading that came sooner than SHOWN_FOR after it (shown then)
+    shown_at: Option<Instant>,
+    pending: Option<serde_json::Value>,
+    /// the chat list is up, not a chat (its buttons: "SELECT" with "BACK"; a chat's are "SCROLL", "SEND",
+    /// "BACK"): no bubbles for it
+    list: bool,
 }
+
+/// What's shown of the phone stays at least this long before a different reading replaces it: the bubbles
+/// changed with each reading of a phone held up, a moment apart, and were hard to read.
+const SHOWN_FOR: Duration = Duration::from_secs(2);
 static PHONE_READ: Mutex<Option<PhoneRead>> = Mutex::new(None);
 
 /// GTA VI's phone read whole (phone_read.rs): once its screen is still, its picture is read in one go and
@@ -2556,8 +2716,10 @@ fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
     };
     // (the buttons at the bottom right, read a few times a second: they stay where they are)
     let read_now = !guard.as_ref().is_some_and(|s| since(s.buttons.0) < Duration::from_millis(300));
+    let mut list_now = None;
     let is_phone = if read_now {
         let read = crate::phone::read_buttons(ocr, &f.rgba, f.w, f.h);
+        list_now = Some(read.iter().any(|(_, t)| t == "SELECT"));
         // (a phone's buttons, or "BACK" alone: a short chat has no "SCROLL")
         crate::phone::phone_buttons(&read) || read.iter().any(|(_, t)| t == "BACK")
     } else {
@@ -2576,7 +2738,7 @@ fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
     if !guard.as_ref().is_some_and(|s| since(s.seen) < Duration::from_secs(3) && since(s.buttons_at) < Duration::from_secs(3)) {
         *guard = is_phone.then(|| {
             let (at, bg) = place();
-            PhoneRead { watch: Default::default(), at, bg, buttons_at: now, seen: now, buttons: (now, true), shown: None, rx: None }
+            PhoneRead { watch: Default::default(), at, bg, buttons_at: now, seen: now, buttons: (now, true), shown: None, rx: None, shown_at: None, pending: None, list: false }
         });
     }
     let Some(s) = guard.as_mut() else { return false };
@@ -2603,15 +2765,21 @@ fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
                 // and last pieces aside: a message cut off at the screen's top or bottom is read a line more or less
                 // from one reading to the next)
                 let starts = |v: &serde_json::Value| v["items"].as_array().map(|a| a.iter().map(|i| i["en"].as_str().unwrap_or("").to_lowercase()).collect::<Vec<_>>()).unwrap_or_default();
-                let same = s.shown.as_ref().is_some_and(|old| {
+                // (a message left in English last time — its translation failed: not the same, whatever it reads)
+                let failed = |v: &serde_json::Value| v["items"].as_array().is_some_and(|a| a.iter().any(|i| i["failed"] == true));
+                let same = !failed(&v) && s.shown.as_ref().is_some_and(|old| !failed(old)) && s.shown.as_ref().is_some_and(|old| {
                     let (a, b) = (starts(old), starts(&v));
                     let inner = |x: &[String]| if x.len() >= 3 { x[1..x.len() - 1].to_vec() } else { x.to_vec() };
                     let (a, b) = (inner(&a), inner(&b));
                     a.len() == b.len() && a.iter().zip(&b).all(|(a, b)| a == b || ocr::similar(a, b))
                 });
                 s.watch.answered(same);
-                if !same {
-                    s.shown = Some(v);
+                if same {
+                    s.pending = None;
+                } else if s.shown_at.is_some_and(|t| since(t) < SHOWN_FOR) {
+                    s.pending = Some(v);
+                } else {
+                    (s.shown, s.shown_at, s.pending) = (Some(v), Some(now), None);
                 }
             }
             // (a failure: said, and asked again after a longer wait each time)
@@ -2622,8 +2790,19 @@ fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
             Err(_) => {}
         }
     }
+    // (the chat list: nothing read or shown — and what a chat showed before is let go, the next chat starts afresh)
+    if let Some(l) = list_now {
+        s.list = l;
+    }
+    if s.list {
+        (s.shown, s.shown_at, s.pending, s.rx) = (None, None, None, None);
+    }
+    // (a different reading that came too soon after the last one went up: shown now)
+    if s.pending.is_some() && s.shown_at.is_some_and(|t| since(t) >= SHOWN_FOR) {
+        (s.shown, s.shown_at) = (s.pending.take(), Some(now));
+    }
     let due = s.watch.due(sig, now);
-    if due && s.rx.is_none() && is_phone {
+    if due && s.rx.is_none() && is_phone && !s.list {
         if let Some(shot) = pr::shot(f, scr) {
             s.watch.asked(now);
             // (the screen's colour as it is now, still: when the phone was first seen it was on its way up)
@@ -2631,14 +2810,31 @@ fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
             s.bg = format!("#{:02x}{:02x}{:02x}", b[0], b[1], b[2]);
             // (read here, in one go — a tenth of a second, once a still screen — and its messages translated on
             // their own thread, with their own translator: the subtitles' never waits for the phone's)
-            match ocr.lines_with(&shot.crop, ocr::Prep::Brightest) {
+            // (with the accurate reader, when there is one: the phone is read once it is still, not every frame)
+            match ocr.pages().lines_with(&shot.crop, ocr::Prep::Brightest) {
                 Ok(lines) => {
-                    let (title, items) = pr::page(lines, shot.col, shot.bottom, &|l| shot.tint(l), &|l| shot.ink(l));
+                    // (how the phone is tilted: its lines' slant, the middle one of the long ones — the bubbles are
+                    // drawn turned as much)
+                    let mut slants: Vec<f64> = lines.iter().filter(|l| l.r[0] - l.l[0] > 3.0 * l.h).map(|l| (l.r[1] - l.l[1]).atan2(l.r[0] - l.l[0]).to_degrees()).collect();
+                    slants.sort_by(f64::total_cmp);
+                    let tilt = slants.get(slants.len() / 2).copied().unwrap_or(0.0).clamp(-30.0, 30.0);
+                    let (title, mut items) = pr::page(lines, shot.col, shot.bottom, &|l| shot.tint(l), &|l| shot.ink(l), &|l| shot.white_on_blue(l), &|h, b| shot.art(h, b));
+                    // (each piece's top as a share of the frame's height: drawn level with it)
+                    for it in &mut items {
+                        it.top = (shot.frame_y(it.top) / f.h as f64).clamp(0.0, 1.0);
+                        it.left = (shot.frame_x(it.left) / f.w as f64).clamp(0.0, 1.0);
+                    }
+                    // (the phone's box as read now: the bubbles go along its right edge)
+                    let bx = [scr.0 as f64 / f.w as f64, scr.1 as f64 / f.h as f64, scr.2 as f64 / f.w as f64, scr.3 as f64 / f.h as f64];
                     let (tx, rx) = mpsc::channel();
                     s.rx = Some(rx);
                     let (c, dir, memory) = (c.clone(), ctx.paths.model_dir(), ctx.memory.clone());
                     std::thread::spawn(move || {
-                        let _ = tx.send(phone_page(&c, &memory, dir, title, items));
+                        let _ = tx.send(phone_page(&c, &memory, dir, title, items).map(|mut v| {
+                            v["tilt"] = serde_json::json!((tilt * 10.0).round() / 10.0);
+                            v["box"] = serde_json::json!(bx);
+                            v
+                        }));
                     });
                 }
                 Err(e) => {
@@ -3245,6 +3441,117 @@ fn localize_screen(l: &mut screens::ScreenLayout, cache: &HashMap<String, String
     missing
 }
 
+/// The alongside page up now: its id, its `present` key when read, its layout, and when it was last read and
+/// last missed (see `alongside_pages`).
+struct Alongside {
+    id: String,
+    key: serde_json::Value,
+    layout: screens::ScreenLayout,
+    read_at: Instant,
+    missed: Option<Instant>,
+}
+static ALONGSIDE: Mutex<Option<Alongside>> = Mutex::new(None);
+/// When an alongside page was last read and found nothing (its icons there, its words not: read again later).
+static ALONGSIDE_TRIED: Mutex<Option<(serde_json::Value, Instant)>> = Mutex::new(None);
+
+/// The pages up alongside the others (`alongside: true`, the game's buttons bottom right): each frame their
+/// `present` (pixels only), read when what it sees changes, at most a few times a second; gone a moment after
+/// it stops seeing them. `hidden`: the page up now has its own (drawn with it). Sent as "buttons".
+fn alongside_pages(ctx: &Context, c: &Config, pages: Option<&pagescript::Pages>, frame: &FrameData, ocr: &Ocr, hidden: bool, cache: &HashMap<String, String>, ask: &mut dyn FnMut(&str)) {
+    let ids: Vec<String> = pages.map(|p| p.list.iter().filter(|i| i.alongside && p.page_on(&c.profile_opts, i)).map(|i| i.id.clone()).collect()).unwrap_or_default();
+    let mut up = ALONGSIDE.lock().unwrap();
+    let send = |l: Option<&screens::ScreenLayout>| {
+        let v = l.and_then(|l| serde_json::to_value(l).ok());
+        *ctx.live.buttons.lock().unwrap() = v.clone();
+        ctx.live.buttons_active.store(v.is_some(), std::sync::atomic::Ordering::Relaxed);
+        ctx.sink.emit("buttons", v.unwrap_or(serde_json::Value::Null));
+    };
+    let (Some(p), false) = (pages, ids.is_empty()) else {
+        if up.take().is_some() {
+            send(None);
+        }
+        return;
+    };
+    let memory = ctx.memory.clone();
+    let known = move |en: &str| -> Option<String> {
+        memory
+            .lock()
+            .unwrap()
+            .get(en, &[], &[])
+            .map(|(segs, _)| segs.iter().map(|s| s.0.as_str()).collect::<String>())
+            .filter(|ar| !ar.trim().is_empty() && translate::keeps_terms(en, ar))
+    };
+    // what's there now (the page up first: its key is what it's read again by)
+    let order: Vec<&String> = up.as_ref().and_then(|u| ids.iter().find(|i| **i == u.id)).into_iter().chain(ids.iter().filter(|i| up.as_ref().is_none_or(|u| u.id != **i))).collect();
+    let seen = order.iter().find_map(|id| p.present(id, frame, ocr).map(|k| ((*id).clone(), k)));
+    let now = Instant::now();
+    match seen {
+        None => {
+            // (gone for a moment — a frame the icons blur in — stays up; gone for a third of a second, goes)
+            if let Some(u) = up.as_mut() {
+                let since = *u.missed.get_or_insert(now);
+                if now.duration_since(since) >= Duration::from_millis(350) {
+                    *up = None;
+                    send(None);
+                }
+            }
+        }
+        Some((id, key)) => {
+            let same = up.as_ref().is_some_and(|u| u.id == id && u.key == key);
+            if same {
+                let u = up.as_mut().expect("checked");
+                u.missed = None;
+                // (words translated since: shown now)
+                let waiting = u.layout.buttons.iter().any(|b| b.ar.is_empty() || b.ar == b.en);
+                if waiting {
+                    let mut l = u.layout.clone();
+                    localize_screen(&mut l, cache, &known, ask);
+                    if l != u.layout {
+                        u.layout = l;
+                        if !hidden {
+                            send(Some(&u.layout));
+                        }
+                    }
+                }
+            } else {
+                // something else there: read again (not more than every 300 ms; a reading that found nothing, again
+                // in a second and a half)
+                let recent = up.as_ref().is_some_and(|u| now.duration_since(u.read_at) < Duration::from_millis(300));
+                let tried = ALONGSIDE_TRIED.lock().unwrap().as_ref().is_some_and(|(k, at)| *k == key && now.duration_since(*at) < Duration::from_millis(1500));
+                if !recent && !tried {
+                    match p.read(&id, frame, ocr, &key) {
+                        Some(mut l) => {
+                            localize_screen(&mut l, cache, &known, ask);
+                            if std::env::var_os("VI_TRANSLATOR_DEBUG").is_some() {
+                                eprintln!("[page] alongside {id}: {:?}", l.buttons.iter().map(|b| (&b.en, &b.ar)).collect::<Vec<_>>());
+                            }
+                            *up = Some(Alongside { id, key, layout: l, read_at: now, missed: None });
+                        }
+                        None => {
+                            *ALONGSIDE_TRIED.lock().unwrap() = Some((key, now));
+                            if up.take().is_some() {
+                                send(None);
+                            }
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // shown, unless the page up has its own
+    let shown = ctx.live.buttons_active.load(std::sync::atomic::Ordering::Relaxed);
+    match up.as_ref() {
+        Some(u) if !hidden => {
+            if !shown || ctx.live.buttons.lock().unwrap().as_ref() != serde_json::to_value(&u.layout).ok().as_ref() {
+                send(Some(&u.layout));
+            }
+        }
+        _ if shown => send(None),
+        _ => {}
+    }
+}
+
 /// Take the profile page down right away (the game's own page is gone).
 fn hide_screen(sink: &dyn Sink, shared: &Live, latest: &Mutex<HashMap<String, u64>>, screen: &mut Option<screens::ScreenLayout>) {
     *screen = None;
@@ -3483,7 +3790,7 @@ mod phone_page_tests {
 
     /// A phone's reading for the overlay: a message the memory knows comes from it, with no translator asked;
     /// one that can't be translated (a translator with no server set) stays in English, in its place; an
-    /// attachment's name stays as the game writes it; the chat's people are written as the speakers are.
+    /// attachment's name stays as the game writes it; a label and the chat's title aren't shown.
     #[test]
     fn a_phone_s_messages_are_translated_the_memory_first() {
         let tmp = std::env::temp_dir().join(format!("vi-phone-page-{}", std::process::id()));
@@ -3491,14 +3798,14 @@ mod phone_page_tests {
         memory.lock().unwrap().put("Thanks man.", &vec![("شكرًا يا رجل.".to_string(), None)], "reviewed");
         let mut c = Config::default();
         c.engine = "libre".into();
-        let item = |k: &'static str, from: &str, en: &str| Item { k, from: from.into(), color: if from.is_empty() { String::new() } else { "#5c8259".into() }, en: en.into() };
+        let item = |k: &'static str, from: &str, en: &str| Item { k, from: from.into(), color: if from.is_empty() { String::new() } else { "#5c8259".into() }, en: en.into(), emojis: Vec::new(), top: 0.0, left: 0.0 };
         let items = vec![item("label", "", "???"), item("msg", "Jason", "Thanks man."), item("me", "", "All good here."), item("card", "", "Buckskin Swamp")];
         let v = phone_page(&c, &memory, tmp.clone(), "Moses Watkins, Jason, L…".into(), items).unwrap();
         let got: Vec<(&str, &str)> = v["items"].as_array().unwrap().iter().map(|i| (i["k"].as_str().unwrap(), i["text"].as_str().unwrap())).collect();
-        assert_eq!(got, [("label", "???"), ("msg", "شكرًا يا رجل."), ("me", "All good here."), ("card", "Buckskin Swamp")]);
-        assert_eq!(v["items"][1]["color"], "#5c8259");
-        assert_ne!(v["items"][1]["from"], "Jason", "the sender's name in the language's letters");
-        assert!(v["title"].as_str().unwrap().ends_with('…') && !v["title"].as_str().unwrap().contains("Moses"), "{}", v["title"]);
+        assert_eq!(got, [("msg", "شكرًا يا رجل."), ("me", "All good here."), ("card", "Buckskin Swamp")]);
+        assert_eq!(v["items"][0]["color"], "#5c8259");
+        assert_ne!(v["items"][0]["from"], "Jason", "the sender's name in the language's letters");
+        assert_eq!(v["title"], "", "no chat title: the bubbles only");
         // (nothing translated at all: why, not a screen of English)
         assert!(phone_page(&c, &memory, tmp.clone(), String::new(), vec![item("msg", "", "All good here.")]).is_err());
         let _ = std::fs::remove_dir_all(tmp);

@@ -41,6 +41,11 @@ pub struct Live {
     pub phone_pieces: Mutex<Vec<crate::phone::Seen>>,
     /// The phone's translations are up (its overlay window shows).
     pub phone_active: AtomicBool,
+    /// The game's buttons bottom right, translated (a pages script's `alongside` page: its layout), drawn
+    /// beside whatever else is up.
+    pub buttons: Mutex<Option<serde_json::Value>>,
+    /// …and they're up (their overlay window shows).
+    pub buttons_active: AtomicBool,
     /// GTA VI's message bubble at the bottom right as last read (see chat.rs): the picture of its box
     /// then (read again only when it changes), the box, and what was read.
     pub chat_read: Mutex<Option<(Vec<u8>, (u32, u32, u32, u32), Option<crate::chat::Bubble>)>>,
@@ -114,6 +119,7 @@ pub fn overlay_state(cfg: &Mutex<crate::config::Config>, live: &Live) -> serde_j
         "shown": live.shown.lock().unwrap().clone(),
         "covers": live.covers.lock().unwrap().clone(),
         "phone": live.phone.lock().unwrap().clone(),
+        "buttons": live.buttons.lock().unwrap().clone(),
         "area_fx": area_fx,
         "screen": live.screen.lock().unwrap().clone(),
         "reason": live.screen_reason.lock().unwrap().clone(),

@@ -21,6 +21,10 @@ pub trait TextEngine {
     fn read_lines(&self, bgra: &[u8], w: u32, h: u32) -> Result<Vec<TextLine>> {
         Ok(lines_of(self.read(bgra, w, h)?))
     }
+    /// Ready to read now (a reader whose model is still downloading isn't: the other reader is used).
+    fn ready(&self) -> bool {
+        true
+    }
 }
 
 /// A reading's words as its lines, each as it lies: a line runs from its first word's middle to its last
@@ -113,12 +117,30 @@ pub struct Word {
 
 pub struct Ocr {
     engine: Box<dyn TextEngine>,
+    /// An accurate reader that needs one pass only (PaddleOCR): `recognize` and `read_screen` read once.
+    one_pass: bool,
+    /// The reader for the game's pages, when the host has a more accurate one than for the subtitles
+    /// (see `pages`).
+    pages: Option<Box<Ocr>>,
 }
 
 impl Ocr {
     /// Reading with the host's recognizer.
     pub fn with_engine(engine: Box<dyn TextEngine>) -> Self {
-        Self { engine }
+        Self { engine, one_pass: false, pages: None }
+    }
+
+    /// And a more accurate reader for the game's pages and snapshots (slower: read only when a page is
+    /// read, not every frame). It reads once, as it is: no second or third pass.
+    pub fn with_pages(mut self, engine: Box<dyn TextEngine>) -> Self {
+        self.pages = Some(Box::new(Ocr { engine, one_pass: true, pages: None }));
+        self
+    }
+
+    /// The reader for the game's pages: the accurate one when the host gave one and it's ready, else
+    /// this one.
+    pub fn pages(&self) -> &Ocr {
+        self.pages.as_deref().filter(|p| p.engine.ready()).unwrap_or(self)
     }
 
     /// Prepare for OCR: take each pixel's brightest channel (so coloured words are as bright as white
@@ -165,6 +187,9 @@ impl Ocr {
     /// the second reading adding the words the first one missed.
     pub fn read_screen(&self, crop: &Crop) -> Result<Vec<Word>> {
         let mut words = drop_junk(self.recognize_with(crop, Prep::Brightest)?);
+        if self.one_pass {
+            return Ok(words);
+        }
         let overlaps = |a: (u32, u32, u32, u32), b: (u32, u32, u32, u32)| {
             let w = (a.0 + a.2).min(b.0 + b.2) as i64 - a.0.max(b.0) as i64;
             let h = (a.1 + a.3).min(b.1 + b.3) as i64 - a.1.max(b.1) as i64;
@@ -189,6 +214,9 @@ impl Ocr {
     /// The reading taken, whether it is sure, and the first pass's reading (see `with_speaker_name`).
     fn recognize_passes(&self, crop: &Crop) -> Result<(Vec<Word>, bool, Vec<Word>)> {
         let first = drop_junk(self.recognize_with(crop, Prep::Brightest)?);
+        if self.one_pass {
+            return Ok((first.clone(), true, first));
+        }
         let second = drop_junk(self.recognize_with(crop, Prep::WhiteOrColour)?);
         let score = |w: &[Word]| {
             let (g, b) = quality(w);

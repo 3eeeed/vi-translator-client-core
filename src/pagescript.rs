@@ -24,6 +24,10 @@
 //! pages.option({ id: "heists", name: { en: "Heist board", ar: "لوحة السرقات" }, about: "…", on: true });
 //! ```
 //!
+//! A page up alongside the others (`alongside: true`: the game's buttons bottom right) is looked for on its own,
+//! every frame, and drawn beside whatever else is up; the subtitles and the phone go on. Its `present` answers
+//! `{key}`, a key that changes when what's there does: it's read again only then.
+//!
 //! A page made of parts the player switches one by one (the pause menu's tabs) lists their switches in
 //! `anyOf`: it is looked for while any of them is on (an app without `anyOf` goes by `option`), and its
 //! functions ask `vi.on("pause_map")` which parts to read. A switch that took the place of an older one (one
@@ -221,6 +225,10 @@ pub struct PageInfo {
     pub follow: String,
     pub content: Option<crate::screens::Rect>,
     pub buttons: Option<crate::screens::Rect>,
+    /// `alongside: true`: up beside whatever else is (the game's buttons bottom right), looked for on its own —
+    /// not one of the pages that take the screen (the subtitles and the phone go on while it's up). Its
+    /// `present` answers `{key}`, which changes when what it shows does: read again only then.
+    pub alongside: bool,
 }
 
 /// A switch a script declares for its pages (shown in Game pages).
@@ -483,7 +491,8 @@ impl Pages {
 
     /// Read the page into a layout the overlay draws.
     pub fn read(&self, id: &str, frame: &FrameData, ocr: &Ocr, found: &serde_json::Value) -> Option<ScreenLayout> {
-        let v = self.call(id, "read", frame, Some(ocr), found);
+        // (the page's text read with the accurate reader, when there is one: it's read once, not every frame)
+        let v = self.call(id, "read", frame, Some(ocr.pages()), found);
         self.to_layout(id, "read", frame, v)
     }
 
@@ -543,7 +552,7 @@ impl Pages {
     /// the script has no `reread` or found nothing.
     pub fn reread(&self, id: &str, frame: &FrameData, ocr: &Ocr, old: &ScreenLayout) -> Option<ScreenLayout> {
         let arg = serde_json::json!({ "old": old, "unchanged": crate::screens::unchanged(frame, old) });
-        let v = self.call(id, "reread", frame, Some(ocr), &arg);
+        let v = self.call(id, "reread", frame, Some(ocr.pages()), &arg);
         self.to_layout(id, "reread", frame, v)
     }
 
@@ -718,6 +727,7 @@ globalThis.__list = () => JSON.stringify([...__pages.values()].map((p) => ({
   id: p.id, option: p.option || "", any_of: Array.isArray(p.anyOf) ? p.anyOf.filter((x) => typeof x === "string") : [],
   hold_ms: (p.hold && p.hold.ms) || 0, end_when_dark: !!(p.hold && p.hold.endWhenDark), reread_ms: (p.hold && p.hold.rereadMs) || 0,
   follow: (p.hold && p.hold.follow) || "", content: (p.hold && p.hold.content) || null, buttons: (p.hold && p.hold.buttons) || null,
+  alongside: !!p.alongside,
 })));
 globalThis.__option_list = () => JSON.stringify([...__options.values()]);
 globalThis.__has_recognizer = () => !!__recognizer;
@@ -1948,8 +1958,8 @@ mod content_tests {
         assert_eq!(ids, [
             "phone_text", "phone_bubble",
             "pause_home", "pause_map", "pause_map_index", "pause_map_box", "pause_map_buttons", "pause_brief", "brief_text", "pause_jason_lucia", "pause_progress", "pause_help", "pause_settings", "pause_tabs",
-            "help", "instructions", "game_notices",
-            "wasted", "mission_failed", "weapon_wheel",
+            "help", "instructions", "game_notices", "buttons",
+            "wasted", "mission_failed", "weapon_wheel", "photo_mode",
         ]);
         // each page switch on by default (today's behaviour) but one that replaces another ("Brief text only"),
         // and every switch the script declares is one of them

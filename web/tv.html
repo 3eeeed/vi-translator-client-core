@@ -75,6 +75,13 @@
           areasEl.appendChild(ph);
           AS.renderPhone(ph, state.phone);
         }
+        // (the game's buttons bottom right, translated: beside whatever else is up)
+        if (state.buttons) {
+          const bt = document.createElement("div");
+          Object.assign(bt.style, { position: "absolute", left: "0", top: "0", width: W + "px", height: H + "px" });
+          areasEl.appendChild(bt);
+          AS.renderButtons(bt, state.buttons, state.profile_opts);
+        }
       }
 
       // A request the network dropped without a word (Wi-Fi) would wait forever and the page would stop:
