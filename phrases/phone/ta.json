@@ -152,5 +152,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "இணைக்கப்பட்ட USB சாதனம் வீடியோ சாதனம் அல்ல (அமைப்பு › மூலம் பார்க்கவும்)",
  "the capture card could not be opened": "கேப்சர் கார்டைத் திறக்க முடியவில்லை",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "போன் USB வழியாக {name}-ஐப் பார்க்கிறது, ஆனால் Android அதைச் செயலிகளுக்குக் கேமராவாக வழங்கவில்லை (அமைப்பு › மூலம் பார்க்கவும்)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "செயலிக்குள்ளேயே xbox.com-இன் சொந்த பிளேயர்: அங்கேயே உள்நுழைந்து கன்சோலைத் தேர்ந்தெடுக்கவும். போனின் திரை இயக்கத்திலேயே இருக்கும்."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "செயலிக்குள்ளேயே xbox.com-இன் சொந்த பிளேயர்: அங்கேயே உள்நுழைந்து கன்சோலைத் தேர்ந்தெடுக்கவும். போனின் திரை இயக்கத்திலேயே இருக்கும்.",
+ "The code expired. Get a new code.": "குறியீடு காலாவதியானது. புதிய குறியீட்டைப் பெறவும்.",
+ "The sign-in was declined. Get a new code.": "உள்நுழைவு நிராகரிக்கப்பட்டது. புதிய குறியீட்டைப் பெறவும்.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft உள்நுழைவை நிராகரித்தது: {reason}. புதிய குறியீட்டைப் பெறவும்."
 }

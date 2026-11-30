@@ -139,5 +139,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "接続された USB 機器は映像機器ではありません（設定 › ソース を参照）",
  "the capture card could not be opened": "キャプチャーボードを開けませんでした",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "スマホは USB 経由で {name} を認識していますが、Android がカメラとしてアプリに提供していません（設定 › ソース を参照）",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "アプリ内で開く xbox.com のプレーヤー：そこでサインインしてゲーム機を選びます。スマホの画面はオンのままになります。"
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "アプリ内で開く xbox.com のプレーヤー：そこでサインインしてゲーム機を選びます。スマホの画面はオンのままになります。",
+ "The code expired. Get a new code.": "コードの有効期限が切れました。新しいコードを取得してください。",
+ "The sign-in was declined. Get a new code.": "サインインが拒否されました。新しいコードを取得してください。",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft がサインインを拒否しました: {reason}。新しいコードを取得してください。"
 }

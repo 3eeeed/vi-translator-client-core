@@ -165,5 +165,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "takılı USB cihazı bir video cihazı değil (bkz. Kurulum › Kaynak)",
  "the capture card could not be opened": "yakalama kartı açılamadı",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "telefon {name} cihazını USB üzerinden görüyor, ama Android onu uygulamalara kamera olarak sunmuyor (bkz. Kurulum › Kaynak)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "xbox.com'un uygulama içindeki kendi oynatıcısı: oturumu orada aç ve konsolu orada seç. Telefonun ekranı açık kalır."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "xbox.com'un uygulama içindeki kendi oynatıcısı: oturumu orada aç ve konsolu orada seç. Telefonun ekranı açık kalır.",
+ "The code expired. Get a new code.": "Kodun süresi doldu. Yeni bir kod al.",
+ "The sign-in was declined. Get a new code.": "Oturum açma reddedildi. Yeni bir kod al.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft oturum açmayı reddetti: {reason}. Yeni bir kod al."
 }

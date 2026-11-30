@@ -146,5 +146,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "लगा हुआ USB डिवाइस वीडियो डिवाइस नहीं है (सेटअप › स्रोत देखें)",
  "the capture card could not be opened": "कैप्चर कार्ड खोला नहीं जा सका",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "फ़ोन USB पर {name} देख रहा है, लेकिन Android उसे ऐप्स को कैमरे के रूप में नहीं देता (सेटअप › स्रोत देखें)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "ऐप के अंदर xbox.com का अपना प्लेयर: वहीं साइन इन करें और कंसोल चुनें। फ़ोन की स्क्रीन चालू रहती है।"
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "ऐप के अंदर xbox.com का अपना प्लेयर: वहीं साइन इन करें और कंसोल चुनें। फ़ोन की स्क्रीन चालू रहती है।",
+ "The code expired. Get a new code.": "कोड की समय-सीमा खत्म हो गई। नया कोड पाएँ।",
+ "The sign-in was declined. Get a new code.": "साइन-इन अस्वीकार हुआ। नया कोड पाएँ।",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft ने साइन-इन अस्वीकार किया: {reason}। नया कोड पाएँ।"
 }

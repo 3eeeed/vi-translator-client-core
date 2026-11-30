@@ -149,5 +149,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "插入的 USB 裝置不是視訊裝置（見 設定 › 來源）",
  "the capture card could not be opened": "無法開啟擷取卡",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "手機透過 USB 偵測到 {name}，但 Android 沒有將它作為相機提供給應用程式（見 設定 › 來源）",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "應用程式內的 xbox.com 內建播放器：在其中登入並選擇主機。手機螢幕保持開啟。"
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "應用程式內的 xbox.com 內建播放器：在其中登入並選擇主機。手機螢幕保持開啟。",
+ "The code expired. Get a new code.": "代碼已過期。請取得新代碼。",
+ "The sign-in was declined. Get a new code.": "登入遭拒。請取得新代碼。",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft 拒絕了登入：{reason}。請取得新代碼。"
 }

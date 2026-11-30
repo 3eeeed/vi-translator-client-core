@@ -157,5 +157,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "อุปกรณ์ USB ที่เสียบอยู่ไม่ใช่อุปกรณ์วิดีโอ (ดู ตั้งค่า › แหล่งภาพ)",
  "the capture card could not be opened": "เปิดการ์ดแคปเจอร์ไม่ได้",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "โทรศัพท์เห็น {name} ผ่าน USB แต่ Android ไม่ได้ให้แอปใช้เป็นกล้อง (ดู ตั้งค่า › แหล่งภาพ)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "เครื่องเล่นของ xbox.com เองภายในแอป: ลงชื่อเข้าใช้และเลือกคอนโซลที่นั่น หน้าจอโทรศัพท์จะเปิดค้างไว้"
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "เครื่องเล่นของ xbox.com เองภายในแอป: ลงชื่อเข้าใช้และเลือกคอนโซลที่นั่น หน้าจอโทรศัพท์จะเปิดค้างไว้",
+ "The code expired. Get a new code.": "รหัสหมดอายุ รับรหัสใหม่",
+ "The sign-in was declined. Get a new code.": "การลงชื่อเข้าใช้ถูกปฏิเสธ รับรหัสใหม่",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft ปฏิเสธการลงชื่อเข้าใช้: {reason} รับรหัสใหม่"
 }

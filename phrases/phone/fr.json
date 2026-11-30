@@ -164,5 +164,8 @@
  "the capture card could not be opened": "impossible d'ouvrir la carte d'acquisition",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "le téléphone voit {name} en USB, mais Android ne le propose pas aux apps comme caméra (voir Configuration › Source)",
  "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "Le lecteur de xbox.com lui-même, dans l'app : connectez-vous et choisissez la console là-bas. L'écran du téléphone reste allumé.",
- "{n} read · {ms} ms": "{n} lues · {ms} ms"
+ "{n} read · {ms} ms": "{n} lues · {ms} ms",
+ "The code expired. Get a new code.": "Le code a expiré. Obtenez un nouveau code.",
+ "The sign-in was declined. Get a new code.": "La connexion a été refusée. Obtenez un nouveau code.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft a refusé la connexion : {reason}. Obtenez un nouveau code."
 }

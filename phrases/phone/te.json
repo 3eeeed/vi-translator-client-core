@@ -145,5 +145,8 @@
  "the USB device plugged in isn't a video device (see Setup › Source)": "ప్లగ్ ఇన్ చేసిన USB పరికరం వీడియో పరికరం కాదు (సెటప్ › మూలం చూడండి)",
  "the capture card could not be opened": "క్యాప్చర్ కార్డ్‌ను తెరవలేకపోయింది",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "ఫోన్ USB ద్వారా {name}ను చూస్తోంది, కానీ Android దాన్ని యాప్‌లకు కెమెరాగా అందించడం లేదు (సెటప్ › మూలం చూడండి)",
- "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "యాప్‌లోనే xbox.com సొంత ప్లేయర్: అక్కడే సైన్ ఇన్ చేసి కన్సోల్‌ను ఎంచుకోండి. ఫోన్ స్క్రీన్ ఆన్‌లోనే ఉంటుంది."
+ "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "యాప్‌లోనే xbox.com సొంత ప్లేయర్: అక్కడే సైన్ ఇన్ చేసి కన్సోల్‌ను ఎంచుకోండి. ఫోన్ స్క్రీన్ ఆన్‌లోనే ఉంటుంది.",
+ "The code expired. Get a new code.": "కోడ్ గడువు ముగిసింది. కొత్త కోడ్ పొందండి.",
+ "The sign-in was declined. Get a new code.": "సైన్-ఇన్ తిరస్కరించబడింది. కొత్త కోడ్ పొందండి.",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft సైన్-ఇన్‌ను తిరస్కరించింది: {reason}. కొత్త కోడ్ పొందండి."
 }

@@ -142,5 +142,8 @@
  "the capture card could not be opened": "ক্যাপচার কার্ড খোলা যায়নি",
  "the phone sees {name} over USB, but Android doesn't offer it to apps as a camera (see Setup › Source)": "ফোন USB-এর মাধ্যমে {name} দেখতে পাচ্ছে, কিন্তু Android এটিকে অ্যাপগুলোর কাছে ক্যামেরা হিসেবে দেয় না (সেটআপ › উৎস দেখুন)",
  "xbox.com's own player in the app: sign in and choose the console there. The phone's screen stays on.": "অ্যাপের ভেতরে xbox.com-এর নিজস্ব প্লেয়ার: সেখানেই সাইন ইন করে কনসোল বেছে নিন। ফোনের স্ক্রিন চালু থাকে।",
- "{n} read · {ms} ms": "{n}টি পড়া · {ms} ms"
+ "{n} read · {ms} ms": "{n}টি পড়া · {ms} ms",
+ "The code expired. Get a new code.": "কোডের মেয়াদ শেষ হয়েছে। নতুন কোড নিন।",
+ "The sign-in was declined. Get a new code.": "সাইন-ইন প্রত্যাখ্যাত হয়েছে। নতুন কোড নিন।",
+ "Microsoft refused the sign-in: {reason}. Get a new code.": "Microsoft সাইন-ইন প্রত্যাখ্যান করেছে: {reason}। নতুন কোড নিন।"
 }
