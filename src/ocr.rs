@@ -15,6 +15,42 @@ pub trait TextEngine {
     fn max_dim(&self) -> u32 {
         2600
     }
+    /// The picture's lines of text, each as it lies (see `TextLine`): for text that isn't level — GTA VI's
+    /// phone, held tilted in the hand. The engine's own where it knows a line's corners (Apple Vision); else
+    /// from `read`'s words (`lines_of`).
+    fn read_lines(&self, bgra: &[u8], w: u32, h: u32) -> Result<Vec<TextLine>> {
+        Ok(lines_of(self.read(bgra, w, h)?))
+    }
+    /// Ready to read now (a reader whose model is still downloading isn't: the other reader is used).
+    fn ready(&self) -> bool {
+        true
+    }
+}
+
+/// A reading's words as its lines, each as it lies: a line runs from its first word's middle to its last
+/// one's (Windows' reader and Tesseract give each word its own box: along a tilted line they step down or up),
+/// and its text is as tall as its words' boxes are, most of them (the box round a whole tilted line is twice
+/// as tall as its letters).
+pub fn lines_of(words: Vec<RawWord>) -> Vec<TextLine> {
+    let mut by_line: std::collections::BTreeMap<u32, Vec<RawWord>> = Default::default();
+    for word in words {
+        by_line.entry(word.line).or_default().push(word);
+    }
+    by_line
+        .into_values()
+        .map(|mut ws| {
+            ws.sort_by(|a, b| a.x.total_cmp(&b.x));
+            let (first, last) = (&ws[0], &ws[ws.len() - 1]);
+            let mut hs: Vec<f64> = ws.iter().map(|w| w.h).collect();
+            hs.sort_by(f64::total_cmp);
+            TextLine {
+                t: ws.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" "),
+                l: [first.x, first.y + first.h / 2.0],
+                r: [last.x + last.w, last.y + last.h / 2.0],
+                h: hs[hs.len() / 2],
+            }
+        })
+        .collect()
 }
 
 /// A word as the engine reports it, in the (prepared) image's pixels.
@@ -25,6 +61,16 @@ pub struct RawWord {
     pub x: f64,
     pub y: f64,
     pub w: f64,
+    pub h: f64,
+}
+
+/// A line of text as it lies in a picture: its words, the middle of its left and right ends and its text's
+/// height — the picture's pixels, from its top left.
+#[derive(Clone, Debug)]
+pub struct TextLine {
+    pub t: String,
+    pub l: [f64; 2],
+    pub r: [f64; 2],
     pub h: f64,
 }
 
@@ -71,12 +117,30 @@ pub struct Word {
 
 pub struct Ocr {
     engine: Box<dyn TextEngine>,
+    /// An accurate reader that needs one pass only (PaddleOCR): `recognize` and `read_screen` read once.
+    one_pass: bool,
+    /// The reader for the game's pages, when the host has a more accurate one than for the subtitles
+    /// (see `pages`).
+    pages: Option<Box<Ocr>>,
 }
 
 impl Ocr {
     /// Reading with the host's recognizer.
     pub fn with_engine(engine: Box<dyn TextEngine>) -> Self {
-        Self { engine }
+        Self { engine, one_pass: false, pages: None }
+    }
+
+    /// And a more accurate reader for the game's pages and snapshots (slower: read only when a page is
+    /// read, not every frame). It reads once, as it is: no second or third pass.
+    pub fn with_pages(mut self, engine: Box<dyn TextEngine>) -> Self {
+        self.pages = Some(Box::new(Ocr { engine, one_pass: true, pages: None }));
+        self
+    }
+
+    /// The reader for the game's pages: the accurate one when the host gave one and it's ready, else
+    /// this one.
+    pub fn pages(&self) -> &Ocr {
+        self.pages.as_deref().filter(|p| p.engine.ready()).unwrap_or(self)
     }
 
     /// Prepare for OCR: take each pixel's brightest channel (so coloured words are as bright as white
@@ -123,6 +187,9 @@ impl Ocr {
     /// the second reading adding the words the first one missed.
     pub fn read_screen(&self, crop: &Crop) -> Result<Vec<Word>> {
         let mut words = drop_junk(self.recognize_with(crop, Prep::Brightest)?);
+        if self.one_pass {
+            return Ok(words);
+        }
         let overlaps = |a: (u32, u32, u32, u32), b: (u32, u32, u32, u32)| {
             let w = (a.0 + a.2).min(b.0 + b.2) as i64 - a.0.max(b.0) as i64;
             let h = (a.1 + a.3).min(b.1 + b.3) as i64 - a.1.max(b.1) as i64;
@@ -147,6 +214,9 @@ impl Ocr {
     /// The reading taken, whether it is sure, and the first pass's reading (see `with_speaker_name`).
     fn recognize_passes(&self, crop: &Crop) -> Result<(Vec<Word>, bool, Vec<Word>)> {
         let first = drop_junk(self.recognize_with(crop, Prep::Brightest)?);
+        if self.one_pass {
+            return Ok((first.clone(), true, first));
+        }
         let second = drop_junk(self.recognize_with(crop, Prep::WhiteOrColour)?);
         let score = |w: &[Word]| {
             let (g, b) = quality(w);
@@ -198,6 +268,13 @@ impl Ocr {
             }
         }
         Ok((best, !unsure, first_kept))
+    }
+
+    /// The crop's lines of text, each as it lies (`TextEngine::read_lines`), in the crop's pixels.
+    pub fn lines_with(&self, crop: &Crop, mode: Prep) -> Result<Vec<TextLine>> {
+        let (bgra, w, h, back) = Self::preprocess(crop, mode, self.engine.max_dim());
+        let scaled = |p: [f64; 2]| [p[0] * back, p[1] * back];
+        Ok(self.engine.read_lines(&bgra, w, h)?.into_iter().map(|l| TextLine { t: l.t, l: scaled(l.l), r: scaled(l.r), h: l.h * back }).collect())
     }
 
     pub fn recognize_with(&self, crop: &Crop, mode: Prep) -> Result<Vec<Word>> {

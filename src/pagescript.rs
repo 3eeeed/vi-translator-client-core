@@ -24,6 +24,10 @@
 //! pages.option({ id: "heists", name: { en: "Heist board", ar: "لوحة السرقات" }, about: "…", on: true });
 //! ```
 //!
+//! A page up alongside the others (`alongside: true`: the game's buttons bottom right) is looked for on its own,
+//! every frame, and drawn beside whatever else is up; the subtitles and the phone go on. Its `present` answers
+//! `{key}`, a key that changes when what's there does: it's read again only then.
+//!
 //! A page made of parts the player switches one by one (the pause menu's tabs) lists their switches in
 //! `anyOf`: it is looked for while any of them is on (an app without `anyOf` goes by `option`), and its
 //! functions ask `vi.on("pause_map")` which parts to read. A switch that took the place of an older one (one
@@ -221,6 +225,10 @@ pub struct PageInfo {
     pub follow: String,
     pub content: Option<crate::screens::Rect>,
     pub buttons: Option<crate::screens::Rect>,
+    /// `alongside: true`: up beside whatever else is (the game's buttons bottom right), looked for on its own —
+    /// not one of the pages that take the screen (the subtitles and the phone go on while it's up). Its
+    /// `present` answers `{key}`, which changes when what it shows does: read again only then.
+    pub alongside: bool,
 }
 
 /// A switch a script declares for its pages (shown in Game pages).
@@ -236,6 +244,9 @@ pub struct OptionInfo {
     /// an older switch this one comes from (one switch split in several): while the profile hasn't set
     /// this one, it is as the older one is set (else `on`)
     pub inherits: String,
+    /// another switch this one takes the place of (`replaces: "pause_menu"`): off while this one is on —
+    /// a part of a page translated alone, instead of the whole page
+    pub replaces: String,
 }
 
 pub struct Pages {
@@ -480,7 +491,8 @@ impl Pages {
 
     /// Read the page into a layout the overlay draws.
     pub fn read(&self, id: &str, frame: &FrameData, ocr: &Ocr, found: &serde_json::Value) -> Option<ScreenLayout> {
-        let v = self.call(id, "read", frame, Some(ocr), found);
+        // (the page's text read with the accurate reader, when there is one: it's read once, not every frame)
+        let v = self.call(id, "read", frame, Some(ocr.pages()), found);
         self.to_layout(id, "read", frame, v)
     }
 
@@ -540,7 +552,7 @@ impl Pages {
     /// the script has no `reread` or found nothing.
     pub fn reread(&self, id: &str, frame: &FrameData, ocr: &Ocr, old: &ScreenLayout) -> Option<ScreenLayout> {
         let arg = serde_json::json!({ "old": old, "unchanged": crate::screens::unchanged(frame, old) });
-        let v = self.call(id, "reread", frame, Some(ocr), &arg);
+        let v = self.call(id, "reread", frame, Some(ocr.pages()), &arg);
         self.to_layout(id, "reread", frame, v)
     }
 
@@ -580,14 +592,23 @@ impl Pages {
     }
 
     /// Is a switch on in the profile? The app's own switches as the profile has them; one the script
-    /// declares as the profile set it, else the script's default.
+    /// declares as the profile set it, else the script's default — and off, whatever it's set to, while a
+    /// switch that replaces it is on.
     pub fn switch_on(&self, opts: &crate::config::ProfileOpts, option: &str) -> bool {
-        option.is_empty() || option_on(&self.options, &opts.more, option)
+        option.is_empty() || (option_on(&self.options, &opts.more, option) && !self.replaced(opts, option))
+    }
+
+    /// Is a switch replaced by another that's on (`replaces`)? Its page isn't looked for then, whatever
+    /// its parts (`anyOf`) are set to: "Brief text only" instead of the whole pause menu.
+    fn replaced(&self, opts: &crate::config::ProfileOpts, option: &str) -> bool {
+        !option.is_empty() && self.options.iter().any(|o| o.replaces == option && o.id != option && option_on(&self.options, &opts.more, &o.id))
     }
 
     /// Is the page looked for? With `anyOf`: while any of its parts' switches is on; else its `option`.
     pub fn page_on(&self, opts: &crate::config::ProfileOpts, page: &PageInfo) -> bool {
-        if page.any_of.is_empty() {
+        if self.replaced(opts, &page.option) {
+            false
+        } else if page.any_of.is_empty() {
             self.switch_on(opts, &page.option)
         } else {
             page.any_of.iter().any(|id| self.switch_on(opts, id))
@@ -659,7 +680,7 @@ globalThis.pages = Object.freeze({
     if (!o || typeof o.id !== "string" || !/^[a-z0-9_]{1,32}$/.test(o.id)) throw new Error("a switch needs an id (a-z, 0-9, _)");
     const text = (v) => (typeof v === "string" ? v : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === "string")) : "");
     const inherits = typeof o.inherits === "string" && /^[a-z0-9_]{1,32}$/.test(o.inherits) ? o.inherits : "";
-    __options.set(o.id, { id: o.id, name: text(o.name) || o.id, about: text(o.about), on: o.on !== false, inherits });
+    __options.set(o.id, { id: o.id, name: text(o.name) || o.id, about: text(o.about), on: o.on !== false, inherits, replaces: typeof o.replaces === "string" ? o.replaces : "" });
   },
 });
 function __frame() {
@@ -706,6 +727,7 @@ globalThis.__list = () => JSON.stringify([...__pages.values()].map((p) => ({
   id: p.id, option: p.option || "", any_of: Array.isArray(p.anyOf) ? p.anyOf.filter((x) => typeof x === "string") : [],
   hold_ms: (p.hold && p.hold.ms) || 0, end_when_dark: !!(p.hold && p.hold.endWhenDark), reread_ms: (p.hold && p.hold.rereadMs) || 0,
   follow: (p.hold && p.hold.follow) || "", content: (p.hold && p.hold.content) || null, buttons: (p.hold && p.hold.buttons) || null,
+  alongside: !!p.alongside,
 })));
 globalThis.__option_list = () => JSON.stringify([...__options.values()]);
 globalThis.__has_recognizer = () => !!__recognizer;
@@ -1864,6 +1886,16 @@ mod tests {
         o.more.insert("heists".into(), true);
         o.more.insert("camp".into(), false);
         assert!(p.switch_on(&o, "heists") && !p.switch_on(&o, "camp") && p.switch_on(&o, ""));
+        // a switch that replaces another: the other is off while it's on, and as it was set once it's off again
+        let p = Pages::load(r#"
+            pages.option({ id: "menu", name: "Menu" });
+            pages.option({ id: "log", name: "The menu's log alone", on: false, replaces: "menu" });"#).expect("loads");
+        let mut o = crate::config::ProfileOpts::default();
+        assert!(p.switch_on(&o, "menu") && !p.switch_on(&o, "log"));
+        o.more.insert("log".into(), true);
+        assert!(!p.switch_on(&o, "menu") && p.switch_on(&o, "log"));
+        o.more.insert("log".into(), false);
+        assert!(p.switch_on(&o, "menu"));
         assert_eq!(version_of("// pages-version: 7\npages.add({id:'x'})"), 7);
         assert!(runs_here("// pages-version: 7\n// requires-app: 0.9.3\n"));
         assert!(runs_here(&format!("// requires-app: {}\n", env!("CARGO_PKG_VERSION"))));
@@ -1925,17 +1957,18 @@ mod content_tests {
         let ids: Vec<&str> = groups.iter().map(|g| g["id"].as_str().unwrap()).collect();
         assert_eq!(ids, [
             "phone_text", "phone_bubble",
-            "pause_home", "pause_map", "pause_map_index", "pause_map_box", "pause_map_buttons", "pause_brief", "pause_jason_lucia", "pause_progress", "pause_help", "pause_settings", "pause_tabs",
-            "help", "instructions", "game_notices",
-            "wasted", "mission_failed", "weapon_wheel",
+            "pause_home", "pause_map", "pause_map_index", "pause_map_box", "pause_map_buttons", "pause_brief", "brief_text", "pause_jason_lucia", "pause_progress", "pause_help", "pause_settings", "pause_tabs",
+            "help", "instructions", "game_notices", "buttons",
+            "wasted", "mission_failed", "weapon_wheel", "photo_mode",
         ]);
-        // each page switch on by default (today's behaviour), and every switch the script declares is one of them
+        // each page switch on by default (today's behaviour) but one that replaces another ("Brief text only"),
+        // and every switch the script declares is one of them
         // (none left over as a card of its own, none covering another)
         let options = v["options"].as_array().unwrap();
         let page_ids: Vec<&serde_json::Value> = groups.iter().flat_map(|g| g["pages"].as_array().unwrap()).collect();
         for opt in options {
             assert!(page_ids.contains(&&opt["id"]), "{} has a checkbox", opt["id"]);
-            assert_eq!(opt["on"], true, "{}", opt["id"]);
+            assert_eq!(opt["on"], opt["replaces"] == "", "{}", opt["id"]);
         }
         // the pause menu looked for while any of its parts is on
         let pause = v["pages"].as_array().unwrap().iter().find(|p| p["id"] == "gta6_pause").unwrap();

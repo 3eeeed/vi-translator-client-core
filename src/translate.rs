@@ -93,7 +93,8 @@ fn download_model_file(http: &reqwest::blocking::Client, repo: &str, rev: &str, 
 
 #[cfg(feature = "offline")]
 /// ONNX Runtime allows one environment per process; create it once and keep it for the app's lifetime.
-fn ort_env() -> Result<&'static ort::environment::Environment> {
+/// (public: the host's other ONNX models — the desktop's PaddleOCR — run in this same one)
+pub fn ort_env() -> Result<&'static ort::environment::Environment> {
     static ENV: std::sync::OnceLock<ort::environment::Environment> = std::sync::OnceLock::new();
     if let Some(e) = ENV.get() {
         return Ok(e);

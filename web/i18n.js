@@ -108,7 +108,9 @@ window.I18N = (() => {
       "Microsoft refused the sign-in ({error}).",
       "Playing the video \"{name}\"",
       "Playing the recording \"{name}\"",
-      "Can't play \"{name}\": {error}"
+      "Can't play \"{name}\": {error}",
+      "Downloading the game pages' reader: {file} ...",
+      "Game pages' reader unavailable: {error}"
   ];
   const MSG_RE = MSGS.map((m) => {
     const names = [];
