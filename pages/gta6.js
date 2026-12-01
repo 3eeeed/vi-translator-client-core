@@ -1,4 +1,4 @@
-// pages-version: 19
+// pages-version: 20
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -5437,9 +5437,10 @@ function ownWord(en, exact) {
     }
   }
   // "CHAPTER 2"
-  const ch = /^CHAPTER\s+(\d+)$/i.exec(en.trim());
+  // (as it's read too: "CHAPTER3", "CHAPTER 3.", "CHAPTER I" — a digit read as a letter)
+  const ch = /^CHAP\w*?\s*([\dIlO]+)\W*$/i.exec(en.trim());
   const chapter = (SCRIPT_WORDS[lang] || {}).chapter;
-  if (ch && chapter) return chapter + " " + ch[1];
+  if (ch && chapter) return chapter + " " + ch[1].replace(/[Il]/g, "1").replace(/O/g, "0");
   return "";
 }
 
@@ -6401,8 +6402,9 @@ function readHome(f) {
     return r > 140 && r - g > 50;
   };
   for (const b of textBoxes(f, segments(f, pxRect(f, { x: 0.7, y: 0.1, w: 0.29, h: 0.1 }), { scale: 2 }), 0)) {
-    if (!/^chapter\s*\d+$/i.test(b.en.trim()) && !pinkish(b.fg)) continue;
-    menu.push(Object.assign(b, { item: false, right: true, align: "right" }));
+    // ("CHAPTER 3" as it's read: "CHAPTER3", "CHAPTER 3.", "CHAPTERS" — a stricter match left it in English)
+    if (!/^chap\w*\s*[\dIlSO]*\W*$/i.test(b.en.trim()) && !pinkish(b.fg)) continue;
+    menu.push(Object.assign(b, { item: false, right: true, align: "right", chapter: true }));
   }
   // during a mission, under it: Retry Checkpoint, Restart Mission … (known words only: the game is behind)
   const list = [];
@@ -6416,10 +6418,22 @@ function readHome(f) {
   }
   // (all on the list's one right edge, as the game's: a mark at the picture's edge read with a row ran its
   // box out to the edge, and its translation with it)
-  if (list.length) {
-    const edge = Math.min(...list.map((b) => b.rect.x + b.rect.w));
-    for (const b of list) b.rect = Object.assign({}, b.rect, { w: edge - b.rect.x });
+  // (the chapter, the mission and the list all end on one right edge, as the game draws them: the narrowest
+  // reading's — a row read a little wide moved its translation right)
+  const column = list.concat(menu.filter((m) => m.chapter));
+  if (column.length) {
+    const edge = Math.min(...column.map((b) => b.rect.x + b.rect.w));
+    for (const b of column) b.rect = Object.assign({}, b.rect, { w: Math.max(edge - b.rect.x, 0.01) });
   }
+  for (const m of menu) delete m.chapter;
+  // (each list's rows one size, as the game's: measured one by one, a row came out a size smaller than the
+  // others — its Arabic with it)
+  const even = (rows) => {
+    const hs = rows.map((b) => b.line_h).filter((h) => h > 0).sort((a, b) => a - b);
+    if (hs.length >= 2) for (const b of rows) b.line_h = hs[hs.length >> 1];
+  };
+  even(list);
+  even(menu.filter((m) => m.item));
   menu.push(...list);
   return { tabs: [], menu };
 }
