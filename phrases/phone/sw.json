@@ -188,5 +188,8 @@
  "{lang} couldn't be downloaded: {e}": "Imeshindwa kupakua {lang}: {e}",
  "The free local translator has no {lang}: choose another translation service.": "Mtafsiri wa ndani wa bure hana {lang}: chagua huduma nyingine ya tafsiri.",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "Mtafsiri wa ndani wa bure anahitaji iOS 26 au mpya zaidi: chagua huduma nyingine ya tafsiri.",
- "The language isn't on this phone yet: open Translator to download it.": "Lugha hii bado haipo kwenye simu: fungua Mtafsiri ili uipakue."
+ "The language isn't on this phone yet: open Translator to download it.": "Lugha hii bado haipo kwenye simu: fungua Mtafsiri ili uipakue.",
+ "Reading the pages": "Kusoma kurasa",
+ "Read game pages with PaddleOCR": "Soma kurasa za mchezo kwa PaddleOCR",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "Menyu ya kusitisha, ramani, mipangilio na vitufe husomwa kwa PaddleOCR, kama kwenye PC: ni sahihi zaidi kwake kuliko kisomaji cha simu yenyewe. Miundo yake hupakuliwa mara moja (karibu MB 31). Manukuu bado husomwa na kisomaji cha simu."
 }

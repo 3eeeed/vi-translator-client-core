@@ -176,5 +176,8 @@
  "{lang} couldn't be downloaded: {e}": "{lang}をダウンロードできませんでした：{e}",
  "The free local translator has no {lang}: choose another translation service.": "無料のローカル翻訳は{lang}に対応していません：別の翻訳サービスを選んでください。",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "無料のローカル翻訳には iOS 26 以降が必要です：別の翻訳サービスを選んでください。",
- "The language isn't on this phone yet: open Translator to download it.": "この言語はまだスマホにありません：「翻訳」を開いてダウンロードしてください。"
+ "The language isn't on this phone yet: open Translator to download it.": "この言語はまだスマホにありません：「翻訳」を開いてダウンロードしてください。",
+ "Reading the pages": "ページの読み取り",
+ "Read game pages with PaddleOCR": "ゲームのページを PaddleOCR で読む",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "ポーズメニュー、マップ、設定、ボタンを PC と同じく PaddleOCR で読みます。これらではスマホ自身の読み取りより正確です。モデルは一度だけダウンロードされます（約 31 MB）。字幕は引き続きスマホの読み取りで読みます。"
 }

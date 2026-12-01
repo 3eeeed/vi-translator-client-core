@@ -1423,6 +1423,68 @@ fn helper_ocr(rect: &str, opts: &str) -> String {
     .unwrap_or_else(|| NONE.into())
 }
 
+/// What a pages script reads on every saved frame (PNG or JPEG) in a folder, page by page, a line a
+/// page: the desktop's `--read-pages` and the phones' debug builds, so a phone's reading can be set
+/// beside the desktop's on the same frames. `ocr` is the reader the app would use (its `pages()` reads
+/// the pages' text).
+pub fn read_folder(pages: &Pages, dir: &Path, ocr: &Ocr) -> Result<String> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    let mut files: Vec<_> = std::fs::read_dir(dir)?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "png" || x == "jpg") && !p.file_name().is_some_and(|n| n.to_string_lossy().ends_with("_overlay.png")))
+        .collect();
+    files.sort();
+    let (mut n, mut found) = (0, 0);
+    for path in files {
+        let Ok(img) = image::open(&path) else { continue };
+        let img = img.to_rgba8();
+        let (w, h) = img.dimensions();
+        n += 1;
+        let frame = FrameData { w, h, rgba: img.into_raw(), seq: n };
+        let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+        let mut any = false;
+        for info in &pages.list {
+            let t = Instant::now();
+            let Some(k) = pages.present(&info.id, &frame, ocr) else { continue };
+            let read = pages.read(&info.id, &frame, ocr, &k);
+            let ms = t.elapsed().as_millis();
+            any = true;
+            found += 1;
+            let Some(l) = read else {
+                let _ = writeln!(out, "{name} {}: on screen, but read() found nothing ({ms} ms)", info.id);
+                continue;
+            };
+            let mut parts = Vec::new();
+            if !l.title_en.is_empty() {
+                parts.push(format!("title {:?}", l.title_en));
+            }
+            if !l.reason_en.is_empty() {
+                parts.push(format!("reason {:?}", l.reason_en));
+            }
+            if !l.buttons.is_empty() {
+                parts.push(format!("buttons {:?}", l.buttons.iter().map(|b| b.en.as_str()).collect::<Vec<_>>()));
+            }
+            if !l.labels.is_empty() {
+                parts.push(format!("labels {:?}", l.labels.iter().map(|b| b.en.as_str()).collect::<Vec<_>>()));
+            }
+            if let Some(p) = &l.player {
+                parts.push(format!("player {:?}", p.en));
+            }
+            if !l.menu.is_empty() {
+                let shown: Vec<String> = l.menu.iter().map(|m| if m.private { "(private)".to_string() } else { m.en.clone() }).collect();
+                parts.push(format!("{} text box(es) {:?}", l.menu.len(), shown));
+            }
+            let _ = writeln!(out, "{name} {} ({ms} ms): {}", info.id, if parts.is_empty() { "an empty page".to_string() } else { parts.join(" · ") });
+        }
+        if !any {
+            let _ = writeln!(out, "{name}: no page");
+        }
+    }
+    let _ = writeln!(out, "{n} frames, {found} pages on screen");
+    Ok(out)
+}
 
 #[cfg(test)]
 mod built_in_tests {

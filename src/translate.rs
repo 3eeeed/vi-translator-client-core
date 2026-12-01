@@ -91,7 +91,7 @@ fn download_model_file(http: &reqwest::blocking::Client, repo: &str, rev: &str, 
     Ok(())
 }
 
-#[cfg(feature = "offline")]
+#[cfg(any(feature = "offline", feature = "paddle"))]
 /// ONNX Runtime allows one environment per process; create it once and keep it for the app's lifetime.
 /// (public: the host's other ONNX models — the desktop's PaddleOCR — run in this same one)
 pub fn ort_env() -> Result<&'static ort::environment::Environment> {

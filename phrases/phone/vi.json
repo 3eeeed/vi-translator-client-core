@@ -200,5 +200,8 @@
  "{lang} couldn't be downloaded: {e}": "Không tải được {lang}: {e}",
  "The free local translator has no {lang}: choose another translation service.": "Trình dịch cục bộ miễn phí không có {lang}: hãy chọn dịch vụ dịch khác.",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "Trình dịch cục bộ miễn phí cần iOS 26 trở lên: hãy chọn dịch vụ dịch khác.",
- "The language isn't on this phone yet: open Translator to download it.": "Ngôn ngữ chưa có trên điện thoại: mở Trình dịch để tải về."
+ "The language isn't on this phone yet: open Translator to download it.": "Ngôn ngữ chưa có trên điện thoại: mở Trình dịch để tải về.",
+ "Reading the pages": "Đọc các trang",
+ "Read game pages with PaddleOCR": "Đọc các trang của trò chơi bằng PaddleOCR",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "Menu tạm dừng, bản đồ, phần cài đặt và các nút được đọc bằng PaddleOCR như trên PC: chính xác hơn trình đọc của chính điện thoại. Các mô hình của nó chỉ tải về một lần (khoảng 31 MB). Phụ đề vẫn được đọc bằng trình đọc của điện thoại."
 }

@@ -479,6 +479,11 @@ uint64_t uniffi_vi_translator_ffi_fn_method_engine_process_frame(uint64_t ptr, R
 RustBuffer uniffi_vi_translator_ffi_fn_method_engine_read_areas(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_READ_PAGES_FOLDER
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_READ_PAGES_FOLDER
+RustBuffer uniffi_vi_translator_ffi_fn_method_engine_read_pages_folder(uint64_t ptr, RustBuffer dir, int8_t paddle, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_RECENT_LINES
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_RECENT_LINES
 RustBuffer uniffi_vi_translator_ffi_fn_method_engine_recent_lines(uint64_t ptr, uint32_t max, RustCallStatus *_Nonnull out_status
@@ -1531,6 +1536,12 @@ uint16_t uniffi_vi_translator_ffi_checksum_method_engine_process_frame(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_READ_AREAS
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_READ_AREAS
 uint16_t uniffi_vi_translator_ffi_checksum_method_engine_read_areas(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_READ_PAGES_FOLDER
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_READ_PAGES_FOLDER
+uint16_t uniffi_vi_translator_ffi_checksum_method_engine_read_pages_folder(void
     
 );
 #endif

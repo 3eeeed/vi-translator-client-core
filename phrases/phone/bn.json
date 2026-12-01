@@ -179,5 +179,8 @@
  "{lang} couldn't be downloaded: {e}": "{lang} ডাউনলোড করা যায়নি: {e}",
  "The free local translator has no {lang}: choose another translation service.": "বিনামূল্যের লোকাল অনুবাদকে {lang} নেই: অন্য অনুবাদ পরিষেবা বেছে নিন।",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "বিনামূল্যের লোকাল অনুবাদকের জন্য iOS 26 বা নতুন লাগবে: অন্য অনুবাদ পরিষেবা বেছে নিন।",
- "The language isn't on this phone yet: open Translator to download it.": "ভাষাটি এখনও এই ফোনে নেই: ডাউনলোড করতে অনুবাদক খুলুন।"
+ "The language isn't on this phone yet: open Translator to download it.": "ভাষাটি এখনও এই ফোনে নেই: ডাউনলোড করতে অনুবাদক খুলুন।",
+ "Reading the pages": "পাতা পড়া",
+ "Read game pages with PaddleOCR": "গেমের পাতা PaddleOCR দিয়ে পড়ুন",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "পজ মেনু, ম্যাপ, সেটিংস ও বোতাম PC-র মতো PaddleOCR দিয়ে পড়া হয়: এগুলিতে ফোনের নিজের রিডারের চেয়ে বেশি নির্ভুল। এর মডেল একবারই ডাউনলোড হয় (প্রায় 31 MB)। সাবটাইটেল এখনও ফোনের রিডার দিয়েই পড়া হয়।"
 }

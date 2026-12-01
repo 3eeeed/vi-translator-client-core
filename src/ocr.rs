@@ -27,6 +27,36 @@ pub trait TextEngine {
     }
 }
 
+/// This build has the phones' reader for the game's pages (`phone_pages`): PaddleOCR, on 64-bit Android
+/// and iOS.
+pub const HAS_PAGES_READER: bool = cfg!(feature = "paddle");
+
+/// A reader for the game's pages the app turns on (getting it ready the first time: downloading its
+/// models, loading them) or off.
+pub trait PagesSwitch: Send + Sync {
+    /// `status` hears what it's doing (downloading, ready, unavailable) when it is got ready.
+    fn set(&self, on: bool, status: Box<dyn Fn(String) + Send>);
+}
+
+/// The phones' accurate reader for the game's pages (PaddleOCR, its models kept under `data_dir`) when
+/// this build has one: its engine (for `Ocr::with_pages`; not ready until it's on and loaded) and its
+/// switch. Off until it's switched on.
+pub fn phone_pages(data_dir: &std::path::Path) -> Option<(Box<dyn TextEngine + Send>, std::sync::Arc<dyn PagesSwitch>)> {
+    #[cfg(feature = "paddle")]
+    {
+        use crate::ocr_paddle::{Engine, PHONE, Reader, models_dir};
+        // (two threads: the stream's decoding and drawing keep the others)
+        let reader = Reader::new(&PHONE, models_dir(data_dir, &PHONE), 2);
+        reader.set_on(false);
+        return Some((Box::new(Engine(reader.clone())), reader));
+    }
+    #[cfg(not(feature = "paddle"))]
+    {
+        let _ = data_dir;
+        None
+    }
+}
+
 /// A reading's words as its lines, each as it lies: a line runs from its first word's middle to its last
 /// one's (Windows' reader and Tesseract give each word its own box: along a tilted line they step down or up),
 /// and its text is as tall as its words' boxes are, most of them (the box round a whole tilted line is twice

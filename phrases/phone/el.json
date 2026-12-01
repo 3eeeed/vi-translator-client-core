@@ -190,5 +190,8 @@
  "{lang} couldn't be downloaded: {e}": "Δεν ήταν δυνατή η λήψη: {lang}: {e}",
  "The free local translator has no {lang}: choose another translation service.": "Ο δωρεάν τοπικός μεταφραστής δεν έχει {lang}: επιλέξτε άλλη υπηρεσία μετάφρασης.",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "Ο δωρεάν τοπικός μεταφραστής χρειάζεται iOS 26 ή νεότερο: επιλέξτε άλλη υπηρεσία μετάφρασης.",
- "The language isn't on this phone yet: open Translator to download it.": "Η γλώσσα δεν είναι ακόμη στο τηλέφωνο: ανοίξτε τον Μεταφραστή για να την κατεβάσετε."
+ "The language isn't on this phone yet: open Translator to download it.": "Η γλώσσα δεν είναι ακόμη στο τηλέφωνο: ανοίξτε τον Μεταφραστή για να την κατεβάσετε.",
+ "Reading the pages": "Ανάγνωση σελίδων",
+ "Read game pages with PaddleOCR": "Ανάγνωση των σελίδων του παιχνιδιού με PaddleOCR",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "Το μενού παύσης, ο χάρτης, οι ρυθμίσεις και τα κουμπιά διαβάζονται με PaddleOCR, όπως στον υπολογιστή: πιο ακριβές σε αυτά από τον αναγνώστη του κινητού. Τα μοντέλα του κατεβαίνουν μία φορά (περίπου 31 MB). Οι υπότιτλοι διαβάζονται ακόμη με τον αναγνώστη του κινητού."
 }

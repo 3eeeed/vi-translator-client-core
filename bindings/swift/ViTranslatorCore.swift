@@ -1008,6 +1008,14 @@ public protocol EngineProtocol: AnyObject, Sendable {
     func readAreas()  -> [ReadArea]
     
     /**
+     * Debug builds: what the game's pages script reads on every saved frame (PNG or JPEG) in `dir`, a
+     * line a page (as the desktop's `--read-pages`), with the phone's reader for the pages' text, or
+     * with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so). Slow: call it
+     * off the UI thread.
+     */
+    func readPagesFolder(dir: String, paddle: Bool)  -> String
+    
+    /**
      * The lines shown lately, newest last (at most `max`; the engine keeps 200).
      */
     func recentLines(max: UInt32)  -> [RecentLine]
@@ -1406,6 +1414,23 @@ open func readAreas() -> [ReadArea]  {
         uniffiCallStatus in
     uniffi_vi_translator_ffi_fn_method_engine_read_areas(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Debug builds: what the game's pages script reads on every saved frame (PNG or JPEG) in `dir`, a
+     * line a page (as the desktop's `--read-pages`), with the phone's reader for the pages' text, or
+     * with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so). Slow: call it
+     * off the UI thread.
+     */
+open func readPagesFolder(dir: String, paddle: Bool) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_vi_translator_ffi_fn_method_engine_read_pages_folder(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(dir),
+        FfiConverterBool.lower(paddle),uniffiCallStatus
     )
 })
 }
@@ -6563,6 +6588,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_vi_translator_ffi_checksum_method_engine_read_areas() != 51388) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_vi_translator_ffi_checksum_method_engine_read_pages_folder() != 50700) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_vi_translator_ffi_checksum_method_engine_recent_lines() != 18738) {
