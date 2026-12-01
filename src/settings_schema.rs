@@ -70,9 +70,11 @@ fn engines() -> Value {
     json!([
         { "id": "local", "name": "Local (offline)", "badge": "Free",
           "about": "Runs on this PC. No account or internet after a one-time ~110 MB download per language. Basic, literal quality. Not every language has one.",
-          // (no offline model in the phone library: only what the memory and the reviewed translations know)
-          "for": { "phone": { "name": "Translation memory only", "badge": "Free",
-                              "about": "Only lines the translation memory and the reviewed translations know are shown. No account needed." } } },
+          // (the phones: their own on-device translation, Google's ML Kit or Apple's Translation, not an
+          // offline model in the core: see translate::DeviceMt)
+          "for": { "phone": { "about": "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality." } } },
+        { "id": "memory", "name": "Translation memory only", "badge": "Free", "only": ["phone"],
+          "about": "Only lines the translation memory and the reviewed translations know are shown. No account needed." },
         { "id": "deepl", "name": "DeepL", "badge": "Free tier", "about": "Very good quality. The free API plan includes 500,000 characters a month." },
         { "id": "azure", "name": "Microsoft Azure Translator", "badge": "Free tier", "about": "Good quality. The free tier includes 2 million characters a month." },
         { "id": "google", "name": "Google Cloud Translation", "badge": "Free tier", "about": "Good quality. Around 500,000 free characters a month." },
@@ -541,7 +543,10 @@ mod tests {
         assert_eq!(item(&i, "snapshot", "snap_save")["label"], "Keep every snapshot in Photos");
         assert_eq!(item(&a, "snapshot", "snap_save")["label"], "Keep every snapshot in the phone's Pictures, in VI Translator");
         assert_eq!(d["engines"][0]["name"], "Local (offline)");
-        assert_eq!(a["engines"][0]["name"], "Translation memory only");
+        assert_eq!(a["engines"][0]["name"], "Local (offline)");
+        assert_eq!(a["engines"][1]["id"], "memory");
+        assert_eq!(i["engines"][1]["name"], "Translation memory only");
+        assert!(d["engines"].as_array().unwrap().iter().all(|e| e["id"] != "memory"));
         assert_eq!(i["platform"], "ios");
     }
 
@@ -643,7 +648,7 @@ mod tests {
             words.extend(s["snap_help"].as_object().unwrap().values().map(|v| v.as_str().unwrap().to_string()));
             words.extend(s["fonts"].as_array().unwrap().iter().map(|f| f["note"].as_str().unwrap().to_string()));
             // (the services' own names)
-            let brands: Vec<&str> = s["engines"].as_array().unwrap().iter().filter(|e| e["id"] != "local").map(|e| e["name"].as_str().unwrap()).collect();
+            let brands: Vec<&str> = s["engines"].as_array().unwrap().iter().filter(|e| e["id"] != "local" && e["id"] != "memory").map(|e| e["name"].as_str().unwrap()).collect();
             let missing: Vec<&String> = words.iter().filter(|w| !d.contains_key(*w) && !brands.contains(&w.as_str())).collect();
             assert!(missing.is_empty(), "{p:?}: not in the Arabic dictionaries: {missing:#?}");
         }

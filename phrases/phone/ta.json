@@ -181,5 +181,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "ரிமோட் பிளேக்கான உள்நுழைவை Microsoft மறுத்தது. மூலம் பகுதியில் மீண்டும் உள்நுழையவும்.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "இந்த Xbox இப்போது உங்கள் Microsoft கணக்கின் பட்டியலில் இல்லை. மூலம் பகுதியில் அதை மீண்டும் தேர்ந்தெடுக்கவும்.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "முதலில் மூலம் பகுதியில் Microsoft-இல் உள்நுழைந்து உங்கள் Xbox-ஐத் தேர்ந்தெடுக்கவும்.",
- "the USB device plugged in isn't a video device (see Source)": "இணைக்கப்பட்ட USB சாதனம் வீடியோ சாதனம் அல்ல (மூலம் பார்க்கவும்)"
+ "the USB device plugged in isn't a video device (see Source)": "இணைக்கப்பட்ட USB சாதனம் வீடியோ சாதனம் அல்ல (மூலம் பார்க்கவும்)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "இந்த ஃபோனிலேயே இயங்கும்: இலவசம், கணக்கு தேவையில்லை. ஒவ்வொரு மொழியும் ஒருமுறை பதிவிறக்கப்படும் (சுமார் 30 MB), பின் ஆஃப்லைனில் இயங்கும். அடிப்படை, சொல்லுக்குச் சொல் தரம்.",
+ "Downloading {lang} for the free local translator…": "இலவச உள்ளூர் மொழிபெயர்ப்பிக்காக {lang} பதிவிறக்கப்படுகிறது…",
+ "{lang} is on this phone: it translates offline.": "{lang} இந்த ஃபோனில் உள்ளது: ஆஃப்லைனில் மொழிபெயர்க்கும்.",
+ "Download {lang}": "{lang} பதிவிறக்கு",
+ "{lang} couldn't be downloaded: {e}": "{lang} பதிவிறக்க முடியவில்லை: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "இலவச உள்ளூர் மொழிபெயர்ப்பியில் {lang} இல்லை: வேறு மொழிபெயர்ப்புச் சேவையைத் தேர்வுசெய்யவும்.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "இலவச உள்ளூர் மொழிபெயர்ப்பிக்கு iOS 26 அல்லது புதியது தேவை: வேறு மொழிபெயர்ப்புச் சேவையைத் தேர்வுசெய்யவும்.",
+ "The language isn't on this phone yet: open Translator to download it.": "இந்த மொழி இன்னும் ஃபோனில் இல்லை: பதிவிறக்க மொழிபெயர்ப்பியைத் திறக்கவும்."
 }

@@ -175,5 +175,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft відхилила вхід для віддаленої гри. Увійдіть знову в розділі «Джерело».",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Цієї Xbox більше немає в списку вашого облікового запису Microsoft. Виберіть її знову в розділі «Джерело».",
  "Sign in to Microsoft and choose your Xbox in Source first.": "Спершу увійдіть у Microsoft і виберіть Xbox у розділі «Джерело».",
- "the USB device plugged in isn't a video device (see Source)": "під’єднаний USB-пристрій не є відеопристроєм (див. Джерело)"
+ "the USB device plugged in isn't a video device (see Source)": "під’єднаний USB-пристрій не є відеопристроєм (див. Джерело)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "Працює на цьому телефоні: безкоштовно, без облікового запису. Кожна мова завантажується один раз (близько 30 МБ), далі працює офлайн. Проста, дослівна якість.",
+ "Downloading {lang} for the free local translator…": "Завантажується {lang} для безкоштовного локального перекладача…",
+ "{lang} is on this phone: it translates offline.": "{lang} є на цьому телефоні: переклад працює офлайн.",
+ "Download {lang}": "Завантажити: {lang}",
+ "{lang} couldn't be downloaded: {e}": "Не вдалося завантажити {lang}: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "У безкоштовному локальному перекладачі немає мови {lang}: виберіть іншу службу перекладу.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "Безкоштовному локальному перекладачу потрібна iOS 26 або новіша: виберіть іншу службу перекладу.",
+ "The language isn't on this phone yet: open Translator to download it.": "Цієї мови ще немає на телефоні: відкрийте «Перекладач», щоб завантажити її."
 }

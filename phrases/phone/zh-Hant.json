@@ -178,5 +178,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft 拒絕了遠端遊玩的登入。請在「來源」中重新登入。",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "此 Xbox 已不在你的 Microsoft 帳戶清單中。請在「來源」中重新選擇。",
  "Sign in to Microsoft and choose your Xbox in Source first.": "請先在「來源」中登入 Microsoft 帳戶並選擇你的 Xbox。",
- "the USB device plugged in isn't a video device (see Source)": "插入的 USB 裝置不是視訊裝置（見 來源）"
+ "the USB device plugged in isn't a video device (see Source)": "插入的 USB 裝置不是視訊裝置（見 來源）",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "在這支手機上執行：免費，無需帳號。每種語言只需下載一次（約 30 MB），之後可離線使用。品質基本，偏直譯。",
+ "Downloading {lang} for the free local translator…": "正在為免費本機翻譯下載{lang}…",
+ "{lang} is on this phone: it translates offline.": "{lang}已在這支手機上：可離線翻譯。",
+ "Download {lang}": "下載{lang}",
+ "{lang} couldn't be downloaded: {e}": "無法下載{lang}：{e}",
+ "The free local translator has no {lang}: choose another translation service.": "免費本機翻譯不支援{lang}：請選擇其他翻譯服務。",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "免費本機翻譯需要 iOS 26 或更新版本：請選擇其他翻譯服務。",
+ "The language isn't on this phone yet: open Translator to download it.": "這支手機上還沒有這個語言：打開「翻譯」頁面下載。"
 }

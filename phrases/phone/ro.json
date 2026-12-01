@@ -185,5 +185,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft a refuzat conectarea pentru Joc la distanță. Conectați-vă din nou în Sursă.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Acest Xbox nu mai este în lista contului dvs. Microsoft. Alegeți-l din nou în Sursă.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "Conectați-vă mai întâi la Microsoft și alegeți Xbox-ul în Sursă.",
- "the USB device plugged in isn't a video device (see Source)": "dispozitivul USB conectat nu este un dispozitiv video (vedeți Sursă)"
+ "the USB device plugged in isn't a video device (see Source)": "dispozitivul USB conectat nu este un dispozitiv video (vedeți Sursă)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "Rulează pe acest telefon: gratuit, fără cont. Fiecare limbă se descarcă o dată (circa 30 MB), apoi funcționează offline. Calitate de bază, literală.",
+ "Downloading {lang} for the free local translator…": "Se descarcă {lang} pentru traducătorul local gratuit…",
+ "{lang} is on this phone: it translates offline.": "{lang} este pe acest telefon: traduce offline.",
+ "Download {lang}": "Descărcați {lang}",
+ "{lang} couldn't be downloaded: {e}": "{lang} nu a putut fi descărcată: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "Traducătorul local gratuit nu are {lang}: alegeți alt serviciu de traducere.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "Traducătorul local gratuit are nevoie de iOS 26 sau mai nou: alegeți alt serviciu de traducere.",
+ "The language isn't on this phone yet: open Translator to download it.": "Limba nu este încă pe acest telefon: deschideți Traducător pentru a o descărca."
 }

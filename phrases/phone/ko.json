@@ -185,5 +185,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft가 리모트 플레이 로그인을 거부했습니다. 소스에서 다시 로그인하세요.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "이 Xbox가 더 이상 Microsoft 계정 목록에 없습니다. 소스에서 다시 선택하세요.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "먼저 소스에서 Microsoft에 로그인하고 Xbox를 선택하세요.",
- "the USB device plugged in isn't a video device (see Source)": "연결된 USB 기기가 영상 기기가 아님(소스 참고)"
+ "the USB device plugged in isn't a video device (see Source)": "연결된 USB 기기가 영상 기기가 아님(소스 참고)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "이 휴대폰에서 실행: 무료, 계정 불필요. 언어마다 한 번 다운로드(약 30MB)하면 그 뒤로는 오프라인으로 작동합니다. 기본적이고 직역에 가까운 품질.",
+ "Downloading {lang} for the free local translator…": "무료 로컬 번역기용 {lang} 다운로드 중…",
+ "{lang} is on this phone: it translates offline.": "{lang}이(가) 이 휴대폰에 있습니다: 오프라인으로 번역합니다.",
+ "Download {lang}": "{lang} 다운로드",
+ "{lang} couldn't be downloaded: {e}": "{lang}을(를) 다운로드하지 못했습니다: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "무료 로컬 번역기에는 {lang}이(가) 없습니다: 다른 번역 서비스를 선택하세요.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "무료 로컬 번역기는 iOS 26 이상이 필요합니다: 다른 번역 서비스를 선택하세요.",
+ "The language isn't on this phone yet: open Translator to download it.": "이 언어가 아직 휴대폰에 없습니다: 번역기를 열어 다운로드하세요."
 }

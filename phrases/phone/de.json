@@ -187,5 +187,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft hat die Anmeldung für Remote Play abgelehnt. Melden Sie sich unter „Quelle“ erneut an.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Diese Xbox steht nicht mehr in der Liste Ihres Microsoft-Kontos. Wählen Sie sie unter „Quelle“ erneut.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "Melden Sie sich zuerst unter „Quelle“ bei Microsoft an und wählen Sie Ihre Xbox.",
- "the USB device plugged in isn't a video device (see Source)": "das angeschlossene USB-Gerät ist kein Videogerät (siehe Quelle)"
+ "the USB device plugged in isn't a video device (see Source)": "das angeschlossene USB-Gerät ist kein Videogerät (siehe Quelle)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "Läuft auf diesem Telefon: kostenlos, ohne Konto. Jede Sprache wird einmal geladen (etwa 30 MB), danach funktioniert es offline. Einfache, wörtliche Qualität.",
+ "Downloading {lang} for the free local translator…": "{lang} wird für den kostenlosen lokalen Übersetzer geladen…",
+ "{lang} is on this phone: it translates offline.": "{lang} ist auf diesem Telefon: Es übersetzt offline.",
+ "Download {lang}": "{lang} laden",
+ "{lang} couldn't be downloaded: {e}": "{lang} konnte nicht geladen werden: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "Der kostenlose lokale Übersetzer hat kein {lang}: Wählen Sie einen anderen Übersetzungsdienst.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "Der kostenlose lokale Übersetzer braucht iOS 26 oder neuer: Wählen Sie einen anderen Übersetzungsdienst.",
+ "The language isn't on this phone yet: open Translator to download it.": "Die Sprache ist noch nicht auf diesem Telefon: Öffnen Sie „Übersetzer“, um sie zu laden."
 }

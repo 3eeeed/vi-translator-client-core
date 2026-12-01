@@ -195,5 +195,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft heeft de aanmelding voor Remote Play geweigerd. Meld je opnieuw aan bij Bron.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Deze Xbox staat niet meer in de lijst van je Microsoft-account. Kies hem opnieuw bij Bron.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "Meld je eerst aan bij Microsoft en kies je Xbox bij Bron.",
- "the USB device plugged in isn't a video device (see Source)": "het aangesloten USB-apparaat is geen videoapparaat (zie Bron)"
+ "the USB device plugged in isn't a video device (see Source)": "het aangesloten USB-apparaat is geen videoapparaat (zie Bron)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "Draait op deze telefoon: gratis, zonder account. Elke taal wordt één keer gedownload (ongeveer 30 MB), daarna werkt het offline. Eenvoudige, letterlijke kwaliteit.",
+ "Downloading {lang} for the free local translator…": "{lang} downloaden voor de gratis lokale vertaler…",
+ "{lang} is on this phone: it translates offline.": "{lang} staat op deze telefoon: hij vertaalt offline.",
+ "Download {lang}": "{lang} downloaden",
+ "{lang} couldn't be downloaded: {e}": "{lang} kon niet worden gedownload: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "De gratis lokale vertaler heeft geen {lang}: kies een andere vertaaldienst.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "De gratis lokale vertaler heeft iOS 26 of nieuwer nodig: kies een andere vertaaldienst.",
+ "The language isn't on this phone yet: open Translator to download it.": "De taal staat nog niet op deze telefoon: open Vertaler om hem te downloaden."
 }
