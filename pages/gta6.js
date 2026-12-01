@@ -1,4 +1,4 @@
-// pages-version: 38
+// pages-version: 39
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -5564,10 +5564,12 @@ function pillTab(f) {
 
 const PINK = [244, 130, 187];
 /** The dark bar on top with the selected tab in pink: the pink's box, or null. */
+// (the bar is see-through: over the map's light streets, through a capture card, it measured 65-78, not under 70)
+const BAR_DARK = [0, 90];
 function hubBar(f) {
   const band = pxRect(f, { x: 0, y: 0.005, w: 1, h: 0.07 });
   const step = 6;
-  const dark = f.pixels(band, { step, bright: [0, 70] });
+  const dark = f.pixels(band, { step, bright: BAR_DARK });
   if (dark.count < Math.floor(band.w / step) * Math.floor(band.h / step) * 0.85) return null;
   const mid = pxRect(f, { x: 0.2, y: 0.02, w: 0.6, h: 0.045 });
   const pink = f.pixels(mid, { step: 2, near: PINK, tol: 45 });
@@ -5583,7 +5585,7 @@ function hubBar(f) {
 function hubBarHidden(f) {
   const band = pxRect(f, { x: 0, y: 0.005, w: 1, h: 0.07 });
   const step = 6;
-  const dark = f.pixels(band, { step, bright: [0, 70] });
+  const dark = f.pixels(band, { step, bright: BAR_DARK });
   if (dark.count < Math.floor(band.w / step) * Math.floor(band.h / step) * 0.85) return false;
   // (the tab names either side of the notice: its own white words don't count)
   const rule = { step: 2, bright: [210, 255], spread: [0, 30] };
@@ -5652,7 +5654,7 @@ function mapStrip(f) {
   const r = pxRect(f, { x: 0.009, y: 0.1, w: 0.037, h: 0.37 });
   const step = 3;
   const all = Math.floor(r.w / step) * Math.floor(r.h / step);
-  const dark = f.pixels(r, { step, bright: [0, 70] });
+  const dark = f.pixels(r, { step, bright: BAR_DARK });
   const icons = f.pixels(r, { step, bright: [200, 255], spread: [0, 30] });
   return dark.count > all * 0.55 && icons.count > all * 0.04 && icons.count < all * 0.4;
 }
@@ -6812,7 +6814,9 @@ function boxAt(f, R, runsOf, rowsAll, x0) {
   if (!g || g.n < f.h * 0.03 || g.y1 - g.y0 < f.h * 0.05) return null;
   // its left part is all but solid: the box's own dark colour whatever is behind it (the fog is a deeper blue)
   const solid = f.median({ x: x0 + 3, y: g.y0, w: Math.max(3, Math.round(f.w * 0.004)), h: g.y1 - g.y0 }, { step_x: 1, step_y: 2 });
-  if (!solid || Math.abs(solid.r - 21) > 14 || Math.abs(solid.g - 20) > 14 || Math.abs(solid.b - 34) > 14) return null;
+  // (a dark grey a little bluer than grey: (21, 20, 34) over Remote Play and HDMI to the PC, (39, 39, 51) through a
+  // capture card opened as a phone's camera; the fog is a deeper blue, its blue well above its red)
+  if (!solid || solid.r < 7 || solid.r > 60 || Math.abs(solid.r - solid.g) > 10 || solid.b - solid.r < 6 || solid.b - solid.r > 24 || solid.b > 75) return null;
   // (its width taken, not seen: its left edge must be a real one, the map brighter just left of it than the box
   // just right of it, down most of its height)
   if (!clear) {
