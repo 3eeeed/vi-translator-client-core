@@ -49,6 +49,10 @@ pub struct Live {
     /// GTA VI's message bubble at the bottom right as last read (see chat.rs): the picture of its box
     /// then (read again only when it changes), the box, and what was read.
     pub chat_read: Mutex<Option<(Vec<u8>, (u32, u32, u32, u32), Option<crate::chat::Bubble>)>>,
+    /// GTA VI's help box's translation up now (helpbox.rs; the overlays draw it under the game's box), or None
+    pub help: Mutex<Option<serde_json::Value>>,
+    /// the help box as last read: the picture's fingerprint there then, and what was read
+    pub help_read: Mutex<Option<(Vec<u8>, Option<crate::helpbox::HelpBox>)>>,
     /// Pause-menu text translated by the translator this session: English -> translation, in one language.
     pub menu_cache: Mutex<MenuCache>,
     /// …and the menu text it couldn't translate (asked again later).
@@ -119,6 +123,7 @@ pub fn overlay_state(cfg: &Mutex<crate::config::Config>, live: &Live) -> serde_j
         "shown": live.shown.lock().unwrap().clone(),
         "covers": live.covers.lock().unwrap().clone(),
         "phone": live.phone.lock().unwrap().clone(),
+        "help": live.help.lock().unwrap().clone(),
         "buttons": live.buttons.lock().unwrap().clone(),
         "area_fx": area_fx,
         "screen": live.screen.lock().unwrap().clone(),

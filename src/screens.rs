@@ -126,6 +126,9 @@ pub struct Card {
     /// a twin of the game's box: the same width, at least its height, right under it (above it when there's no
     /// room under it), each part in its place (the map's info box)
     pub twin: bool,
+    /// where the twin's right edge goes (frame fraction), drawn left of something the game's box belongs to (the
+    /// marker of a place looked for, left of the game's card) at the game's box's height; 0: under the game's box
+    pub twin_right: f64,
     /// the band behind the heading (a CSS colour), darker than the rest of the box
     pub head_bg: String,
     /// a heading over the name (a mission's giver, "DUNK'S ROBBERY TIPS"), and its letter height

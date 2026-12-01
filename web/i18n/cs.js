@@ -524,6 +524,8 @@ I18N.add("cs", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "Kolo zbraní a předmětů: jeho karty, vybraný předmět a jeho statistiky.",
   "Photo mode": "Fotorežim",
   "The photo mode's panel: its settings and their descriptions.": "Panel fotorežimu: jeho nastavení a jejich popisy.",
+  "Looking for a place": "Hledání místa",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "Rozhlížení po místech při jízdě nebo chůzi: karta zobrazeného místa, její akce a legenda.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (webový přehrávač od Microsoftu)",
   "Xbox player": "Přehrávač Xbox",

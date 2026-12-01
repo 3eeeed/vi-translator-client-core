@@ -1580,6 +1580,9 @@ impl Reader {
                     // (not the pause menu: the phone behind it is a blur, and the menu's own BACK button made it a
                     // phone in the hand — its chat stayed up over the menu. The pause menu puts the phone's away)
                     let pause_menu = screen.as_ref().is_some_and(|s| s.id == "gta6_pause");
+                    if screen.is_some() {
+                        put_help_away(ctx);
+                    }
                     if pause_menu {
                         put_phone_away(ctx);
                     } else if c.phone_text() && std::env::var_os("VI_TRANSLATOR_PHONE_PIECES").is_none() {
@@ -1968,7 +1971,83 @@ impl Reader {
             });
             // (a page up: only the areas it keeps — see ScreenLayout::keep_areas)
             let kept: Option<Vec<String>> = screen.as_ref().map(|s| s.keep_areas.clone());
+            // GTA VI's help box, top left (helpbox.rs): found where the game puts it, read with the accurate reader, its
+            // icons cut out of the picture, and its translation drawn in a box like it right under it — as the message
+            // bubble is, not as a read area (the "help" area is its switch). Read again only when it changes.
+            let help_on = c.game() == "gta6" && c.areas.iter().any(|a| a.id == "help" && a.enabled) && kept.is_none();
+            if let (true, Some(f), Some(ocr)) = (help_on, frame, ocr_now) {
+                let zone = crate::helpbox::find(&f.rgba, f.w, f.h);
+                let read = zone.and_then(|z| {
+                    let fr = screens::Rect { x: z.0 as f64 / f.w as f64, y: z.1 as f64 / f.h as f64, w: z.2 as f64 / f.w as f64, h: z.3 as f64 / f.h as f64 };
+                    let sig = screens::region_sig(f, &fr);
+                    let mut memo = ctx.live.help_read.lock().unwrap();
+                    let same = memo.as_ref().is_some_and(|(s, _)| s.len() == sig.len() && s.iter().zip(&sig).map(|(a, b)| a.abs_diff(*b) as u32).sum::<u32>() / (sig.len().max(1) as u32) < 6);
+                    if !same {
+                        *memo = Some((sig, crate::helpbox::read(ocr.pages(), &f.rgba, f.w, f.h, z)));
+                    }
+                    memo.as_ref().and_then(|m| m.1.clone())
+                });
+                let v = read.and_then(|hb| {
+                    let m = ctx.memory.lock().unwrap();
+                    let cache = ctx.live.menu_cache.lock().unwrap();
+                    // (its icons as slots "{1}" … in the Arabic, their pictures drawn there; words not remembered are
+                    // asked of the translator, as a page's are)
+                    let ar = crate::helpbox::translate(&hb, |en, n| {
+                        let got = m.get(en, &crate::memory::slots(n), &[]).map(|(segs, _)| crate::memory::slot_text(&segs));
+                        if n > 0 {
+                            return got;
+                        }
+                        let got = got.or_else(|| cache.map.get(en).cloned());
+                        if got.is_none() && menu_asked.insert(en.to_string()) {
+                            seq_counter += 1;
+                            let _ = jobs.send(Job { area: MENU_TEXT.into(), seq: seq_counter, en: en.to_string(), phrases: Vec::new(), icons: Vec::new(), line_h: 0.0, en_start: Instant::now(), text_box: None, game_box: None, parts: Vec::new() });
+                        }
+                        got
+                    })?;
+                    let icons: Vec<String> = hb
+                        .icons
+                        .iter()
+                        .filter_map(|e| crate::phone::part_png(&f.rgba, f.w, f.h, *e, (0, 0, e.2, e.3), 40))
+                        .map(|png| {
+                            use base64::Engine as _;
+                            format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png))
+                        })
+                        .collect();
+                    let (w, h) = (f.w as f64, f.h as f64);
+                    Some(serde_json::json!({
+                        "rect": [hb.rect.0 as f64 / w, hb.rect.1 as f64 / h, hb.rect.2 as f64 / w, hb.rect.3 as f64 / h],
+                        "ar": ar,
+                        "fg": format!("#{:02x}{:02x}{:02x}", hb.fg[0], hb.fg[1], hb.fg[2]),
+                        "pitch": hb.pitch as f64 / h,
+                        "icons": icons,
+                    }))
+                });
+                let now = Instant::now();
+                let mut seen = HELP_SEEN.lock().unwrap();
+                let mut up = ctx.live.help.lock().unwrap();
+                match v {
+                    Some(v) => {
+                        *seen = Some(now);
+                        if up.as_ref() != Some(&v) {
+                            *up = Some(v.clone());
+                            ctx.sink.emit("help", v);
+                        }
+                    }
+                    // (gone a moment after it was last seen, not on a frame it was missed)
+                    None if up.is_some() && seen.is_none_or(|t| now.saturating_duration_since(t) > Duration::from_millis(400)) => {
+                        *up = None;
+                        ctx.sink.emit("help", serde_json::Value::Null);
+                    }
+                    None => {}
+                }
+            } else {
+                put_help_away(ctx);
+            }
             for area_cfg in c.areas.iter().filter(|a| a.enabled && kept.as_ref().is_none_or(|k| k.contains(&a.id))) {
+                // (GTA VI's help box: read and drawn above, as the bubble is)
+                if area_cfg.id == "help" && c.game() == "gta6" {
+                    continue;
+                }
                 // (an area whose lines stack up is read up to STACK_H above it too: see bottom_stack)
                 let stacks = c.fx(&area_cfg.id).stacks(&area_cfg.id);
                 // (when the English counts as gone: lines that stack up come and go quickly; an
@@ -2026,7 +2105,8 @@ impl Reader {
                         }
                     }
                     (Some(frame), Some(ocr)) => {
-                        // (GTA VI's subtitles and instructions with the accurate reader, when there is one)
+                        // (GTA VI's subtitles and instructions with the accurate reader, when there is one; not its help
+                        // box: its box's edges, its icons and its size are found from the platform reader's words)
                         let accurate = matches!(area.id.as_str(), "instructions" | "subtitles") && c.game() == "gta6";
                         let ocr = if accurate { ocr.pages() } else { ocr };
                         let crop = Crop::from_frame(&frame.rgba, fw, fh, area.x, area.y, area.w, area.h);
@@ -2822,6 +2902,19 @@ static PHONE_READ: Mutex<Option<PhoneRead>> = Mutex::new(None);
 /// hand sways the phone: its translation doesn't move). True when a phone is up — one with text on it, and
 /// its buttons at the bottom right read now or a moment ago (a light doorway has none; the phone behind the
 /// pause menu is a blur).
+/// When GTA VI's help box was last seen (its translation stays up a moment over a frame it was missed in).
+static HELP_SEEN: Mutex<Option<Instant>> = Mutex::new(None);
+
+/// The help box's translation off the screen now (a page up, or it's switched off).
+fn put_help_away(ctx: &Context) {
+    let mut up = ctx.live.help.lock().unwrap();
+    if up.is_some() {
+        *up = None;
+        *ctx.live.help_read.lock().unwrap() = None;
+        ctx.sink.emit("help", serde_json::Value::Null);
+    }
+}
+
 /// The phone's translation off the screen now (and its reading forgotten): the pause menu is up.
 fn put_phone_away(ctx: &Context) {
     *PHONE_READ.lock().unwrap() = None;

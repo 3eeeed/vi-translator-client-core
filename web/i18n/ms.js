@@ -524,6 +524,8 @@ I18N.add("ms", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "Roda senjata dan item: tabnya, item yang dipilih dan statistiknya.",
   "Photo mode": "Mod foto",
   "The photo mode's panel: its settings and their descriptions.": "Panel mod foto: tetapannya dan keterangannya.",
+  "Looking for a place": "Mencari tempat",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "Melihat sekeliling untuk mencari tempat semasa memandu atau berjalan: kad tempat yang dilihat, tindakannya dan petunjuknya.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (pemain web Microsoft)",
   "Xbox player": "Pemain Xbox",

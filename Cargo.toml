@@ -63,3 +63,11 @@ webpki-root-certs = "1.0.12"
 [[example]]
 name = "read_pages"
 required-features = ["paddle"]
+
+[[example]]
+name = "read_help"
+required-features = ["paddle"]
+
+[[example]]
+name = "show_help"
+required-features = ["paddle"]

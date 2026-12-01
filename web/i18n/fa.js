@@ -524,6 +524,8 @@ I18N.add("fa", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "چرخ سلاح‌ها و اقلام: زبانه‌هایش، قلم انتخاب‌شده و آمار آن.",
   "Photo mode": "حالت عکاسی",
   "The photo mode's panel: its settings and their descriptions.": "پنل حالت عکاسی: تنظیمات و توضیحات آن‌ها.",
+  "Looking for a place": "جست‌وجوی مکان",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "نگاه کردن به اطراف برای یافتن مکان‌ها هنگام رانندگی یا پیاده‌روی: کارت مکانِ در دید، کارهای آن و راهنمای دکمه‌ها.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (پخش‌کنندهٔ وب Microsoft)",
   "Xbox player": "پخش‌کنندهٔ Xbox",

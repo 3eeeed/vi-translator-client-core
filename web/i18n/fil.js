@@ -524,6 +524,8 @@ I18N.add("fil", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "Ang wheel ng armas at item: ang mga tab nito, ang napiling item at ang stats nito.",
   "Photo mode": "Photo mode",
   "The photo mode's panel: its settings and their descriptions.": "Ang panel ng photo mode: ang mga setting nito at ang mga paliwanag nila.",
+  "Looking for a place": "Paghahanap ng lugar",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "Pagtingin-tingin sa paligid para sa mga lugar habang nagmamaneho o naglalakad: ang card ng lugar na nakikita, ang mga aksyon nito at ang legend.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (web player ng Microsoft)",
   "Xbox player": "Xbox player",

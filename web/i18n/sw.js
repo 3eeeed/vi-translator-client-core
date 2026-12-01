@@ -524,6 +524,8 @@ I18N.add("sw", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "Gurudumu la silaha na vitu: vichupo vyake, kitu kilichochaguliwa na takwimu zake.",
   "Photo mode": "Hali ya picha",
   "The photo mode's panel: its settings and their descriptions.": "Paneli ya hali ya picha: mipangilio yake na maelezo yake.",
+  "Looking for a place": "Kutafuta mahali",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "Kutazama huku na huku kutafuta maeneo unapoendesha au kutembea: kadi ya mahali panapoonekana, vitendo vyake na ufunguo wa vitufe.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (kicheza cha wavuti cha Microsoft)",
   "Xbox player": "Kicheza Xbox",

@@ -524,6 +524,8 @@ I18N.add("zh-Hant", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "武器和物品輪盤：其分頁、所選物品及其屬性。",
   "Photo mode": "拍照模式",
   "The photo mode's panel: its settings and their descriptions.": "拍照模式的面板:各項設定及其說明。",
+  "Looking for a place": "尋找地點",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "駕駛或步行時環顧四周尋找地點:所見地點的卡片、其操作和圖例。",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox（Microsoft 網頁播放器）",
   "Xbox player": "Xbox 播放器",

@@ -278,19 +278,61 @@ impl TextEngine for Engine {
             // each character's box (oar-ocr's word boxes are per character), when they match the text;
             // else the piece's box shared out by characters
             let char_boxes: Option<Vec<(f64, f64, f64, f64)>> = reg.word_boxes.as_ref().filter(|b| b.len() == chars.len()).map(|b| b.iter().map(|b| bx(&b.points)).collect());
+            // (the characters' boxes touch: where the reader saw nothing — an icon between two words, read with no
+            // space, "profile😈and", or after a line's last word — the character before it got a box two or three
+            // times as wide. Such a box is cut to a character's width, and its word ends there)
+            let mut wide = vec![false; chars.len()];
+            let char_boxes = char_boxes.map(|mut cb| {
+                let mut ws: Vec<f64> = cb.iter().zip(&chars).filter(|(_, c)| !c.is_whitespace()).map(|(b, _)| b.2).collect();
+                ws.sort_by(f64::total_cmp);
+                let med = ws.get(ws.len() / 2).copied().unwrap_or(lh * 0.5).max(1.0);
+                for (j, b) in cb.iter_mut().enumerate() {
+                    if chars[j].is_whitespace() || b.2 <= med * 2.0 || b.2 - med <= lh * 0.5 {
+                        continue;
+                    }
+                    let before = j > 0 && !chars[j - 1].is_whitespace();
+                    let after = j + 1 < chars.len() && !chars[j + 1].is_whitespace();
+                    match (before, after) {
+                        // (a word's first character: the room was before it)
+                        (false, true) => {
+                            b.0 += b.2 - med * 1.2;
+                            b.2 = med * 1.2;
+                        }
+                        // (one inside a word — an icon read with no space: which side the room is on isn't told; the word
+                        // stays whole, the help box's reader cuts it where the icon is)
+                        (true, true) => {}
+                        // (its last: the room after it)
+                        _ => {
+                            b.2 = med * 1.2;
+                            wide[j] = true;
+                        }
+                    }
+                }
+                cb
+            });
             let mut words = Vec::new();
             let mut i = 0;
             for word in text.split(' ') {
                 let n = word.chars().count();
                 if n > 0 {
-                    let (x, y, ww, wh) = match &char_boxes {
+                    match &char_boxes {
                         Some(cb) => {
-                            let (a, b) = (cb[i], cb[i + n - 1]);
-                            (a.0, a.1.min(b.1), b.0 + b.2 - a.0, (a.1 + a.3).max(b.1 + b.3) - a.1.min(b.1))
+                            // (a word with a gap inside it — an icon between two words the reader didn't see, read
+                            // with no space, "Crouchand": two words, the gap between them kept for the icon)
+                            let wc: Vec<char> = word.chars().collect();
+                            let mut start = 0;
+                            for j in 1..=n {
+                                let gap = j < n && (wide[i + j - 1] || cb[i + j].0 - (cb[i + j - 1].0 + cb[i + j - 1].2) > lh * 0.3);
+                                if j == n || gap {
+                                    let (a, b) = (cb[i + start], cb[i + j - 1]);
+                                    let part: String = wc[start..j].iter().collect();
+                                    words.push((part, a.0, a.1.min(b.1), b.0 + b.2 - a.0, (a.1 + a.3).max(b.1 + b.3) - a.1.min(b.1)));
+                                    start = j;
+                                }
+                            }
                         }
-                        None => (lx + lw * i as f64 / chars.len() as f64, ly, lw * n as f64 / chars.len() as f64, lh),
-                    };
-                    words.push((word.to_string(), x, y, ww, wh));
+                        None => words.push((word.to_string(), lx + lw * i as f64 / chars.len() as f64, ly, lw * n as f64 / chars.len() as f64, lh)),
+                    }
                 }
                 i += n + 1;
             }

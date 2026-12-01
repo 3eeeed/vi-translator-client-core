@@ -524,6 +524,8 @@ I18N.add("zh-Hans", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "武器和物品轮盘：其标签页、所选物品及其属性。",
   "Photo mode": "拍照模式",
   "The photo mode's panel: its settings and their descriptions.": "拍照模式的面板:各项设置及其说明。",
+  "Looking for a place": "寻找地点",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "驾驶或步行时环顾四周寻找地点:所见地点的卡片、其操作和图例。",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox（Microsoft 网页播放器）",
   "Xbox player": "Xbox 播放器",

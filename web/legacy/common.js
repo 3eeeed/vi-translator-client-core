@@ -1,4 +1,4 @@
-// Made by tools/legacy-tv-page/build.mjs from web/tv.html and web/common.js (sha256 aac42cf64c85d932818f03e8c5650bac7e43563c701108fb7187d0276543850e): don't edit by hand
+// Made by tools/legacy-tv-page/build.mjs from web/tv.html and web/common.js (sha256 9e769f79cdfe3fceb9db976be9ced5fcc70f81eeadaaca2987d752e9c9f73084): don't edit by hand
 var _excluded = ["tail"];
 function _callSpread(a, e, l) { return a.apply(e, l); }
 function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
@@ -377,6 +377,39 @@ window.AS = function () {
       });
       return "<span style=\"white-space:nowrap\">".concat(imgs.join(""), "</span>").concat(/\s$/.test(run) ? " " : "");
     });
+  }
+  function renderHelp(root, Hb) {
+    var W = root.clientWidth,
+      H = root.clientHeight;
+    if (!Hb || !Hb.ar || !W || !H) return;
+    var k = H / 1080;
+    var gx = Hb.rect[0] * W,
+      gy = Hb.rect[1] * H,
+      gw = Hb.rect[2] * W,
+      gh = Hb.rect[3] * H;
+    var pitch = (Hb.pitch || 33 / 1080) * H;
+    var d = document.createElement("div");
+    Object.assign(d.style, {
+      position: "absolute",
+      left: "".concat(gx, "px"),
+      top: "".concat(gy + gh + 6 * k, "px"),
+      width: "".concat(gw, "px"),
+      boxSizing: "border-box",
+      background: "linear-gradient(90deg, rgba(3,3,6,0.98) 0%, rgba(7,7,10,0.97) 20%, rgba(10,10,14,0.91) 35%, rgba(14,14,18,0.885) 50%, rgba(19,19,23,0.85) 65%, rgba(21,21,26,0.83) 80%, rgba(26,26,32,0.81) 100%)",
+      border: "".concat(Math.max(1, 1.5 * k), "px solid rgba(255,255,255,0.035)"),
+      padding: "".concat(9 * k, "px ").concat(14 * k, "px ").concat(10 * k, "px"),
+      direction: dir(),
+      textAlign: rtl() ? "right" : "left",
+      unicodeBidi: "plaintext",
+      fontFamily: "\"Tajawal\", ".concat(fonts()),
+      fontSize: "".concat((0.7 * pitch).toFixed(1), "px"),
+      lineHeight: "".concat(pitch.toFixed(1), "px"),
+      color: Hb.fg || "#ececec",
+      whiteSpace: "pre-wrap",
+      pointerEvents: "none"
+    });
+    d.innerHTML = withEmoji(Hb.ar, Hb.icons);
+    root.appendChild(d);
   }
   function renderChat(root, C) {
     var W = root.clientWidth,
@@ -2289,7 +2322,8 @@ window.AS = function () {
         });
       };
       var spots = [[gx, gb + gap], [gx, gy - gap - ch], [gx - gap - cw, gy]];
-      var spot = spots.find(function (p) {
+      var left = c.twin_right > 0 ? c.twin_right * W - cw : -1;
+      var spot = left >= 0 && gy + ch <= H ? [left, gy] : spots.find(function (p) {
         return free(p[0], p[1]);
       });
       var above = function above(y) {
@@ -3164,6 +3198,7 @@ window.AS = function () {
     drawLine: drawLine,
     ridePlace: ridePlace,
     measureBox: measureBox,
-    renderPhone: renderPhone
+    renderPhone: renderPhone,
+    renderHelp: renderHelp
   };
 }();

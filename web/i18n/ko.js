@@ -524,6 +524,8 @@ I18N.add("ko", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "무기와 아이템 휠: 탭, 선택한 아이템과 그 능력치.",
   "Photo mode": "사진 모드",
   "The photo mode's panel: its settings and their descriptions.": "사진 모드 패널: 설정과 그 설명.",
+  "Looking for a place": "장소 찾기",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "운전하거나 걷는 중 주변을 둘러보며 장소 찾기: 보이는 장소의 카드, 그 동작, 범례.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (Microsoft 웹 플레이어)",
   "Xbox player": "Xbox 플레이어",

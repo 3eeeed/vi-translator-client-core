@@ -283,7 +283,7 @@ fn content() -> (Value, Value) {
         ("pause_help", "Help pages", "The Help menu's pages: Basics, Inventory, Vehicles and the rest."),
         ("pause_settings", "Settings pages", "The settings: controls, display, audio and the rest."),
         ("pause_tabs", "Tab names", "The row of tabs at the top of every page."),
-        ("help_box", "Help box", "The help box at the top left."),
+        ("help", "Help box", "The help box at the top left."),
         ("instructions", "Instructions", "The instructions under the subtitles."),
         ("game_notices", "Game notices", "The game's notices, like “Controller disconnected”."),
         ("buttons", "Buttons", "The buttons at the bottom right, wherever they show: each icon with its word."),
@@ -291,6 +291,7 @@ fn content() -> (Value, Value) {
         ("mission_failed", "Mission failed", "The “failed” page when a mission is lost: its reason and buttons."),
         ("weapon_wheel", "Weapon wheel", "The weapon and item wheel: its tabs, the selected item and its stats."),
         ("photo_mode", "Photo mode", "The photo mode's panel: its settings and their descriptions."),
+        ("place_lookup", "Looking for a place", "Looking round for places while driving or walking: the card of the place in view, its actions and the legend."),
     ];
     let switches: Map<String, Value> = text.iter().map(|(id, name, about)| (id.to_string(), json!({ "name": name, "about": about }))).collect();
     (groups, Value::Object(switches))
