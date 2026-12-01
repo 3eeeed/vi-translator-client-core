@@ -1495,6 +1495,9 @@ pub fn read_folder(load: &dyn Fn() -> Option<Pages>, dir: &Path, ocr: &Ocr, fres
             if let Some(p) = &l.player {
                 parts.push(format!("player {:?}", p.en));
             }
+            for c in &l.cards {
+                parts.push(format!("card {:?} · {:?} · {} rows", c.title_en, c.text_en, c.rows.len()));
+            }
             if !l.menu.is_empty() {
                 let shown: Vec<String> = l.menu.iter().map(|m| if m.private { "(private)".to_string() } else { m.en.clone() }).collect();
                 parts.push(format!("{} text box(es) {:?}", l.menu.len(), shown));
