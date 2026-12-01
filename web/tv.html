@@ -78,6 +78,13 @@
           areasEl.appendChild(ph);
           AS.renderPhone(ph, state.phone);
         }
+        // (GTA VI's help box, top left: its translation right under it)
+        if (!state.screen && state.help) {
+          const hp = document.createElement("div");
+          Object.assign(hp.style, { position: "absolute", left: "0", top: "0", width: W + "px", height: H + "px" });
+          areasEl.appendChild(hp);
+          AS.renderHelp(hp, state.help);
+        }
         // (the game's buttons bottom right, translated: beside whatever else is up)
         if (state.buttons) {
           const bt = document.createElement("div");

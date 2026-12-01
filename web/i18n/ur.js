@@ -524,6 +524,8 @@ I18N.add("ur", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "ہتھیاروں اور اشیاء کا پہیہ: اس کے ٹیبز، منتخب شے اور اس کے اعداد و شمار۔",
   "Photo mode": "فوٹو موڈ",
   "The photo mode's panel: its settings and their descriptions.": "فوٹو موڈ کا پینل: اس کی ترتیبات اور ان کی وضاحتیں۔",
+  "Looking for a place": "جگہ تلاش کرنا",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "گاڑی چلاتے یا پیدل چلتے وقت اردگرد جگہیں تلاش کرنا: نظر آنے والی جگہ کا کارڈ، اس کے کام اور بٹنوں کی فہرست۔",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (Microsoft کا ویب پلیئر)",
   "Xbox player": "Xbox پلیئر",

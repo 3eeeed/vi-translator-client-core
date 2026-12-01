@@ -524,6 +524,8 @@ I18N.add("ta", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "ஆயுதங்கள் மற்றும் பொருட்களின் சக்கரம்: அதன் தாவல்கள், தேர்ந்த பொருள் மற்றும் அதன் புள்ளிவிவரங்கள்.",
   "Photo mode": "புகைப்பட முறை",
   "The photo mode's panel: its settings and their descriptions.": "புகைப்பட முறையின் பலகம்: அதன் அமைப்புகளும் அவற்றின் விளக்கங்களும்.",
+  "Looking for a place": "இடத்தைத் தேடுதல்",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "ஓட்டும்போதோ நடக்கும்போதோ சுற்றிப் பார்த்து இடங்களைத் தேடுதல்: தெரியும் இடத்தின் அட்டை, அதன் செயல்கள் மற்றும் விளக்கக் குறிப்பு.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (Microsoft-இன் வெப் பிளேயர்)",
   "Xbox player": "Xbox பிளேயர்",

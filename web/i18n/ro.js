@@ -524,6 +524,8 @@ I18N.add("ro", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "Roata armelor și obiectelor: filele ei, obiectul ales și statisticile lui.",
   "Photo mode": "Modul foto",
   "The photo mode's panel: its settings and their descriptions.": "Panoul modului foto: setările lui și descrierile lor.",
+  "Looking for a place": "Căutarea unui loc",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "Privitul în jur după locuri în timp ce conduci sau mergi: cardul locului vizat, acțiunile lui și legenda.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (playerul web Microsoft)",
   "Xbox player": "Playerul Xbox",

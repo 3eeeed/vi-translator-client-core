@@ -524,6 +524,8 @@ I18N.add("te", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "ఆయుధాలు మరియు వస్తువుల చక్రం: దాని ట్యాబ్‌లు, ఎంచుకున్న వస్తువు మరియు దాని గణాంకాలు.",
   "Photo mode": "ఫోటో మోడ్",
   "The photo mode's panel: its settings and their descriptions.": "ఫోటో మోడ్ ప్యానెల్: దాని సెట్టింగ్‌లు మరియు వాటి వివరణలు.",
+  "Looking for a place": "స్థలం వెతకడం",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "డ్రైవ్ చేస్తూ లేదా నడుస్తూ చుట్టూ చూసి స్థలాలు వెతకడం: కనిపిస్తున్న స్థలం కార్డు, దాని చర్యలు మరియు బటన్ల జాబితా.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (Microsoft వెబ్ ప్లేయర్)",
   "Xbox player": "Xbox ప్లేయర్",

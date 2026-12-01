@@ -524,6 +524,8 @@ I18N.add("ja", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "武器とアイテムのホイール：タブ、選択中のアイテムとその性能。",
   "Photo mode": "フォトモード",
   "The photo mode's panel: its settings and their descriptions.": "フォトモードのパネル:設定とその説明。",
+  "Looking for a place": "場所を探す",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "運転中や徒歩中に周りを見回して場所を探す画面:表示中の場所のカード、その操作、凡例。",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox（Microsoft の Web プレーヤー）",
   "Xbox player": "Xbox プレーヤー",

@@ -524,6 +524,8 @@ I18N.add("bn", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "অস্ত্র ও জিনিসের চাকা: এর ট্যাব, বাছাই করা জিনিস ও তার পরিসংখ্যান।",
   "Photo mode": "ফটো মোড",
   "The photo mode's panel: its settings and their descriptions.": "ফটো মোডের প্যানেল: এর সেটিংস ও বিবরণ।",
+  "Looking for a place": "জায়গা খোঁজা",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "গাড়ি চালানো বা হাঁটার সময় চারপাশে জায়গা খোঁজা: দেখানো জায়গার কার্ড, তার কাজগুলো আর বোতামের তালিকা।",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (Microsoft-এর ওয়েব প্লেয়ার)",
   "Xbox player": "Xbox প্লেয়ার",

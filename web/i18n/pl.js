@@ -524,6 +524,8 @@ I18N.add("pl", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "Koło broni i przedmiotów: jego karty, wybrany przedmiot i jego statystyki.",
   "Photo mode": "Tryb fotograficzny",
   "The photo mode's panel: its settings and their descriptions.": "Panel trybu fotograficznego: jego ustawienia i ich opisy.",
+  "Looking for a place": "Szukanie miejsca",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "Rozglądanie się za miejscami podczas jazdy lub chodzenia: karta widocznego miejsca, jej akcje i legenda.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (odtwarzacz internetowy Microsoftu)",
   "Xbox player": "Odtwarzacz Xbox",

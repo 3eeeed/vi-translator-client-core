@@ -524,6 +524,8 @@ I18N.add("tr", {
   "The weapon and item wheel: its tabs, the selected item and its stats.": "Silah ve eşya çarkı: sekmeleri, seçili eşya ve özellikleri.",
   "Photo mode": "Fotoğraf modu",
   "The photo mode's panel: its settings and their descriptions.": "Fotoğraf modunun paneli: ayarları ve açıklamaları.",
+  "Looking for a place": "Yer arama",
+  "Looking round for places while driving or walking: the card of the place in view, its actions and the legend.": "Araç sürerken ya da yürürken çevrede yer arama: görünen yerin kartı, eylemleri ve açıklama.",
   // Xbox with the app's own player
   "Xbox (Microsoft's web player)": "Xbox (Microsoft'un web oynatıcısı)",
   "Xbox player": "Xbox oynatıcısı",

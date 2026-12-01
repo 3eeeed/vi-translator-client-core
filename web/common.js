@@ -312,6 +312,40 @@ window.AS = (() => {
     });
   }
 
+  // GTA VI's help box (the core's helpbox.rs): its translation in a box like the game's, right under it — the same left
+  // and right edges, the game's see-through near-black, its lines a line's pitch apart as the game's, the letters that
+  // size, its icons in their places (cut out of the picture, as the message bubble's emojis are).
+  function renderHelp(root, Hb) {
+    const W = root.clientWidth, H = root.clientHeight;
+    if (!Hb || !Hb.ar || !W || !H) return;
+    const k = H / 1080;
+    const [gx, gy, gw, gh] = [Hb.rect[0] * W, Hb.rect[1] * H, Hb.rect[2] * W, Hb.rect[3] * H];
+    const pitch = (Hb.pitch || 33 / 1080) * H;
+    const d = document.createElement("div");
+    Object.assign(d.style, {
+      position: "absolute",
+      left: `${gx}px`,
+      top: `${gy + gh + 6 * k}px`,
+      width: `${gw}px`,
+      boxSizing: "border-box",
+      // (as the game's box: fitted on 35 captured frames — see renderBox's "game" ground)
+      background: "linear-gradient(90deg, rgba(3,3,6,0.98) 0%, rgba(7,7,10,0.97) 20%, rgba(10,10,14,0.91) 35%, rgba(14,14,18,0.885) 50%, rgba(19,19,23,0.85) 65%, rgba(21,21,26,0.83) 80%, rgba(26,26,32,0.81) 100%)",
+      border: `${Math.max(1, 1.5 * k)}px solid rgba(255,255,255,0.035)`,
+      padding: `${9 * k}px ${14 * k}px ${10 * k}px`,
+      direction: dir(),
+      textAlign: rtl() ? "right" : "left",
+      unicodeBidi: "plaintext",
+      fontFamily: `"Tajawal", ${fonts()}`,
+      fontSize: `${(0.7 * pitch).toFixed(1)}px`,
+      lineHeight: `${pitch.toFixed(1)}px`,
+      color: Hb.fg || "#ececec",
+      whiteSpace: "pre-wrap",
+      pointerEvents: "none",
+    });
+    d.innerHTML = withEmoji(Hb.ar, Hb.icons);
+    root.appendChild(d);
+  }
+
   function renderChat(root, C) {
     const W = root.clientWidth, H = root.clientHeight;
     if (!C || !C.ar || !W || !H) return;
@@ -1609,7 +1643,9 @@ window.AS = (() => {
       const free = (x, y) => x >= 0 && y >= 0 && x + cw <= W && y + ch <= H
         && !avoid.some((a) => x < a.x + a.w && a.x < x + cw && y < a.y + a.h && a.y < y + ch);
       const spots = [[gx, gb + gap], [gx, gy - gap - ch], [gx - gap - cw, gy]];
-      const spot = spots.find((p) => free(p[0], p[1]));
+      // (left of what the game's box belongs to, a place's marker: there, at the box's height, while on the picture)
+      const left = c.twin_right > 0 ? c.twin_right * W - cw : -1;
+      const spot = left >= 0 && gy + ch <= H ? [left, gy] : spots.find((p) => free(p[0], p[1]));
       // (above it: held by its bottom edge, so it grows upward when its pictures or fonts come in, never over the
       // game's box)
       const above = (y) => {
@@ -2331,5 +2367,5 @@ window.AS = (() => {
   // An area's text style: its own, else the profile's (areas from before had none of their own).
   const styleOf = (area, base) => (area && area.style) || base;
 
-  return { _phone: { PHONE_BOX: PHONE_BOX, PHONE_FIT: PHONE_FIT, PHONE_QUAD: PHONE_QUAD }, STEADY, steady, setLang, styleOf, esc, segHtml, rectFor, alignOf, anchor, renderBox, renderScreen, renderButtons, matchedPx, COVER_MATCH, placeUnderText, atText, placeAtText, look, COVER, FOLLOW, fxOf, coverLook, followLook, drawLine, ridePlace, measureBox, renderPhone };
+  return { _phone: { PHONE_BOX: PHONE_BOX, PHONE_FIT: PHONE_FIT, PHONE_QUAD: PHONE_QUAD }, STEADY, steady, setLang, styleOf, esc, segHtml, rectFor, alignOf, anchor, renderBox, renderScreen, renderButtons, matchedPx, COVER_MATCH, placeUnderText, atText, placeAtText, look, COVER, FOLLOW, fxOf, coverLook, followLook, drawLine, ridePlace, measureBox, renderPhone, renderHelp };
 })();

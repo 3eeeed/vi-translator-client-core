@@ -383,7 +383,7 @@ fn off_blend(p: [u8; 3], a: [u8; 3], b: [u8; 3]) -> f64 {
 /// A message's lines with its emojis put in their places as words ("⟦1⟧", numbered in reading
 /// order): in the line they sit in, after the words left of them; one under the text, a line of
 /// its own. `emoji` in frame pixels, the words in the bubble's crop (its top left at `origin`).
-fn with_emojis(mut lines: Vec<Vec<Word>>, emoji: &[(u32, u32, u32, u32)], origin: (u32, u32)) -> Vec<Vec<Word>> {
+pub(crate) fn with_emojis(mut lines: Vec<Vec<Word>>, emoji: &[(u32, u32, u32, u32)], origin: (u32, u32)) -> Vec<Vec<Word>> {
     for (i, e) in emoji.iter().enumerate() {
         let r = (e.0 - origin.0, e.1 - origin.1, e.2, e.3);
         let mid = r.1 + r.3 / 2;
