@@ -56,6 +56,41 @@ pub trait TextRecognizer: Send + Sync {
     fn max_dimension(&self) -> u32;
 }
 
+/// What the app's own translator gave back: the translation, or why there is none (its language not
+/// downloaded yet, no model for it, this iOS too old …).
+#[derive(uniffi::Record, Clone, Debug)]
+pub struct DeviceTranslation {
+    pub text: String,
+    pub error: Option<String>,
+}
+
+/// The app's on-device translator (Google's ML Kit, Apple's Translation): English `text` into `lang`
+/// (one of the core's language codes: "ar", "zh-Hans" …). What the "local" translation service uses on
+/// the phones, whose core has no offline model. Called from the engine's translating thread, a line (or
+/// a sentence of it) at a time: block until it's done.
+#[uniffi::export(with_foreign)]
+pub trait DeviceTranslator: Send + Sync {
+    fn translate(&self, text: String, lang: String) -> DeviceTranslation;
+}
+
+struct DeviceMtAdapter(Arc<dyn DeviceTranslator>);
+
+impl vi_translator_core::translate::DeviceMt for DeviceMtAdapter {
+    fn translate(&self, text: &str, lang: &str) -> anyhow::Result<String> {
+        let r = self.0.translate(text.to_string(), lang.to_string());
+        match r.error {
+            Some(e) => Err(anyhow::anyhow!(e)),
+            None => Ok(r.text),
+        }
+    }
+}
+
+/// The app's on-device translator, for the "local" translation service (once, at start).
+#[uniffi::export]
+pub fn set_device_translator(translator: Arc<dyn DeviceTranslator>) {
+    vi_translator_core::translate::set_device_mt(Arc::new(DeviceMtAdapter(translator)));
+}
+
 /// A line read and translated, to show (or, with an empty `text` and no `error`, the area to clear).
 #[derive(uniffi::Record, Clone, Debug)]
 pub struct TranslatedLine {

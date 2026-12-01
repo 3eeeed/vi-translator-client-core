@@ -171,5 +171,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft রিমোট প্লের জন্য সাইন-ইন প্রত্যাখ্যান করেছে। “উৎস”-এ আবার সাইন ইন করুন।",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "এই Xbox আর আপনার Microsoft অ্যাকাউন্টের তালিকায় নেই। “উৎস”-এ এটি আবার বেছে নিন।",
  "Sign in to Microsoft and choose your Xbox in Source first.": "আগে “উৎস”-এ Microsoft-এ সাইন ইন করুন এবং আপনার Xbox বেছে নিন।",
- "the USB device plugged in isn't a video device (see Source)": "লাগানো USB ডিভাইসটি ভিডিও ডিভাইস নয় (উৎস দেখুন)"
+ "the USB device plugged in isn't a video device (see Source)": "লাগানো USB ডিভাইসটি ভিডিও ডিভাইস নয় (উৎস দেখুন)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "এই ফোনেই চলে: বিনামূল্যে, অ্যাকাউন্ট লাগে না। প্রতিটি ভাষা একবার ডাউনলোড হয় (প্রায় 30 MB), তারপর অফলাইনে কাজ করে। সাধারণ, আক্ষরিক মান।",
+ "Downloading {lang} for the free local translator…": "বিনামূল্যের লোকাল অনুবাদকের জন্য {lang} ডাউনলোড হচ্ছে…",
+ "{lang} is on this phone: it translates offline.": "{lang} এই ফোনে আছে: অফলাইনে অনুবাদ করে।",
+ "Download {lang}": "{lang} ডাউনলোড করুন",
+ "{lang} couldn't be downloaded: {e}": "{lang} ডাউনলোড করা যায়নি: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "বিনামূল্যের লোকাল অনুবাদকে {lang} নেই: অন্য অনুবাদ পরিষেবা বেছে নিন।",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "বিনামূল্যের লোকাল অনুবাদকের জন্য iOS 26 বা নতুন লাগবে: অন্য অনুবাদ পরিষেবা বেছে নিন।",
+ "The language isn't on this phone yet: open Translator to download it.": "ভাষাটি এখনও এই ফোনে নেই: ডাউনলোড করতে অনুবাদক খুলুন।"
 }

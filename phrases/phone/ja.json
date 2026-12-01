@@ -168,5 +168,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft がリモートプレイのサインインを拒否しました。「ソース」でもう一度サインインしてください。",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "この Xbox は Microsoft アカウントの一覧にもうありません。「ソース」でもう一度選択してください。",
  "Sign in to Microsoft and choose your Xbox in Source first.": "先に「ソース」で Microsoft にサインインし、Xbox を選択してください。",
- "the USB device plugged in isn't a video device (see Source)": "接続された USB 機器は映像機器ではありません（ソース を参照）"
+ "the USB device plugged in isn't a video device (see Source)": "接続された USB 機器は映像機器ではありません（ソース を参照）",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "このスマホ上で動作：無料、アカウント不要。各言語は一度だけダウンロード（約 30 MB）すれば、その後はオフラインで使えます。品質は基本的で直訳寄りです。",
+ "Downloading {lang} for the free local translator…": "無料のローカル翻訳用に{lang}をダウンロード中…",
+ "{lang} is on this phone: it translates offline.": "{lang}はこのスマホにあります：オフラインで翻訳します。",
+ "Download {lang}": "{lang}をダウンロード",
+ "{lang} couldn't be downloaded: {e}": "{lang}をダウンロードできませんでした：{e}",
+ "The free local translator has no {lang}: choose another translation service.": "無料のローカル翻訳は{lang}に対応していません：別の翻訳サービスを選んでください。",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "無料のローカル翻訳には iOS 26 以降が必要です：別の翻訳サービスを選んでください。",
+ "The language isn't on this phone yet: open Translator to download it.": "この言語はまだスマホにありません：「翻訳」を開いてダウンロードしてください。"
 }

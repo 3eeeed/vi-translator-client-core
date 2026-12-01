@@ -182,5 +182,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Η Microsoft απέρριψε τη σύνδεση για το Απομακρυσμένο παιχνίδι. Συνδεθείτε ξανά στην Πηγή.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Αυτό το Xbox δεν υπάρχει πια στη λίστα του λογαριασμού σας Microsoft. Επιλέξτε το ξανά στην Πηγή.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "Συνδεθείτε πρώτα στη Microsoft και επιλέξτε το Xbox σας στην Πηγή.",
- "the USB device plugged in isn't a video device (see Source)": "η συνδεδεμένη συσκευή USB δεν είναι συσκευή βίντεο (δείτε Πηγή)"
+ "the USB device plugged in isn't a video device (see Source)": "η συνδεδεμένη συσκευή USB δεν είναι συσκευή βίντεο (δείτε Πηγή)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "Λειτουργεί σε αυτό το τηλέφωνο: δωρεάν, χωρίς λογαριασμό. Κάθε γλώσσα κατεβαίνει μία φορά (περίπου 30 MB) και μετά δουλεύει εκτός σύνδεσης. Βασική, κατά λέξη ποιότητα.",
+ "Downloading {lang} for the free local translator…": "Λήψη: {lang} για τον δωρεάν τοπικό μεταφραστή…",
+ "{lang} is on this phone: it translates offline.": "Τα {lang} είναι σε αυτό το τηλέφωνο: μεταφράζει εκτός σύνδεσης.",
+ "Download {lang}": "Λήψη: {lang}",
+ "{lang} couldn't be downloaded: {e}": "Δεν ήταν δυνατή η λήψη: {lang}: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "Ο δωρεάν τοπικός μεταφραστής δεν έχει {lang}: επιλέξτε άλλη υπηρεσία μετάφρασης.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "Ο δωρεάν τοπικός μεταφραστής χρειάζεται iOS 26 ή νεότερο: επιλέξτε άλλη υπηρεσία μετάφρασης.",
+ "The language isn't on this phone yet: open Translator to download it.": "Η γλώσσα δεν είναι ακόμη στο τηλέφωνο: ανοίξτε τον Μεταφραστή για να την κατεβάσετε."
 }

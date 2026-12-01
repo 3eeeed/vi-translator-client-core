@@ -192,5 +192,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft đã từ chối đăng nhập cho Chơi từ xa. Hãy đăng nhập lại trong Nguồn.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Xbox này không còn trong danh sách của tài khoản Microsoft của bạn. Hãy chọn lại trong Nguồn.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "Hãy đăng nhập Microsoft và chọn Xbox trong Nguồn trước.",
- "the USB device plugged in isn't a video device (see Source)": "thiết bị USB đang cắm không phải thiết bị video (xem Nguồn)"
+ "the USB device plugged in isn't a video device (see Source)": "thiết bị USB đang cắm không phải thiết bị video (xem Nguồn)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "Chạy trên điện thoại này: miễn phí, không cần tài khoản. Mỗi ngôn ngữ tải một lần (khoảng 30 MB), sau đó dùng ngoại tuyến. Chất lượng cơ bản, dịch sát chữ.",
+ "Downloading {lang} for the free local translator…": "Đang tải {lang} cho trình dịch cục bộ miễn phí…",
+ "{lang} is on this phone: it translates offline.": "{lang} đã có trên điện thoại: dịch ngoại tuyến.",
+ "Download {lang}": "Tải {lang}",
+ "{lang} couldn't be downloaded: {e}": "Không tải được {lang}: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "Trình dịch cục bộ miễn phí không có {lang}: hãy chọn dịch vụ dịch khác.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "Trình dịch cục bộ miễn phí cần iOS 26 trở lên: hãy chọn dịch vụ dịch khác.",
+ "The language isn't on this phone yet: open Translator to download it.": "Ngôn ngữ chưa có trên điện thoại: mở Trình dịch để tải về."
 }

@@ -170,5 +170,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft ने रिमोट प्लेसाठी साइन-इन नाकारले. “स्रोत” मध्ये पुन्हा साइन इन करा.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "हा Xbox आता तुमच्या Microsoft खात्याच्या यादीत नाही. “स्रोत” मध्ये तो पुन्हा निवडा.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "आधी “स्रोत” मध्ये Microsoft मध्ये साइन इन करा आणि तुमचा Xbox निवडा.",
- "the USB device plugged in isn't a video device (see Source)": "जोडलेले USB डिव्हाइस व्हिडिओ डिव्हाइस नाही (स्रोत पाहा)"
+ "the USB device plugged in isn't a video device (see Source)": "जोडलेले USB डिव्हाइस व्हिडिओ डिव्हाइस नाही (स्रोत पाहा)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "याच फोनवर चालते: मोफत, खात्याशिवाय. प्रत्येक भाषा एकदाच डाउनलोड होते (सुमारे 30 MB), मग ऑफलाइन चालते. मूलभूत, शब्दशः गुणवत्ता.",
+ "Downloading {lang} for the free local translator…": "मोफत स्थानिक भाषांतरकारासाठी {lang} डाउनलोड होत आहे…",
+ "{lang} is on this phone: it translates offline.": "{lang} या फोनवर आहे: ऑफलाइन भाषांतर करते.",
+ "Download {lang}": "{lang} डाउनलोड करा",
+ "{lang} couldn't be downloaded: {e}": "{lang} डाउनलोड करता आली नाही: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "मोफत स्थानिक भाषांतरकारात {lang} नाही: दुसरी भाषांतर सेवा निवडा.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "मोफत स्थानिक भाषांतरकारासाठी iOS 26 किंवा नवीन आवश्यक आहे: दुसरी भाषांतर सेवा निवडा.",
+ "The language isn't on this phone yet: open Translator to download it.": "ही भाषा अजून या फोनवर नाही: डाउनलोड करण्यासाठी भाषांतरकार उघडा."
 }

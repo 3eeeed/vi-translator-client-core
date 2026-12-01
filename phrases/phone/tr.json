@@ -194,5 +194,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft, Uzaktan Oynatma için oturum açmayı reddetti. Kaynak'da yeniden oturum aç.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Bu Xbox artık Microsoft hesabının listesinde değil. Kaynak'da yeniden seç.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "Önce Kaynak'da Microsoft'ta oturum aç ve Xbox'ını seç.",
- "the USB device plugged in isn't a video device (see Source)": "takılı USB cihazı bir video cihazı değil (bkz. Kaynak)"
+ "the USB device plugged in isn't a video device (see Source)": "takılı USB cihazı bir video cihazı değil (bkz. Kaynak)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "Bu telefonda çalışır: ücretsiz, hesap gerekmez. Her dil bir kez indirilir (yaklaşık 30 MB), sonra çevrimdışı çalışır. Temel, kelimesi kelimesine kalite.",
+ "Downloading {lang} for the free local translator…": "Ücretsiz yerel çevirmen için {lang} indiriliyor…",
+ "{lang} is on this phone: it translates offline.": "{lang} bu telefonda: çevrimdışı çevirir.",
+ "Download {lang}": "{lang} indir",
+ "{lang} couldn't be downloaded: {e}": "{lang} indirilemedi: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "Ücretsiz yerel çevirmende {lang} yok: başka bir çeviri hizmeti seç.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "Ücretsiz yerel çevirmen için iOS 26 veya daha yenisi gerekir: başka bir çeviri hizmeti seç.",
+ "The language isn't on this phone yet: open Translator to download it.": "Dil henüz bu telefonda değil: indirmek için Çevirmen'i aç."
 }

@@ -199,5 +199,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft menolak proses masuk untuk Remote Play. Masuk lagi di Sumber.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Xbox ini sudah tidak ada di daftar akun Microsoft Anda. Pilih lagi di Sumber.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "Masuk ke Microsoft dan pilih Xbox Anda di Sumber terlebih dahulu.",
- "the USB device plugged in isn't a video device (see Source)": "perangkat USB yang terpasang bukan perangkat video (lihat Sumber)"
+ "the USB device plugged in isn't a video device (see Source)": "perangkat USB yang terpasang bukan perangkat video (lihat Sumber)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "Berjalan di ponsel ini: gratis, tanpa akun. Tiap bahasa diunduh sekali (sekitar 30 MB), lalu bekerja offline. Kualitas dasar dan harfiah.",
+ "Downloading {lang} for the free local translator…": "Mengunduh {lang} untuk penerjemah lokal gratis…",
+ "{lang} is on this phone: it translates offline.": "{lang} ada di ponsel ini: menerjemahkan secara offline.",
+ "Download {lang}": "Unduh {lang}",
+ "{lang} couldn't be downloaded: {e}": "{lang} tidak dapat diunduh: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "Penerjemah lokal gratis tidak punya {lang}: pilih layanan terjemahan lain.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "Penerjemah lokal gratis memerlukan iOS 26 atau yang lebih baru: pilih layanan terjemahan lain.",
+ "The language isn't on this phone yet: open Translator to download it.": "Bahasa ini belum ada di ponsel: buka Penerjemah untuk mengunduhnya."
 }

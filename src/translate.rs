@@ -200,6 +200,24 @@ impl LocalMt {
     }
 }
 
+/// A translator the app brings with it: the phones' on-device translation (Google's ML Kit, Apple's
+/// Translation), English to `lang` (one of the core's language codes). What "local" uses in a build
+/// without an offline model of its own. Called from the engine's translating thread; blocking.
+pub trait DeviceMt: Send + Sync {
+    fn translate(&self, text: &str, lang: &str) -> Result<String>;
+}
+
+static DEVICE_MT: std::sync::RwLock<Option<std::sync::Arc<dyn DeviceMt>>> = std::sync::RwLock::new(None);
+
+/// The app's on-device translator (set once, at start).
+pub fn set_device_mt(t: std::sync::Arc<dyn DeviceMt>) {
+    *DEVICE_MT.write().unwrap_or_else(|e| e.into_inner()) = Some(t);
+}
+
+fn device_mt() -> Option<std::sync::Arc<dyn DeviceMt>> {
+    DEVICE_MT.read().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
 /// Whether this build has the free offline translator (the phone apps and the Intel Mac app don't:
 /// ONNX Runtime is big, and has no Intel Mac build). Without it "local" means the reviewed
 /// translations only.
@@ -543,6 +561,13 @@ impl Translator {
 
     fn mt_batch(&mut self, cfg: &Config, texts: &[String], status: &dyn Fn(String)) -> Result<Vec<String>> {
         match cfg.engine.as_str() {
+            // (the phones: their own on-device translator, when the app gave one and this build has no model)
+            "local" if !HAS_OFFLINE && device_mt().is_some() => {
+                let d = device_mt().unwrap();
+                texts.iter().map(|t| d.translate(t, &cfg.target_lang)).collect()
+            }
+            // (the phones' "Translation memory only": nothing else is asked)
+            "memory" => bail!("Not in the translation memory: no translation service is chosen."),
             "local" => {
                 if self.local.is_none() {
                     // (a download that failed is tried again after a while, not on every line)
@@ -1464,5 +1489,33 @@ mod prompt_tests {
         let long = "x".repeat(NOTES_MAX_CHARS + 500);
         let block = player_notes(&cfg_with("msa", &long));
         assert_eq!(block.chars().filter(|&c| c == 'x').count(), NOTES_MAX_CHARS);
+    }
+}
+
+#[cfg(test)]
+#[cfg(not(feature = "offline"))]
+mod device_tests {
+    use super::*;
+
+    struct Upper;
+
+    impl DeviceMt for Upper {
+        fn translate(&self, text: &str, lang: &str) -> Result<String> {
+            // (the language asked, as a word the English check lets through)
+            Ok(format!("{} {}", if lang == "ar" { "ترجمة" } else { "؟" }, text.len()))
+        }
+    }
+
+    /// On the phones "local" is the app's own translator, a sentence at a time; "memory" asks nobody.
+    #[test]
+    fn local_is_the_device_translator_and_memory_asks_nobody() {
+        set_device_mt(std::sync::Arc::new(Upper));
+        let mut tr = Translator::new(std::env::temp_dir().join("vit-device-test"));
+        let cfg = Config { engine: "local".into(), target_lang: "ar".into(), ..Config::default() };
+        let out = tr.translate(&cfg, "Hold on. Go now.", &[], &[], &|_| {}).unwrap();
+        let text: String = out.iter().map(|s| s.0.as_str()).collect();
+        assert_eq!(text, "ترجمة 8 ترجمة 7");
+        let cfg = Config { engine: "memory".into(), target_lang: "ar".into(), ..Config::default() };
+        assert!(tr.translate(&cfg, "Something new.", &[], &[], &|_| {}).is_err());
     }
 }

@@ -174,5 +174,13 @@
  "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "రిమోట్ ప్లే కోసం సైన్-ఇన్‌ను Microsoft తిరస్కరించింది. మూలం‌లో మళ్లీ సైన్ ఇన్ చేయండి.",
  "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "ఈ Xbox ఇప్పుడు మీ Microsoft ఖాతా జాబితాలో లేదు. మూలం‌లో దాన్ని మళ్లీ ఎంచుకోండి.",
  "Sign in to Microsoft and choose your Xbox in Source first.": "ముందుగా మూలం‌లో Microsoftకు సైన్ ఇన్ చేసి, మీ Xboxను ఎంచుకోండి.",
- "the USB device plugged in isn't a video device (see Source)": "ప్లగ్ ఇన్ చేసిన USB పరికరం వీడియో పరికరం కాదు (మూలం చూడండి)"
+ "the USB device plugged in isn't a video device (see Source)": "ప్లగ్ ఇన్ చేసిన USB పరికరం వీడియో పరికరం కాదు (మూలం చూడండి)",
+ "Runs on this phone: free, no account. Each language downloads once (about 30 MB), then it works offline. Basic, literal quality.": "ఈ ఫోన్‌లోనే నడుస్తుంది: ఉచితం, ఖాతా అవసరం లేదు. ప్రతి భాష ఒకసారి డౌన్‌లోడ్ అవుతుంది (సుమారు 30 MB), తర్వాత ఆఫ్‌లైన్‌లో పనిచేస్తుంది. ప్రాథమిక, పదానికి పదం నాణ్యత.",
+ "Downloading {lang} for the free local translator…": "ఉచిత లోకల్ అనువాదకం కోసం {lang} డౌన్‌లోడ్ అవుతోంది…",
+ "{lang} is on this phone: it translates offline.": "{lang} ఈ ఫోన్‌లో ఉంది: ఆఫ్‌లైన్‌లో అనువదిస్తుంది.",
+ "Download {lang}": "{lang} డౌన్‌లోడ్ చేయండి",
+ "{lang} couldn't be downloaded: {e}": "{lang} డౌన్‌లోడ్ కాలేదు: {e}",
+ "The free local translator has no {lang}: choose another translation service.": "ఉచిత లోకల్ అనువాదకంలో {lang} లేదు: వేరే అనువాద సేవను ఎంచుకోండి.",
+ "The free local translator needs iOS 26 or newer: choose another translation service.": "ఉచిత లోకల్ అనువాదకానికి iOS 26 లేదా కొత్తది కావాలి: వేరే అనువాద సేవను ఎంచుకోండి.",
+ "The language isn't on this phone yet: open Translator to download it.": "ఈ భాష ఇంకా ఫోన్‌లో లేదు: డౌన్‌లోడ్ చేయడానికి అనువాదకం తెరవండి."
 }

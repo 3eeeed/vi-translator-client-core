@@ -243,6 +243,13 @@ typedef void (*UniffiForeignFutureCompleteVoid)(uint64_t, UniffiForeignFutureRes
     );
 
 #endif
+#ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_DEVICE_TRANSLATOR_METHOD0
+#define UNIFFI_FFIDEF_CALLBACK_INTERFACE_DEVICE_TRANSLATOR_METHOD0
+typedef void (*UniffiCallbackInterfaceDeviceTranslatorMethod0)(uint64_t, RustBuffer, RustBuffer, RustBuffer* _Nonnull, 
+        RustCallStatus *_Nonnull uniffiCallStatus
+    );
+
+#endif
 #ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_ENGINE_LISTENER_METHOD0
 #define UNIFFI_FFIDEF_CALLBACK_INTERFACE_ENGINE_LISTENER_METHOD0
 typedef void (*UniffiCallbackInterfaceEngineListenerMethod0)(uint64_t, RustBuffer, void* _Nonnull, 
@@ -292,6 +299,15 @@ typedef void (*UniffiCallbackInterfaceXboxTokenListenerMethod0)(uint64_t, RustBu
     );
 
 #endif
+#ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_DEVICE_TRANSLATOR
+#define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_DEVICE_TRANSLATOR
+typedef struct UniffiVTableCallbackInterfaceDeviceTranslator {
+    UniffiCallbackInterfaceFree _Nonnull uniffiFree;
+    UniffiCallbackInterfaceClone _Nonnull uniffiClone;
+    UniffiCallbackInterfaceDeviceTranslatorMethod0 _Nonnull translate;
+} UniffiVTableCallbackInterfaceDeviceTranslator;
+
+#endif
 #ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_ENGINE_LISTENER
 #define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_ENGINE_LISTENER
 typedef struct UniffiVTableCallbackInterfaceEngineListener {
@@ -322,6 +338,26 @@ typedef struct UniffiVTableCallbackInterfaceXboxTokenListener {
     UniffiCallbackInterfaceXboxTokenListenerMethod0 _Nonnull onRefreshToken;
 } UniffiVTableCallbackInterfaceXboxTokenListener;
 
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_CLONE_DEVICETRANSLATOR
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_CLONE_DEVICETRANSLATOR
+uint64_t uniffi_vi_translator_ffi_fn_clone_devicetranslator(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FREE_DEVICETRANSLATOR
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FREE_DEVICETRANSLATOR
+void uniffi_vi_translator_ffi_fn_free_devicetranslator(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_INIT_CALLBACK_VTABLE_DEVICETRANSLATOR
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_INIT_CALLBACK_VTABLE_DEVICETRANSLATOR
+void uniffi_vi_translator_ffi_fn_init_callback_vtable_devicetranslator(const UniffiVTableCallbackInterfaceDeviceTranslator* _Nonnull vtable
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_DEVICETRANSLATOR_TRANSLATE
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_DEVICETRANSLATOR_TRANSLATE
+RustBuffer uniffi_vi_translator_ffi_fn_method_devicetranslator_translate(uint64_t ptr, RustBuffer text, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_CLONE_ENGINE
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_CLONE_ENGINE
@@ -734,6 +770,11 @@ RustBuffer uniffi_vi_translator_ffi_fn_func_core_version(RustCallStatus *_Nonnul
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_LANGUAGES
 RustBuffer uniffi_vi_translator_ffi_fn_func_languages(RustCallStatus *_Nonnull out_status
     
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_SET_DEVICE_TRANSLATOR
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_SET_DEVICE_TRANSLATOR
+void uniffi_vi_translator_ffi_fn_func_set_device_translator(uint64_t translator, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_FUNC_PS_CONSOLE_FROM_JSON
@@ -1169,6 +1210,12 @@ uint16_t uniffi_vi_translator_ffi_checksum_func_languages(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_SET_DEVICE_TRANSLATOR
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_SET_DEVICE_TRANSLATOR
+uint16_t uniffi_vi_translator_ffi_checksum_func_set_device_translator(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_PS_CONSOLE_FROM_JSON
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_PS_CONSOLE_FROM_JSON
 uint16_t uniffi_vi_translator_ffi_checksum_func_ps_console_from_json(void
@@ -1352,6 +1399,12 @@ uint16_t uniffi_vi_translator_ffi_checksum_func_xbox_request_code(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_XBOX_STEREO
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_FUNC_XBOX_STEREO
 uint16_t uniffi_vi_translator_ffi_checksum_func_xbox_stereo(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_DEVICETRANSLATOR_TRANSLATE
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_DEVICETRANSLATOR_TRANSLATE
+uint16_t uniffi_vi_translator_ffi_checksum_method_devicetranslator_translate(void
     
 );
 #endif
