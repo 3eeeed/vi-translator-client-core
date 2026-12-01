@@ -2072,9 +2072,9 @@ window.AS = (() => {
       maxWidth: `${Math.max(W * 0.6, r[2])}px`,
       boxSizing: "border-box",
     });
-    // (the English in two lines or more, the Arabic shorter: as many lines as it, filling the box that hides
-    // it — one line over two English ones was a tall black box with a line in its middle. Never more lines
-    // than the English: half as wide each left a word on a third)
+    // (the English in two lines or more: the Arabic never takes more lines than it — half as wide each left a
+    // word on a third — and never wraps narrower than the box that hides it: kept to the English's line count,
+    // a shorter Arabic was a column of short lines down the middle of a wide box. Fewer lines, the box's width)
     const rows = Math.round(tb[3] / (lineH || tb[3]));
     const t = box.firstElementChild;
     // (not when it has lines of its own: two speakers' lines, one under the other)
@@ -2087,7 +2087,9 @@ window.AS = (() => {
       // (measured as nothing — drawn while the window wasn't laid out yet, or hidden for a moment: left as it is.
       // Balanced from a width of 0 it stayed 0, one letter a line down a tall black box over the picture)
       if (one > 0 && lh > 0) {
-        for (let w = Math.max(Math.ceil(one / rows), 4 * lh); ; w += lh / 2) {
+        const cs = getComputedStyle(box);
+        const inner = r[2] - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        for (let w = Math.max(Math.ceil(one / rows), 4 * lh, inner); ; w += lh / 2) {
           t.style.maxWidth = `${w}px`;
           if (t.getBoundingClientRect().height <= rows * line + 1 || w >= limit) break;
         }

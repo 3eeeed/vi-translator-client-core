@@ -1,4 +1,4 @@
-// Made by tools/legacy-tv-page/build.mjs from web/tv.html and web/common.js (sha256 793c7de7e90d3c83cb55a36cac3d3c0b598fced592e2c5970e68ad2de1307ed5): don't edit by hand
+// Made by tools/legacy-tv-page/build.mjs from web/tv.html and web/common.js (sha256 91951f6a58c7b12304fc7e8e910f92a956aafcd0d17c44451e281ae1733add00): don't edit by hand
 var _excluded = ["tail"];
 function _callSpread(a, e, l) { return a.apply(e, l); }
 function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
@@ -2797,7 +2797,9 @@ window.AS = function () {
         textWrap: "balance"
       });
       if (one > 0 && lh > 0) {
-        for (var w = Math.max(Math.ceil(one / rows), 4 * lh);; w += lh / 2) {
+        var cs = getComputedStyle(box);
+        var inner = r[2] - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        for (var w = Math.max(Math.ceil(one / rows), 4 * lh, inner);; w += lh / 2) {
           t.style.maxWidth = "".concat(w, "px");
           if (t.getBoundingClientRect().height <= rows * line + 1 || w >= limit) break;
         }
