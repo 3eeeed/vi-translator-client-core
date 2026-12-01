@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Made by tools/legacy-tv-page/build.mjs from web/tv.html and web/common.js (sha256 91951f6a58c7b12304fc7e8e910f92a956aafcd0d17c44451e281ae1733add00): don't edit by hand -->
+<!-- Made by tools/legacy-tv-page/build.mjs from web/tv.html and web/common.js (sha256 aac42cf64c85d932818f03e8c5650bac7e43563c701108fb7187d0276543850e): don't edit by hand -->
 <html lang="ar">
   <head>
     <meta charset="utf-8" />
@@ -49,49 +49,53 @@ function draw() {
     screenEl.innerHTML = "";
     return;
   }
-  if (!state.screen) {
+  var keep = state.screen ? state.screen.keep_areas || [] : null;
+  if (!state.screen || keep.length) {
     var _iterator = _createForOfIteratorHelper(state.areas),
       _step;
     try {
       var _loop = function _loop() {
-        var a = _step.value;
-        var ev = state.shown[a.id];
-        var cover = (state.covers || {})[a.id] || null;
-        if (!a.enabled || (!ev || !ev.segments || !ev.segments.length) && !cover) return 1;
-        var px = {
-          x: a.x * W,
-          y: a.y * H,
-          w: a.w * W,
-          h: a.h * H
-        };
-        var r = AS.rectFor(a.placement, px, W, H, a);
-        var band = document.createElement("div");
-        band.className = "band";
-        Object.assign(band.style, {
-          left: "".concat(r.x, "px"),
-          top: "".concat(r.y, "px"),
-          width: "".concat(r.w, "px"),
-          height: "".concat(r.h, "px")
-        });
-        var box = document.createElement("div");
-        band.appendChild(box);
-        areasEl.appendChild(band);
-        AS.anchor(band, a.placement, a);
-        var ride = AS.ridePlace(a, state.areas, state.area_fx, state.profile_opts, state.shown || {}, state.covers || {}, W, H, function (f, e) {
-          return AS.measureBox(probe, f, state.style, state.profile_opts, e, k, H, a.w * W);
-        });
-        AS.drawLine(box, a, state.style, state.profile_opts, state.area_fx, ev, cover, k, H, {
-          W: W,
-          H: H,
-          ox: r.x,
-          oy: r.y,
-          areaW: px.w,
-          areaH: px.h,
-          ride: ride
-        });
-      };
+          var a = _step.value;
+          if (keep && !keep.includes(a.id)) return 0;
+          var ev = state.shown[a.id];
+          var cover = (state.covers || {})[a.id] || null;
+          if (!a.enabled || (!ev || !ev.segments || !ev.segments.length) && !cover) return 0;
+          var px = {
+            x: a.x * W,
+            y: a.y * H,
+            w: a.w * W,
+            h: a.h * H
+          };
+          var r = AS.rectFor(a.placement, px, W, H, a);
+          var band = document.createElement("div");
+          band.className = "band";
+          Object.assign(band.style, {
+            left: "".concat(r.x, "px"),
+            top: "".concat(r.y, "px"),
+            width: "".concat(r.w, "px"),
+            height: "".concat(r.h, "px")
+          });
+          var box = document.createElement("div");
+          band.appendChild(box);
+          areasEl.appendChild(band);
+          AS.anchor(band, a.placement, a);
+          var ride = AS.ridePlace(a, state.areas, state.area_fx, state.profile_opts, state.shown || {}, state.covers || {}, W, H, function (f, e) {
+            return AS.measureBox(probe, f, state.style, state.profile_opts, e, k, H, a.w * W);
+          });
+          AS.drawLine(box, a, state.style, state.profile_opts, state.area_fx, ev, cover, k, H, {
+            W: W,
+            H: H,
+            ox: r.x,
+            oy: r.y,
+            areaW: px.w,
+            areaH: px.h,
+            ride: ride
+          });
+        },
+        _ret;
       for (_iterator.s(); !(_step = _iterator.n()).done;) {
-        if (_loop()) continue;
+        _ret = _loop();
+        if (_ret === 0) continue;
       }
     } catch (err) {
       _iterator.e(err);

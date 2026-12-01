@@ -1587,8 +1587,10 @@ impl Reader {
                     let pause = screen.is_some();
                     let pace = if pause { (1000 / c.capture_fps.clamp(1, 60) as u64).min(interval_ms) } else { interval_ms };
                     let spent = t0.elapsed();
-                    // (normal areas pause while the page is up)
-                    done!(Duration::from_millis(pace.max(30)).saturating_sub(spent));
+                    // (normal areas pause while the page is up — but those the page keeps: read on below)
+                    if screen.as_ref().is_none_or(|s| s.keep_areas.is_empty()) {
+                        done!(Duration::from_millis(pace.max(30)).saturating_sub(spent));
+                    }
                 }
             } else if screen.is_some() {
                 // (no whole frame to look for pages in)
@@ -1955,7 +1957,9 @@ impl Reader {
                 }
                 keep
             });
-            for area_cfg in c.areas.iter().filter(|a| a.enabled) {
+            // (a page up: only the areas it keeps — see ScreenLayout::keep_areas)
+            let kept: Option<Vec<String>> = screen.as_ref().map(|s| s.keep_areas.clone());
+            for area_cfg in c.areas.iter().filter(|a| a.enabled && kept.as_ref().is_none_or(|k| k.contains(&a.id))) {
                 // (an area whose lines stack up is read up to STACK_H above it too: see bottom_stack)
                 let stacks = c.fx(&area_cfg.id).stacks(&area_cfg.id);
                 // (when the English counts as gone: lines that stack up come and go quickly; an
