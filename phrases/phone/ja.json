@@ -161,5 +161,12 @@
  "Where the app reads text in the picture": "アプリが映像の中で文字を読み取る場所",
  "Game pages with ready translations": "翻訳済みのゲーム画面",
  "This service has no model or style to choose.": "このサービスには選べるモデルやスタイルはありません。",
- "Other devices": "ほかのデバイス"
+ "Other devices": "ほかのデバイス",
+ "Press Start translating on Home.": "ホームで「翻訳を開始」を押してください。",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "キャプチャーボードはカメラとして開きましたが、映像が届きません：ゲーム機の電源は入っていて、HDMI がボードの HDMI 入力に接続されていますか？（または ソース でアプリの USB ドライバーを選んでください。）",
+ "Signed out of Microsoft. Sign in again in Source.": "Microsoft からサインアウトしました。「ソース」でもう一度サインインしてください。",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft がリモートプレイのサインインを拒否しました。「ソース」でもう一度サインインしてください。",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "この Xbox は Microsoft アカウントの一覧にもうありません。「ソース」でもう一度選択してください。",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "先に「ソース」で Microsoft にサインインし、Xbox を選択してください。",
+ "the USB device plugged in isn't a video device (see Source)": "接続された USB 機器は映像機器ではありません（ソース を参照）"
 }

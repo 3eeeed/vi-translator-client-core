@@ -175,5 +175,12 @@
  "Where the app reads text in the picture": "Πού διαβάζει η εφαρμογή κείμενο στην εικόνα",
  "Game pages with ready translations": "Σελίδες του παιχνιδιού με έτοιμες μεταφράσεις",
  "This service has no model or style to choose.": "Αυτή η υπηρεσία δεν έχει μοντέλο ή ύφος για επιλογή.",
- "Other devices": "Άλλες συσκευές"
+ "Other devices": "Άλλες συσκευές",
+ "Press Start translating on Home.": "Πατήστε Έναρξη μετάφρασης στην Αρχική.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "η κάρτα καταγραφής άνοιξε ως κάμερα αλλά δεν έστειλε εικόνα: είναι ανοιχτή η κονσόλα και συνδεδεμένο το HDMI της στην είσοδο HDMI της κάρτας; (Ή επιλέξτε το πρόγραμμα οδήγησης USB της εφαρμογής στην Πηγή.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Αποσυνδεθήκατε από τη Microsoft. Συνδεθείτε ξανά στην Πηγή.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Η Microsoft απέρριψε τη σύνδεση για το Απομακρυσμένο παιχνίδι. Συνδεθείτε ξανά στην Πηγή.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Αυτό το Xbox δεν υπάρχει πια στη λίστα του λογαριασμού σας Microsoft. Επιλέξτε το ξανά στην Πηγή.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Συνδεθείτε πρώτα στη Microsoft και επιλέξτε το Xbox σας στην Πηγή.",
+ "the USB device plugged in isn't a video device (see Source)": "η συνδεδεμένη συσκευή USB δεν είναι συσκευή βίντεο (δείτε Πηγή)"
 }

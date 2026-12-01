@@ -180,5 +180,12 @@
  "Where the app reads text in the picture": "Kung saan binabasa ng app ang teksto sa larawan",
  "Game pages with ready translations": "Mga pahina ng laro na may handang salin",
  "This service has no model or style to choose.": "Walang model o estilong mapipili sa serbisyong ito.",
- "Other devices": "Ibang mga device"
+ "Other devices": "Ibang mga device",
+ "Press Start translating on Home.": "Pindutin ang Simulan ang pagsasalin sa Home.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "nabuksan ang capture card bilang camera pero walang ipinadalang larawan: naka-on ba ang console, at nakasaksak ba ang HDMI nito sa HDMI in ng card? (O piliin ang USB driver ng app sa Source.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Naka-sign out na sa Microsoft. Mag-sign in ulit sa Source.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Tinanggihan ng Microsoft ang pag-sign in para sa Remote Play. Mag-sign in ulit sa Source.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Wala na sa listahan ng Microsoft account mo ang Xbox na ito. Piliin ulit ito sa Source.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Mag-sign in muna sa Microsoft at piliin ang Xbox mo sa Source.",
+ "the USB device plugged in isn't a video device (see Source)": "hindi video device ang nakasaksak na USB device (tingnan ang Source)"
 }

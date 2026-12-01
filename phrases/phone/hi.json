@@ -168,5 +168,12 @@
  "Where the app reads text in the picture": "ऐप तस्वीर में टेक्स्ट कहाँ पढ़ता है",
  "Game pages with ready translations": "गेम के पेज जिनके अनुवाद तैयार हैं",
  "This service has no model or style to choose.": "इस सेवा में चुनने के लिए कोई मॉडल या शैली नहीं है।",
- "Other devices": "दूसरे डिवाइस"
+ "Other devices": "दूसरे डिवाइस",
+ "Press Start translating on Home.": "“होम” में “अनुवाद शुरू करें” दबाएँ।",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "कैप्चर कार्ड कैमरे के रूप में खुला, लेकिन कोई तस्वीर नहीं भेजी: क्या कंसोल चालू है, और उसका HDMI कार्ड के HDMI in में लगा है? (या स्रोत में ऐप का USB ड्राइवर चुनें।)",
+ "Signed out of Microsoft. Sign in again in Source.": "Microsoft से साइन आउट हो गया। “स्रोत” में फिर से साइन इन करें।",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft ने रिमोट प्ले के लिए साइन-इन मना कर दिया। “स्रोत” में फिर से साइन इन करें।",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "यह Xbox अब आपके Microsoft अकाउंट की सूची में नहीं है। “स्रोत” में इसे फिर से चुनें।",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "पहले “स्रोत” में Microsoft में साइन इन करें और अपना Xbox चुनें।",
+ "the USB device plugged in isn't a video device (see Source)": "लगा हुआ USB डिवाइस वीडियो डिवाइस नहीं है (स्रोत देखें)"
 }

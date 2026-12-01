@@ -167,5 +167,12 @@
  "Where the app reads text in the picture": "యాప్ చిత్రంలో వచనాన్ని ఎక్కడ చదువుతుంది",
  "Game pages with ready translations": "సిద్ధంగా ఉన్న అనువాదాలతో గేమ్ పేజీలు",
  "This service has no model or style to choose.": "ఈ సేవలో ఎంచుకోవడానికి మోడల్ లేదా శైలి లేదు.",
- "Other devices": "ఇతర పరికరాలు"
+ "Other devices": "ఇతర పరికరాలు",
+ "Press Start translating on Home.": "హోమ్లో అనువాదం ప్రారంభించు నొక్కండి.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "క్యాప్చర్ కార్డ్ కెమెరాగా తెరుచుకుంది కానీ చిత్రం పంపలేదు: కన్సోల్ ఆన్‌లో ఉందా, దాని HDMI కార్డ్ HDMI inలోకి ప్లగ్ చేయబడిందా? (లేదా మూలంలో యాప్ USB డ్రైవర్‌ను ఎంచుకోండి.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Microsoft నుండి సైన్ అవుట్ అయ్యారు. మూలం‌లో మళ్లీ సైన్ ఇన్ చేయండి.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "రిమోట్ ప్లే కోసం సైన్-ఇన్‌ను Microsoft తిరస్కరించింది. మూలం‌లో మళ్లీ సైన్ ఇన్ చేయండి.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "ఈ Xbox ఇప్పుడు మీ Microsoft ఖాతా జాబితాలో లేదు. మూలం‌లో దాన్ని మళ్లీ ఎంచుకోండి.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "ముందుగా మూలం‌లో Microsoftకు సైన్ ఇన్ చేసి, మీ Xboxను ఎంచుకోండి.",
+ "the USB device plugged in isn't a video device (see Source)": "ప్లగ్ ఇన్ చేసిన USB పరికరం వీడియో పరికరం కాదు (మూలం చూడండి)"
 }

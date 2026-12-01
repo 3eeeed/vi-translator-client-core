@@ -188,5 +188,12 @@
  "Where the app reads text in the picture": "Waar de app tekst in het beeld leest",
  "Game pages with ready translations": "Gamepagina's met kant-en-klare vertalingen",
  "This service has no model or style to choose.": "Bij deze dienst valt geen model of stijl te kiezen.",
- "Other devices": "Andere apparaten"
+ "Other devices": "Andere apparaten",
+ "Press Start translating on Home.": "Druk op Vertalen starten bij Start.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "de capture card is als camera geopend maar stuurt geen beeld: staat de console aan en zit de HDMI-kabel in de HDMI-ingang van de kaart? (Of kies de USB-driver van de app in Bron.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Afgemeld bij Microsoft. Meld je opnieuw aan bij Bron.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft heeft de aanmelding voor Remote Play geweigerd. Meld je opnieuw aan bij Bron.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Deze Xbox staat niet meer in de lijst van je Microsoft-account. Kies hem opnieuw bij Bron.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Meld je eerst aan bij Microsoft en kies je Xbox bij Bron.",
+ "the USB device plugged in isn't a video device (see Source)": "het aangesloten USB-apparaat is geen videoapparaat (zie Bron)"
 }

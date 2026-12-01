@@ -187,5 +187,12 @@
  "Where the app reads text in the picture": "Uygulamanın görüntüdeki metni nereden okuduğu",
  "Game pages with ready translations": "Hazır çevirisi olan oyun sayfaları",
  "This service has no model or style to choose.": "Bu hizmette seçilecek bir model veya üslup yok.",
- "Other devices": "Diğer cihazlar"
+ "Other devices": "Diğer cihazlar",
+ "Press Start translating on Home.": "Ana sayfa'da Çevirmeye başla'ya bas.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "yakalama kartı kamera olarak açıldı ama görüntü göndermedi: konsol açık mı ve HDMI'ı kartın HDMI girişine takılı mı? (Ya da Kaynak'ta uygulamanın USB sürücüsünü seç.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Microsoft oturumu kapatıldı. Kaynak'da yeniden oturum aç.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft, Uzaktan Oynatma için oturum açmayı reddetti. Kaynak'da yeniden oturum aç.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Bu Xbox artık Microsoft hesabının listesinde değil. Kaynak'da yeniden seç.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Önce Kaynak'da Microsoft'ta oturum aç ve Xbox'ını seç.",
+ "the USB device plugged in isn't a video device (see Source)": "takılı USB cihazı bir video cihazı değil (bkz. Kaynak)"
 }

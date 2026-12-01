@@ -174,5 +174,12 @@
  "Where the app reads text in the picture": "ஆப் படத்தில் உரையை எங்கே படிக்கிறது",
  "Game pages with ready translations": "தயாரான மொழிபெயர்ப்புகள் உள்ள கேம் பக்கங்கள்",
  "This service has no model or style to choose.": "இந்தச் சேவையில் தேர்ந்தெடுக்க மாடலோ பாணியோ இல்லை.",
- "Other devices": "பிற சாதனங்கள்"
+ "Other devices": "பிற சாதனங்கள்",
+ "Press Start translating on Home.": "முகப்பு பகுதியில் மொழிபெயர்க்கத் தொடங்கு அழுத்தவும்.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "கேப்சர் கார்டு கேமராவாகத் திறந்தது, ஆனால் படம் எதையும் அனுப்பவில்லை: கன்சோல் இயக்கத்தில் உள்ளதா, அதன் HDMI கார்டின் HDMI உள்ளீட்டில் இணைக்கப்பட்டுள்ளதா? (அல்லது மூலம் என்பதில் செயலியின் USB டிரைவரைத் தேர்ந்தெடுக்கவும்.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Microsoft-இலிருந்து வெளியேறிவிட்டீர்கள். மூலம் பகுதியில் மீண்டும் உள்நுழையவும்.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "ரிமோட் பிளேக்கான உள்நுழைவை Microsoft மறுத்தது. மூலம் பகுதியில் மீண்டும் உள்நுழையவும்.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "இந்த Xbox இப்போது உங்கள் Microsoft கணக்கின் பட்டியலில் இல்லை. மூலம் பகுதியில் அதை மீண்டும் தேர்ந்தெடுக்கவும்.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "முதலில் மூலம் பகுதியில் Microsoft-இல் உள்நுழைந்து உங்கள் Xbox-ஐத் தேர்ந்தெடுக்கவும்.",
+ "the USB device plugged in isn't a video device (see Source)": "இணைக்கப்பட்ட USB சாதனம் வீடியோ சாதனம் அல்ல (மூலம் பார்க்கவும்)"
 }

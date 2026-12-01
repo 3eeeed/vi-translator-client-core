@@ -180,5 +180,12 @@
  "Where the app reads text in the picture": "Wo die App Text im Bild liest",
  "Game pages with ready translations": "Spielseiten mit fertigen Übersetzungen",
  "This service has no model or style to choose.": "Bei diesem Dienst gibt es kein Modell und keinen Stil zur Auswahl.",
- "Other devices": "Andere Geräte"
+ "Other devices": "Andere Geräte",
+ "Press Start translating on Home.": "Tippen Sie unter „Start“ auf „Übersetzung starten“.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "die Capture-Karte wurde als Kamera geöffnet, hat aber kein Bild gesendet: Ist die Konsole an und ihr HDMI mit dem HDMI-Eingang der Karte verbunden? (Oder wählen Sie den USB-Treiber der App unter Quelle.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Von Microsoft abgemeldet. Melden Sie sich unter „Quelle“ erneut an.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft hat die Anmeldung für Remote Play abgelehnt. Melden Sie sich unter „Quelle“ erneut an.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Diese Xbox steht nicht mehr in der Liste Ihres Microsoft-Kontos. Wählen Sie sie unter „Quelle“ erneut.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Melden Sie sich zuerst unter „Quelle“ bei Microsoft an und wählen Sie Ihre Xbox.",
+ "the USB device plugged in isn't a video device (see Source)": "das angeschlossene USB-Gerät ist kein Videogerät (siehe Quelle)"
 }

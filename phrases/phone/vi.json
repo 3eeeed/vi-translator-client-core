@@ -185,5 +185,12 @@
  "Where the app reads text in the picture": "Nơi ứng dụng đọc chữ trong hình",
  "Game pages with ready translations": "Các trang trò chơi đã có bản dịch sẵn",
  "This service has no model or style to choose.": "Dịch vụ này không có mô hình hay phong cách để chọn.",
- "Other devices": "Thiết bị khác"
+ "Other devices": "Thiết bị khác",
+ "Press Start translating on Home.": "Nhấn Bắt đầu dịch trong Trang chủ.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "capture card đã mở dưới dạng camera nhưng không gửi hình: máy chơi game đã bật chưa, và HDMI của máy đã cắm vào cổng HDMI vào của card chưa? (Hoặc chọn driver USB của ứng dụng trong Nguồn.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Đã đăng xuất Microsoft. Hãy đăng nhập lại trong Nguồn.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft đã từ chối đăng nhập cho Chơi từ xa. Hãy đăng nhập lại trong Nguồn.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Xbox này không còn trong danh sách của tài khoản Microsoft của bạn. Hãy chọn lại trong Nguồn.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Hãy đăng nhập Microsoft và chọn Xbox trong Nguồn trước.",
+ "the USB device plugged in isn't a video device (see Source)": "thiết bị USB đang cắm không phải thiết bị video (xem Nguồn)"
 }

@@ -178,5 +178,12 @@
  "Where the app reads text in the picture": "앱이 화면에서 글자를 읽는 곳",
  "Game pages with ready translations": "번역이 준비된 게임 페이지",
  "This service has no model or style to choose.": "이 서비스에는 고를 모델이나 스타일이 없습니다.",
- "Other devices": "다른 기기"
+ "Other devices": "다른 기기",
+ "Press Start translating on Home.": "홈에서 번역 시작을 누르세요.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "캡처 카드가 카메라로 열렸지만 화면을 보내지 않음: 콘솔이 켜져 있고 HDMI가 카드의 HDMI 입력에 연결되어 있나요? (또는 소스에서 앱의 USB 드라이버를 선택하세요.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Microsoft에서 로그아웃되었습니다. 소스에서 다시 로그인하세요.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft가 리모트 플레이 로그인을 거부했습니다. 소스에서 다시 로그인하세요.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "이 Xbox가 더 이상 Microsoft 계정 목록에 없습니다. 소스에서 다시 선택하세요.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "먼저 소스에서 Microsoft에 로그인하고 Xbox를 선택하세요.",
+ "the USB device plugged in isn't a video device (see Source)": "연결된 USB 기기가 영상 기기가 아님(소스 참고)"
 }
