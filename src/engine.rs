@@ -2838,7 +2838,11 @@ fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
             s.watch.asked(now);
             // (the screen's colour as it is now, still: when the phone was first seen it was on its way up)
             let b = crate::phone::screen_bg(&f.rgba, f.w, f.h, scr, scr.1, scr.1 + scr.3);
-            s.bg = format!("#{:02x}{:02x}{:02x}", b[0], b[1], b[2]);
+            // (kept once set: the light on the screen shifts a little from one reading to the next, and each new
+            // colour drew the chat anew — it blinked every couple of seconds though its words didn't change)
+            if s.shown.is_none() {
+                s.bg = format!("#{:02x}{:02x}{:02x}", b[0], b[1], b[2]);
+            }
             // (read here, in one go — a tenth of a second, once a still screen — and its messages translated on
             // their own thread, with their own translator: the subtitles' never waits for the phone's)
             // (with the accurate reader, when there is one: the phone is read once it is still, not every frame)
