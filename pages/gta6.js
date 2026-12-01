@@ -1,4 +1,4 @@
-// pages-version: 25
+// pages-version: 26
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6199,6 +6199,18 @@ function readTabs(f, area, tabBox, selected, names, minH, own, fades) {
       labels.splice(i, 0, { en, ar: ownWord(en), rect: f.box(own.x, own.y, own.w, own.h), bg: hex(bg), fg: hex(fg), selected: true });
     }
   }
+  // (the first tab's box never over the L1 icon beside it: read with a little of the icon, it covered half of it)
+  if (typeof f.gameIconAt === "function" && labels.length) {
+    const l1 = f.blobs(area, { gap: 2, bright: [150, 255], spread: [0, 40] })
+      .find((o) => o.h >= f.h * 0.012 && o.w <= o.h * 1.8 && f.gameIconAt(o) === "L1");
+    if (l1) {
+      const edge = l1.x + l1.w + 2;
+      for (const l of labels) {
+        const box = l.px || { x: l.rect.x * f.w, w: l.rect.w * f.w, y: l.rect.y * f.h, h: l.rect.h * f.h };
+        if (box.x < edge && box.x + box.w > edge) l.rect = f.box(edge, box.y, box.x + box.w - edge, box.h);
+      }
+    }
+  }
   for (const l of labels) delete l.px;
   return labels;
 }
@@ -6390,8 +6402,10 @@ function columnIcons(f) {
   const out = [];
   for (let y = 0.935 - 0.045; y >= 0.5; y -= 0.02) {
     for (const o of iconBlobs(f, pxRect(f, { x: 0.9, y, w: 0.095, h: 0.045 }), true)) {
-      if (out.some((p) => Math.abs(p.y - o.y) < o.h * 0.5)) continue;
-      if (bottom && Math.abs(o.y - bottom.y) < bottom.h * 0.5) continue;
+      // (the rows are two icons' height apart or more: a round shape between two of them — the map's "H"
+      // helicopter marker — is not one, and made a row of its own, a translation drawn twice)
+      if (out.some((p) => Math.abs(p.y - o.y) < o.h * 1.5)) continue;
+      if (bottom && Math.abs(o.y - bottom.y) < bottom.h * 1.5) continue;
       if (over(o) || f.gameIconAt(o)) out.push(o);
     }
     if (out.length >= 10) break;
