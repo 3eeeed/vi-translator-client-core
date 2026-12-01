@@ -1,4 +1,4 @@
-// pages-version: 26
+// pages-version: 27
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6150,14 +6150,17 @@ function readTabs(f, area, tabBox, selected, names, minH, own, fades) {
     // "JASON & LUCIA" is one tab; L1 / R1 read as letters are not tabs
     const words = s.words.filter((w) => !/^[LR][1Il|]$/i.test(w.text));
     if (!words.length) continue;
-    const split = (ws) => {
+    // (the row's first and last may be cut short where it scrolls, "TROL SCHEME", "ACCO" of "ACCOUNT": still tabs of
+    // their own, left as they are)
+    const split = (ws, first = true) => {
       if (ws.length < 2 || known(ws.map((w) => w.text).join(" "), names)) return [ws];
       for (let k = 1; k < ws.length; k++) {
         const a = ws.slice(0, k), b = ws.slice(k);
         const ha = known(a.map((w) => w.text).join(" "), names), hb = known(b.map((w) => w.text).join(" "), names);
-        if (ha && !ha.cut && hb && !hb.cut) return [a, b];
-        if (ha && !ha.cut && b.length > 1) {
-          const rest = split(b);
+        const aOk = ha && (!ha.cut || first);
+        if (aOk && hb) return [a, b];
+        if (aOk && b.length > 1) {
+          const rest = split(b, false);
           if (rest.length > 1 || known(b.map((w) => w.text).join(" "), names)) return [a, ...rest];
         }
       }
