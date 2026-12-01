@@ -1,4 +1,4 @@
-// pages-version: 18
+// pages-version: 19
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6392,7 +6392,16 @@ function readHome(f) {
     menu.push(Object.assign(b, { en: hit.en, ar, fixed: !!ar, item: true, right: false, weight: 0 }));
   }
   // the chapter, top right: "CHAPTER 1" over the mission's name (pink)
+  // (only those two: the PS5's own notice — "Connected with Remote Play" under the player's name — shows over
+  // this corner, and its lines were read as the menu's)
+  const pinkish = (hex) => {
+    const v = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!v) return false;
+    const n = parseInt(v[1], 16), r = n >> 16, g = (n >> 8) & 255;
+    return r > 140 && r - g > 50;
+  };
   for (const b of textBoxes(f, segments(f, pxRect(f, { x: 0.7, y: 0.1, w: 0.29, h: 0.1 }), { scale: 2 }), 0)) {
+    if (!/^chapter\s*\d+$/i.test(b.en.trim()) && !pinkish(b.fg)) continue;
     menu.push(Object.assign(b, { item: false, right: true, align: "right" }));
   }
   // during a mission, under it: Retry Checkpoint, Restart Mission … (known words only: the game is behind)
@@ -6400,7 +6409,10 @@ function readHome(f) {
   for (const b of textBoxes(f, segments(f, pxRect(f, { x: 0.7, y: 0.21, w: 0.29, h: 0.22 }), { scale: 2 }), 0)) {
     const ar = ownWord(b.en, true);
     if (!ar) continue;
-    list.push(Object.assign(b, { ar, fixed: true, item: false, right: true, align: "right" }));
+    // (a row read twice — two boxes of the same words — is one row: the second was drawn over the first)
+    if (list.some((o) => o.en === b.en && Math.abs(o.rect.y - b.rect.y) < 0.02)) continue;
+    // (all the list's rows the same weight, as the game draws them: measured, the first came out bold)
+    list.push(Object.assign(b, { ar, fixed: true, item: false, right: true, align: "right", weight: 500 }));
   }
   // (all on the list's one right edge, as the game's: a mark at the picture's edge read with a row ran its
   // box out to the edge, and its translation with it)
@@ -7180,6 +7192,17 @@ pages.add({
     // mid-slide would stay on screen)
     const bar = selectionBar(f);
     if (bar && r.menu.some((m) => m.item) && !r.menu.some((m) => m.rect.x < 0.4 && Math.abs((m.mid || 0) - (bar.y + bar.h / 2)) < bar.h * 0.2)) return null;
+    // a row's bar still fading in or out (grey, neither the dark panel nor the white bar): read when it has
+    // settled — the grey taken mid-fade stayed on the row, kept with the menu's state (on the phone, over Remote
+    // Play's frames: the Arabic in a grey patch on the white bar)
+    const lum = (hex) => {
+      const v = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+      if (!v) return -1;
+      const n = parseInt(v[1], 16);
+      return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+    };
+    // (the first page only: other pages' panels and cards are grey of their own)
+    if (k.kind === "home" && r.menu.some((m) => (m.item || m.right) && lum(m.bg) >= 75 && lum(m.bg) <= 195)) return null;
     // the selected row's box: exactly the game's white bar, top and bottom (its own margins reach below it)
     if (bar) {
       for (const m of r.menu) {
