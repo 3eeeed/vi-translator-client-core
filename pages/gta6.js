@@ -1,4 +1,4 @@
-// pages-version: 20
+// pages-version: 21
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6418,12 +6418,15 @@ function readHome(f) {
   }
   // (all on the list's one right edge, as the game's: a mark at the picture's edge read with a row ran its
   // box out to the edge, and its translation with it)
-  // (the chapter, the mission and the list all end on one right edge, as the game draws them: the narrowest
-  // reading's — a row read a little wide moved its translation right)
-  const column = list.concat(menu.filter((m) => m.chapter));
-  if (column.length) {
-    const edge = Math.min(...column.map((b) => b.rect.x + b.rect.w));
-    for (const b of column) b.rect = Object.assign({}, b.rect, { w: Math.max(edge - b.rect.x, 0.01) });
+  // (the list's rows all on its one right edge, as the game's: the narrowest reading's — a mark at the picture's
+  // edge read with a row ran its box out to the edge. And all from where its widest row starts: the Arabic,
+  // often longer than the English, then has room in its box — set from its own left, a longer one ran out past
+  // the list's edge. The chapter and its mission keep their own edge: clipped to the list's, a letter of their
+  // English showed past them)
+  if (list.length) {
+    const edge = Math.min(...list.map((b) => b.rect.x + b.rect.w));
+    const left = Math.min(...list.map((b) => b.rect.x));
+    for (const b of list) b.rect = Object.assign({}, b.rect, { x: left, w: Math.max(edge - left, 0.01) });
   }
   for (const m of menu) delete m.chapter;
   // (each list's rows one size, as the game's: measured one by one, a row came out a size smaller than the
