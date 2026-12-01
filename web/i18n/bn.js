@@ -652,4 +652,9 @@ I18N.add("bn", {
   "Downloading the game pages' reader: {file} ...": "গেম পাতার রিডার ডাউনলোড হচ্ছে: {file} ...",
   "Game pages' reader ready.": "গেম পাতার রিডার প্রস্তুত।",
   "Game pages' reader unavailable: {error}": "গেম পাতার রিডার পাওয়া যাচ্ছে না: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "টেক্সট রিডার",
+  "System reader (faster)": "সিস্টেম রিডার (দ্রুত)",
+  "PaddleOCR (better quality)": "PaddleOCR (ভালো মান)",
+  "The phone's reader (faster)": "ফোনের রিডার (দ্রুত)",
 });

@@ -652,4 +652,9 @@ I18N.add("ta", {
   "Downloading the game pages' reader: {file} ...": "விளையாட்டுப் பக்கங்களின் வாசிப்பான் பதிவிறக்கப்படுகிறது: {file} ...",
   "Game pages' reader ready.": "விளையாட்டுப் பக்கங்களின் வாசிப்பான் தயார்.",
   "Game pages' reader unavailable: {error}": "விளையாட்டுப் பக்கங்களின் வாசிப்பான் கிடைக்கவில்லை: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "உரை வாசிப்பான்",
+  "System reader (faster)": "கணினி வாசிப்பான் (வேகமானது)",
+  "PaddleOCR (better quality)": "PaddleOCR (சிறந்த தரம்)",
+  "The phone's reader (faster)": "தொலைபேசியின் வாசிப்பான் (வேகமானது)",
 });

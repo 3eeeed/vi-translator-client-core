@@ -652,4 +652,9 @@ I18N.add("id", {
   "Downloading the game pages' reader: {file} ...": "Mengunduh pembaca halaman game: {file} ...",
   "Game pages' reader ready.": "Pembaca halaman game siap.",
   "Game pages' reader unavailable: {error}": "Pembaca halaman game tidak tersedia: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Pembaca teks",
+  "System reader (faster)": "Pembaca sistem (lebih cepat)",
+  "PaddleOCR (better quality)": "PaddleOCR (kualitas lebih baik)",
+  "The phone's reader (faster)": "Pembaca ponsel (lebih cepat)",
 });

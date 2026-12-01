@@ -337,6 +337,11 @@ pub struct Config {
     /// downloaded once, about 31 MB), the subtitles still with the phone's own reader. Off: the phone's
     /// reader reads everything. (The desktop always reads its pages with PaddleOCR.)
     pub paddle_pages: bool,
+    /// Which reader reads each thing, as the player chose it on its own item (Read areas, Game pages): "system"
+    /// (Windows', Apple's, ML Kit: faster) or "paddle" (PaddleOCR: better quality), by `area:<area id>`,
+    /// `page:<game page switch id>`, `chat` (the phone's chats), `bubble` (the message bubble). One not here is
+    /// the app's default (`reader_paddle`).
+    pub readers: std::collections::BTreeMap<String, String>,
     /// App window theme: light | dark
     pub theme: String,
     /// Random id of this install (no account), made on first start.
@@ -954,6 +959,7 @@ impl Default for Config {
             live_translations: true,
             fps_badge: false,
             paddle_pages: true,
+            readers: Default::default(),
             fps_corner: "top-right".into(),
             theme: "dark".into(),
             target_lang: "ar".into(),
@@ -1361,6 +1367,46 @@ impl Config {
 
     /// The stream decoder an app uses unless the player chose: a phone's system decoder is on the
     /// graphics chip ("hardware"), the desktop decodes on the CPU ("software"), as before the setting.
+    /// What reads a thing ("area:<id>", "page:<switch id>", "chat", "bubble") when the player hasn't chosen, the
+    /// same in every app but the subtitles (PaddleOCR on a phone, the system's reader on the PC): the system's reader
+    /// for the other read areas and the game pages' menu text (pause menu, settings, help pages); PaddleOCR for GTA VI's instructions, the help box, the phone's chats, the message bubble, the map's
+    /// objective card and place box and a place looked for (the system's readers misread them), on a phone while
+    /// its PaddleOCR is on.
+    pub fn default_reader_paddle(&self, key: &str) -> bool {
+        let ok = !self.phone || self.paddle_pages;
+        match key {
+            // (the subtitles: the system's reader on the PC, where PaddleOCR on every frame was slow; PaddleOCR on a
+            // phone, whose own reader misreads their small letters)
+            "area:subtitles" => self.phone && ok,
+            "area:instructions" => ok && self.game() == "gta6",
+            "area:help" | "chat" | "bubble" => ok,
+            // (GTA VI's map's objective card and place box, the card of a place looked for: small text the system's
+            // readers misread)
+            "page:pause_map" | "page:pause_map_box" | "page:place_lookup" => ok,
+            _ => false,
+        }
+    }
+
+    /// Whether a thing is read with PaddleOCR, where the app has it: the player's choice, else the app's.
+    pub fn reader_paddle(&self, key: &str) -> bool {
+        match self.readers.get(key).map(String::as_str) {
+            Some("paddle") => true,
+            Some("system") => false,
+            _ => self.default_reader_paddle(key),
+        }
+    }
+
+    /// Whether a phone needs its PaddleOCR ready: something is read with it (a page's small boxes ask for it too,
+    /// unless their page is set to the system's reader).
+    pub fn paddle_anywhere(&self) -> bool {
+        self.paddle_pages || self.readers.values().any(|v| v == "paddle")
+    }
+
+    /// The game pages' readers as chosen (`page:<switch id>` → choice), for the pages scripts.
+    pub fn page_readers(&self) -> std::collections::BTreeMap<String, String> {
+        self.readers.iter().filter(|(k, _)| k.starts_with("page:")).map(|(k, v)| (k[5..].to_string(), v.clone())).collect()
+    }
+
     pub fn default_stream_decoder(&self) -> &'static str {
         if self.phone { "hardware" } else { "software" }
     }
@@ -1368,6 +1414,8 @@ impl Config {
     /// The Streaming settings within their choices (an unknown value: the default, which is how the
     /// stream worked before them).
     fn normalize_stream(&mut self) {
+        // (the readers too: only the two there are)
+        self.readers.retain(|_, v| v == "system" || v == "paddle");
         if !matches!(self.stream_decoder.as_str(), "software" | "hardware") {
             self.stream_decoder = self.default_stream_decoder().into();
         }
@@ -2084,5 +2132,29 @@ mod profile_tests {
         // (a profile saved with the old switch off reads them too)
         c.profile_opts.more.insert(TALL.into(), false);
         assert!(c.tall_stacks());
+    }
+
+    #[test]
+    fn each_thing_is_read_as_the_player_chose_else_as_the_app_does() {
+        let pc = Config::default();
+        let phone = Config { phone: true, ..Config::default() };
+        for c in [&pc, &phone] {
+            assert!(!c.reader_paddle("area:custom1") && !c.reader_paddle("page:pause"));
+            assert!(c.reader_paddle("area:help") && c.reader_paddle("chat") && c.reader_paddle("bubble"));
+            assert!(c.reader_paddle("page:pause_map") && c.reader_paddle("page:pause_map_box") && c.reader_paddle("page:place_lookup"));
+            assert_eq!(c.reader_paddle("area:instructions"), c.game() == "gta6");
+        }
+        // (the subtitles: the system's reader on the PC, PaddleOCR on a phone)
+        assert!(!pc.reader_paddle("area:subtitles") && phone.reader_paddle("area:subtitles"));
+        // (a phone whose PaddleOCR was switched off keeps it off)
+        let off = Config { phone: true, paddle_pages: false, ..Config::default() };
+        assert!(!off.reader_paddle("chat") && !off.paddle_anywhere());
+        let mut chosen = Config::default();
+        chosen.readers.insert("area:subtitles".into(), "paddle".into());
+        chosen.readers.insert("chat".into(), "system".into());
+        chosen.readers.insert("page:map".into(), "tesseract".into());
+        chosen.normalize();
+        assert!(chosen.reader_paddle("area:subtitles") && !chosen.reader_paddle("chat"));
+        assert!(!chosen.readers.contains_key("page:map"));
     }
 }

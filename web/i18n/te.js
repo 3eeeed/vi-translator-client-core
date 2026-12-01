@@ -652,4 +652,9 @@ I18N.add("te", {
   "Downloading the game pages' reader: {file} ...": "గేమ్ పేజీల రీడర్ డౌన్‌లోడ్ అవుతోంది: {file} ...",
   "Game pages' reader ready.": "గేమ్ పేజీల రీడర్ సిద్ధంగా ఉంది.",
   "Game pages' reader unavailable: {error}": "గేమ్ పేజీల రీడర్ అందుబాటులో లేదు: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "టెక్స్ట్ రీడర్",
+  "System reader (faster)": "సిస్టమ్ రీడర్ (వేగంగా)",
+  "PaddleOCR (better quality)": "PaddleOCR (మెరుగైన నాణ్యత)",
+  "The phone's reader (faster)": "ఫోన్ రీడర్ (వేగంగా)",
 });

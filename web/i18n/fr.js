@@ -652,4 +652,9 @@ I18N.add("fr", {
   "Downloading the game pages' reader: {file} ...": "Téléchargement du lecteur des pages du jeu : {file} ...",
   "Game pages' reader ready.": "Lecteur des pages du jeu prêt.",
   "Game pages' reader unavailable: {error}": "Lecteur des pages du jeu indisponible : {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Lecteur de texte",
+  "System reader (faster)": "Lecteur du système (plus rapide)",
+  "PaddleOCR (better quality)": "PaddleOCR (meilleure qualité)",
+  "The phone's reader (faster)": "Lecteur du téléphone (plus rapide)",
 });

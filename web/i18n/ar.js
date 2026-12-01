@@ -654,4 +654,9 @@ I18N.add("ar", {
   "Downloading the game pages' reader: {file} ...": "جارٍ تنزيل قارئ صفحات اللعبة: {file} ...",
   "Game pages' reader ready.": "قارئ صفحات اللعبة جاهز.",
   "Game pages' reader unavailable: {error}": "قارئ صفحات اللعبة غير متاح: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "قارئ النص",
+  "System reader (faster)": "قارئ النظام (أسرع)",
+  "PaddleOCR (better quality)": "PaddleOCR (جودة أفضل)",
+  "The phone's reader (faster)": "قارئ الهاتف (أسرع)",
 });

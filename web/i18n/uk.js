@@ -652,4 +652,9 @@ I18N.add("uk", {
   "Downloading the game pages' reader: {file} ...": "Завантаження читача сторінок гри: {file} ...",
   "Game pages' reader ready.": "Читач сторінок гри готовий.",
   "Game pages' reader unavailable: {error}": "Читач сторінок гри недоступний: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Розпізнавання тексту",
+  "System reader (faster)": "Системне розпізнавання (швидше)",
+  "PaddleOCR (better quality)": "PaddleOCR (краща якість)",
+  "The phone's reader (faster)": "Розпізнавання телефона (швидше)",
 });

@@ -411,7 +411,7 @@ impl Engine {
     fn switch_pages_reader(&self) {
         if let Some(sw) = &self.pages_switch {
             let sink = self.sink.clone();
-            sw.set(self.cfg.lock().unwrap().paddle_pages, Box::new(move |m| sink.emit("status-msg", serde_json::json!(m))));
+            sw.set(self.cfg.lock().unwrap().paddle_anywhere(), Box::new(move |m| sink.emit("status-msg", serde_json::json!(m))));
         }
     }
 }

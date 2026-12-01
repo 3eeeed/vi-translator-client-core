@@ -1177,6 +1177,8 @@ impl Reader {
                     pages_for = now_for;
                 }
                 // the script's pages whose switch is on in the profile
+                // (each game page read with the reader the player chose on its switch)
+                crate::ocr::set_page_readers(c.page_readers());
                 let script_pages: Vec<String> = pages
                     .as_ref()
                     .map(|p| p.list.iter().filter(|i| !i.alongside && p.page_on(&c.profile_opts, i)).map(|i| i.id.clone()).collect())
@@ -1862,8 +1864,9 @@ impl Reader {
                                 near && s.iter().zip(&sig).map(|(a, b)| a.abs_diff(*b) as u32).sum::<u32>() / (sig.len().max(1) as u32) < 6
                             });
                             if !same {
-                                // (with the accurate reader, when there is one: read once a bubble comes, not every frame)
-                                *memo = Some((sig, r, crate::chat::read_bubble(ocr.pages(), &f.rgba, f.w, f.h, r)));
+                                // (with the reader the player chose for it — PaddleOCR by default, where there is one: read once a
+                                // bubble comes, not every frame)
+                                *memo = Some((sig, r, crate::chat::read_bubble(ocr.reader(c.reader_paddle("bubble")), &f.rgba, f.w, f.h, r)));
                             }
                             memo.as_ref().and_then(|m| m.2.clone()).map(|b| crate::chat::Bubble { rect: r, ..b })
                         });
@@ -1983,7 +1986,7 @@ impl Reader {
                     let mut memo = ctx.live.help_read.lock().unwrap();
                     let same = memo.as_ref().is_some_and(|(s, _)| s.len() == sig.len() && s.iter().zip(&sig).map(|(a, b)| a.abs_diff(*b) as u32).sum::<u32>() / (sig.len().max(1) as u32) < 6);
                     if !same {
-                        *memo = Some((sig, crate::helpbox::read(ocr.pages(), &f.rgba, f.w, f.h, z)));
+                        *memo = Some((sig, crate::helpbox::read(ocr.reader(c.reader_paddle("area:help")), &f.rgba, f.w, f.h, z)));
                     }
                     memo.as_ref().and_then(|m| m.1.clone())
                 });
@@ -2070,10 +2073,10 @@ impl Reader {
                 let now = Instant::now();
                 // (the host read the area itself, or its OCR reads it here)
                 let (crop, words, sure) = match (frame, ocr_now) {
-                    // (GTA VI's subtitles with the accurate reader too, when there is one: a phone's own misread their
-                    // small letters — "WCLL", a speaker's name — and a line misread is no line the memory knows)
+                    // (the subtitles with the reader the player chose for the area: the system's by default — PaddleOCR
+                    // reads small letters better, but on every frame it's slow, and on a phone hot and short of memory)
                     (Some(frame), Some(ocr)) if stacks => {
-                        let ocr = if c.game() == "gta6" { ocr.pages() } else { ocr };
+                        let ocr = ocr.reader(c.reader_paddle(&format!("area:{}", area.id)));
                         // (the same picture as at the last reading: its words again, not read anew — a subtitle stays up for
                         // seconds, and the accurate reader takes a tenth of a second or more each time)
                         match same_read(&area.id, &frame.rgba, fw, fh, area) {
@@ -2105,10 +2108,10 @@ impl Reader {
                         }
                     }
                     (Some(frame), Some(ocr)) => {
-                        // (GTA VI's subtitles and instructions with the accurate reader, when there is one; not its help
-                        // box: its box's edges, its icons and its size are found from the platform reader's words)
-                        let accurate = matches!(area.id.as_str(), "instructions" | "subtitles") && c.game() == "gta6";
-                        let ocr = if accurate { ocr.pages() } else { ocr };
+                        // (each area with the reader the player chose for it: the system's by default, PaddleOCR for GTA
+                        // VI's instructions)
+                        let ocr = ocr.reader(c.reader_paddle(&format!("area:{}", area.id)));
+                        let accurate = ocr.is_accurate();
                         let crop = Crop::from_frame(&frame.rgba, fw, fh, area.x, area.y, area.w, area.h);
                         let (words, sure) = match (accurate.then(|| same_read(&area.id, &frame.rgba, fw, fh, area)).flatten(), &crop) {
                             (Some(again), _) => {
@@ -3046,8 +3049,9 @@ fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
             }
             // (read here, in one go — a tenth of a second, once a still screen — and its messages translated on
             // their own thread, with their own translator: the subtitles' never waits for the phone's)
-            // (with the accurate reader, when there is one: the phone is read once it is still, not every frame)
-            match ocr.pages().lines_with(&shot.crop, ocr::Prep::Brightest) {
+            // (with the reader the player chose for it — PaddleOCR by default, where there is one: the phone is read
+            // once it is still, not every frame)
+            match ocr.reader(c.reader_paddle("chat")).lines_with(&shot.crop, ocr::Prep::Brightest) {
                 Ok(lines) => {
                     // (how the phone is tilted: its lines' slant, the middle one of the long ones — the bubbles are
                     // drawn turned as much)

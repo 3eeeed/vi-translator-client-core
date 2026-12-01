@@ -652,4 +652,9 @@ I18N.add("ja", {
   "Downloading the game pages' reader: {file} ...": "ゲーム画面用の読み取りエンジンをダウンロード中: {file} ...",
   "Game pages' reader ready.": "ゲーム画面用の読み取りエンジンの準備ができました。",
   "Game pages' reader unavailable: {error}": "ゲーム画面用の読み取りエンジンを使えません: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "文字の読み取り",
+  "System reader (faster)": "システムの読み取り（速い）",
+  "PaddleOCR (better quality)": "PaddleOCR（高品質）",
+  "The phone's reader (faster)": "スマホの読み取り（速い）",
 });

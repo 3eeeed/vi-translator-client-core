@@ -652,4 +652,9 @@ I18N.add("nl", {
   "Downloading the game pages' reader: {file} ...": "Lezer voor gamepagina's downloaden: {file} ...",
   "Game pages' reader ready.": "Lezer voor gamepagina's is klaar.",
   "Game pages' reader unavailable: {error}": "Lezer voor gamepagina's niet beschikbaar: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Tekstlezer",
+  "System reader (faster)": "Systeemlezer (sneller)",
+  "PaddleOCR (better quality)": "PaddleOCR (betere kwaliteit)",
+  "The phone's reader (faster)": "Lezer van de telefoon (sneller)",
 });

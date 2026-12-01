@@ -652,4 +652,9 @@ I18N.add("fil", {
   "Downloading the game pages' reader: {file} ...": "Dina-download ang reader ng mga page ng laro: {file} ...",
   "Game pages' reader ready.": "Handa na ang reader ng mga page ng laro.",
   "Game pages' reader unavailable: {error}": "Hindi available ang reader ng mga page ng laro: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Tagabasa ng teksto",
+  "System reader (faster)": "Tagabasa ng system (mas mabilis)",
+  "PaddleOCR (better quality)": "PaddleOCR (mas magandang kalidad)",
+  "The phone's reader (faster)": "Tagabasa ng telepono (mas mabilis)",
 });
