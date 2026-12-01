@@ -1,4 +1,4 @@
-// pages-version: 23
+// pages-version: 24
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6143,10 +6143,29 @@ function readTabs(f, area, tabBox, selected, names, minH, own, fades) {
     segs.push(...segments(f, own, { scale: 2, isolate: 8 }, 0.9));
   }
   const labels = [];
+  // (two tabs read as one — the selected one's light pill run into the next: "CONTROL SCHEME CONTROLLER",
+  // "CAMERA AUDIO" — are two: split where both halves are tab names)
+  const groups = [];
   for (const s of segs) {
     // "JASON & LUCIA" is one tab; L1 / R1 read as letters are not tabs
     const words = s.words.filter((w) => !/^[LR][1Il|]$/i.test(w.text));
     if (!words.length) continue;
+    const split = (ws) => {
+      if (ws.length < 2 || known(ws.map((w) => w.text).join(" "), names)) return [ws];
+      for (let k = 1; k < ws.length; k++) {
+        const a = ws.slice(0, k), b = ws.slice(k);
+        const ha = known(a.map((w) => w.text).join(" "), names), hb = known(b.map((w) => w.text).join(" "), names);
+        if (ha && !ha.cut && hb && !hb.cut) return [a, b];
+        if (ha && !ha.cut && b.length > 1) {
+          const rest = split(b);
+          if (rest.length > 1 || known(b.map((w) => w.text).join(" "), names)) return [a, ...rest];
+        }
+      }
+      return [ws];
+    };
+    groups.push(...split(words));
+  }
+  for (const words of groups) {
     const read = words.map((w) => w.text).join(" ");
     const hit = known(read, names);
     if (hit && hit.cut) continue; // half under the fade: left as it is
@@ -6318,13 +6337,19 @@ function buttonIcons(f) {
   // have the same icon in the same place)
   const wide = Math.max(f.w * 0.015, 6);
   const word = (o) => Math.round(wordStart(f, o) / wide);
+  // (an icon the carried ones don't tell — △ over the settings' purple — counts too, by its place: with only the
+  // Back ◎ known, the row's key stayed "BACK" whatever else it showed, and its words weren't read again when a
+  // button went)
+  const unknown = [];
   for (const o of iconBlobs(f, row).slice(0, 8)) {
     const name = typeof f.gameIconAt === "function" ? f.gameIconAt(o) : "";
     if (name) keys.push(name + "@" + Math.round(o.x / step) + "/" + word(o));
+    else unknown.push("icon@" + Math.round(o.x / step) + "/" + word(o));
   }
   // (the Back / Exit ◎ the carried icons can't tell from ▢ over some backgrounds: found by its own picture)
   if (!keys.length && backIcon(f)) keys.push("BACK");
   if (!keys.length) return null;
+  keys.push(...unknown);
   for (const o of columnIcons(f)) keys.push("icon@" + Math.round(o.y / step) + "/" + word(o));
   return keys.join(" ");
 }
@@ -7210,6 +7235,15 @@ pages.add({
       : readHub(f, k);
     if (!r) return null;
     if (!own && r.tabs.length < 2 && !r.mapButtons) return null;
+    // On the map: the instruction at the very bottom ("Cut the power") stays on screen, and the app's reading of
+    // the game's lines is paused while a page is up — read here, translated by the app like the page's other
+    // lines without their Arabic
+    if (r.mapButtons) {
+      for (const b of textBoxes(f, segments(f, pxRect(f, { x: 0.2, y: 0.93, w: 0.6, h: 0.065 }), { scale: 2 }), 0)) {
+        if (vi.letters(b.en).length < 4 || vi.buttonWord(b.en)) continue;
+        r.menu.push(Object.assign(b, { ar: "", item: false, right: false, align: "center" }));
+      }
+    }
     // the list's selection still sliding to its row: read when it has settled (colours and places taken
     // mid-slide would stay on screen)
     const bar = selectionBar(f);
