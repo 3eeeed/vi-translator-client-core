@@ -22,10 +22,11 @@ fn main() -> anyhow::Result<()> {
     reader.start(|m| eprintln!("{m}"));
     anyhow::ensure!(reader.wait(), "PaddleOCR isn't available");
     vi_translator_core::screens::use_words_for("gta6", "ar");
-    let pages = Pages::for_game("gta6", &std::env::temp_dir()).ok_or_else(|| anyhow::anyhow!("no pages script"))?;
     let ocr = Ocr::with_engine(Box::new(Engine(reader.clone()))).with_pages(Box::new(Engine(reader)));
     let t = std::time::Instant::now();
-    print!("{}", read_folder(&pages, &frames, &ocr)?);
+    // (`VI_TRANSLATOR_FRESH`: each frame read by a script just loaded, as if it were the first)
+    let load = || Pages::for_game("gta6", &std::env::temp_dir());
+    print!("{}", read_folder(&load, &frames, &ocr, std::env::var_os("VI_TRANSLATOR_FRESH").is_some())?);
     eprintln!("{} ms", t.elapsed().as_millis());
     Ok(())
 }

@@ -481,7 +481,7 @@ RustBuffer uniffi_vi_translator_ffi_fn_method_engine_read_areas(uint64_t ptr, Ru
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_READ_PAGES_FOLDER
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_READ_PAGES_FOLDER
-RustBuffer uniffi_vi_translator_ffi_fn_method_engine_read_pages_folder(uint64_t ptr, RustBuffer dir, int8_t paddle, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_vi_translator_ffi_fn_method_engine_read_pages_folder(uint64_t ptr, RustBuffer dir, int8_t paddle, int8_t fresh, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_RECENT_LINES

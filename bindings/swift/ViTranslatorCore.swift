@@ -1010,10 +1010,10 @@ public protocol EngineProtocol: AnyObject, Sendable {
     /**
      * Debug builds: what the game's pages script reads on every saved frame (PNG or JPEG) in `dir`, a
      * line a page (as the desktop's `--read-pages`), with the phone's reader for the pages' text, or
-     * with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so). Slow: call it
-     * off the UI thread.
+     * with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so); `fresh`: each
+     * frame read by a script just loaded (see `pagescript::read_folder`). Slow: call it off the UI thread.
      */
-    func readPagesFolder(dir: String, paddle: Bool)  -> String
+    func readPagesFolder(dir: String, paddle: Bool, fresh: Bool)  -> String
     
     /**
      * The lines shown lately, newest last (at most `max`; the engine keeps 200).
@@ -1421,16 +1421,17 @@ open func readAreas() -> [ReadArea]  {
     /**
      * Debug builds: what the game's pages script reads on every saved frame (PNG or JPEG) in `dir`, a
      * line a page (as the desktop's `--read-pages`), with the phone's reader for the pages' text, or
-     * with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so). Slow: call it
-     * off the UI thread.
+     * with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so); `fresh`: each
+     * frame read by a script just loaded (see `pagescript::read_folder`). Slow: call it off the UI thread.
      */
-open func readPagesFolder(dir: String, paddle: Bool) -> String  {
+open func readPagesFolder(dir: String, paddle: Bool, fresh: Bool) -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_vi_translator_ffi_fn_method_engine_read_pages_folder(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(dir),
-        FfiConverterBool.lower(paddle),uniffiCallStatus
+        FfiConverterBool.lower(paddle),
+        FfiConverterBool.lower(fresh),uniffiCallStatus
     )
 })
 }
@@ -6590,7 +6591,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_vi_translator_ffi_checksum_method_engine_read_areas() != 51388) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_vi_translator_ffi_checksum_method_engine_read_pages_folder() != 50700) {
+    if (uniffi_vi_translator_ffi_checksum_method_engine_read_pages_folder() != 38611) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_vi_translator_ffi_checksum_method_engine_recent_lines() != 18738) {

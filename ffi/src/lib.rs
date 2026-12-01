@@ -517,11 +517,12 @@ impl Engine {
 
     /// Debug builds: what the game's pages script reads on every saved frame (PNG or JPEG) in `dir`, a
     /// line a page (as the desktop's `--read-pages`), with the phone's reader for the pages' text, or
-    /// with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so). Slow: call it
-    /// off the UI thread.
-    pub fn read_pages_folder(&self, dir: String, paddle: bool) -> String {
+    /// with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so); `fresh`: each
+    /// frame read by a script just loaded (see `pagescript::read_folder`). Slow: call it off the UI thread.
+    pub fn read_pages_folder(&self, dir: String, paddle: bool, fresh: bool) -> String {
         let game = self.cfg.lock().unwrap().game();
-        let Some(pages) = vi_translator_core::pagescript::Pages::for_game(&game, &self.paths.data) else { return format!("no pages script for {game}") };
+        let data = self.paths.data.clone();
+        let load = move || vi_translator_core::pagescript::Pages::for_game(&game, &data);
         let mut ocr = Ocr::with_engine(Box::new(HostOcr(self.recognizer.clone(), Mutex::new(Default::default()))));
         if paddle {
             let Some((engine, switch)) = vi_translator_core::ocr::phone_pages(&self.paths.data) else { return "no PaddleOCR in this build".into() };
@@ -541,7 +542,7 @@ impl Engine {
             ocr = ocr.with_pages(engine);
         }
         let t = std::time::Instant::now();
-        match vi_translator_core::pagescript::read_folder(&pages, std::path::Path::new(&dir), &ocr) {
+        match vi_translator_core::pagescript::read_folder(&load, std::path::Path::new(&dir), &ocr, fresh) {
             Ok(out) => format!("{out}{} ms in all
 ", t.elapsed().as_millis()),
             Err(e) => format!("{e:#}"),

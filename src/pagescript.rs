@@ -1426,8 +1426,11 @@ fn helper_ocr(rect: &str, opts: &str) -> String {
 /// What a pages script reads on every saved frame (PNG or JPEG) in a folder, page by page, a line a
 /// page: the desktop's `--read-pages` and the phones' debug builds, so a phone's reading can be set
 /// beside the desktop's on the same frames. `ocr` is the reader the app would use (its `pages()` reads
-/// the pages' text).
-pub fn read_folder(pages: &Pages, dir: &Path, ocr: &Ocr) -> Result<String> {
+/// the pages' text). `fresh`: each frame read by a script just loaded (`load`), as if it were the first
+/// one — the frames of a folder are often from different moments, and what a script keeps from frame to
+/// frame (a page that just went, a bar still fading) would then depend on how fast the reader is.
+pub fn read_folder(load: &dyn Fn() -> Option<Pages>, dir: &Path, ocr: &Ocr, fresh: bool) -> Result<String> {
+    let mut pages = load().ok_or_else(|| anyhow!("no pages script"))?;
     use std::fmt::Write as _;
     let mut out = String::new();
     let mut files: Vec<_> = std::fs::read_dir(dir)?
@@ -1444,6 +1447,9 @@ pub fn read_folder(pages: &Pages, dir: &Path, ocr: &Ocr) -> Result<String> {
         n += 1;
         let frame = FrameData { w, h, rgba: img.into_raw(), seq: n };
         let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+        if fresh && n > 1 {
+            pages = load().ok_or_else(|| anyhow!("no pages script"))?;
+        }
         let mut any = false;
         for info in &pages.list {
             let t = Instant::now();
