@@ -1577,7 +1577,12 @@ impl Reader {
                 if screen.is_some() {
                     // (a page up and the phone in the hand too — a chat with a map pin picked shows the game's button
                     // bar, "SET DESTINATION", a page of its own: the phone is read all the same; its chat went untranslated)
-                    if screen.is_some() && c.phone_text() && std::env::var_os("VI_TRANSLATOR_PHONE_PIECES").is_none() {
+                    // (not the pause menu: the phone behind it is a blur, and the menu's own BACK button made it a
+                    // phone in the hand — its chat stayed up over the menu. The pause menu puts the phone's away)
+                    let pause_menu = screen.as_ref().is_some_and(|s| s.id == "gta6_pause");
+                    if pause_menu {
+                        put_phone_away(ctx);
+                    } else if c.phone_text() && std::env::var_os("VI_TRANSLATOR_PHONE_PIECES").is_none() {
                         if let Some(ocr) = ocr_now {
                             let _ = phone_whole(ctx, &c, frame, ocr);
                         }
@@ -2709,6 +2714,19 @@ static PHONE_READ: Mutex<Option<PhoneRead>> = Mutex::new(None);
 /// hand sways the phone: its translation doesn't move). True when a phone is up — one with text on it, and
 /// its buttons at the bottom right read now or a moment ago (a light doorway has none; the phone behind the
 /// pause menu is a blur).
+/// The phone's translation off the screen now (and its reading forgotten): the pause menu is up.
+fn put_phone_away(ctx: &Context) {
+    *PHONE_READ.lock().unwrap() = None;
+    *ctx.live.phone_seen.lock().unwrap() = None;
+    let mut up = ctx.live.phone.lock().unwrap();
+    if up.is_some() {
+        *up = None;
+        *ctx.live.chat_read.lock().unwrap() = None;
+        ctx.live.phone_active.store(false, std::sync::atomic::Ordering::Relaxed);
+        ctx.sink.emit("phone", serde_json::Value::Null);
+    }
+}
+
 fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
     use crate::phone_read as pr;
     let now = Instant::now();

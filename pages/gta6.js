@@ -1,4 +1,4 @@
-// pages-version: 28
+// pages-version: 29
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6424,6 +6424,10 @@ function buttonsRow(buttons) {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
+// where the first page's sidebar words start, right of their icons (a fraction of the width: 86 px of 1920, the
+// icons end at 78)
+const HOME_TEXT_X = 86 / 1920;
+
 function readHome(f) {
   const menu = [];
   // the sidebar: its items, known words only (the blurred game is beside it)
@@ -6432,6 +6436,10 @@ function readHome(f) {
     if (!hit || hit.cut) continue;
     // (its words by the name it really has: "Gamc" is Game)
     const ar = ownWord(hit.en);
+    // (its box from its word, right of its icon: read with the icon — PaddleOCR takes the map's icon for a letter —
+    // the box started at the bar's edge, and the Arabic covered the icon)
+    const iconEnd = HOME_TEXT_X;
+    if (b.rect.x < iconEnd) b.rect = Object.assign({}, b.rect, { x: iconEnd, w: Math.max(b.rect.x + b.rect.w - iconEnd, 0.01) });
     menu.push(Object.assign(b, { en: hit.en, ar, fixed: !!ar, item: true, right: false, weight: 0 }));
   }
   // the chapter, top right: "CHAPTER 1" over the mission's name (pink)
