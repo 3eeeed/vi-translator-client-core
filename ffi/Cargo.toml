@@ -37,5 +37,8 @@ uniffi = "0.32.2"
 
 # PaddleOCR for the game's pages where ONNX Runtime has a ready-made build (64-bit Android, iOS and
 # its Simulator on Apple chips): not 32-bit Android, whose app reads the pages with ML Kit
-[target.'cfg(any(all(target_os = "android", any(target_arch = "aarch64", target_arch = "x86_64")), all(target_os = "ios", target_arch = "aarch64")))'.dependencies]
+[target.'cfg(all(target_os = "ios", target_arch = "aarch64"))'.dependencies]
 vi-translator-core = { path = "..", features = ["paddle"] }
+# (on Android with NNAPI: the phone's AI chip or GPU)
+[target.'cfg(all(target_os = "android", any(target_arch = "aarch64", target_arch = "x86_64")))'.dependencies]
+vi-translator-core = { path = "..", features = ["paddle", "nnapi"] }

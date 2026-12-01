@@ -25,6 +25,95 @@ pub trait TextEngine {
     fn ready(&self) -> bool {
         true
     }
+    /// The words of lines whose places are known already (`rows`: x, y, w, h in the picture), read without looking
+    /// for text first: None when the engine can't (only a reader with a recognizer of its own, PaddleOCR's, can).
+    fn read_rows(&self, _bgra: &[u8], _w: u32, _h: u32, _rows: &[(u32, u32, u32, u32)]) -> Option<Result<Vec<RawWord>>> {
+        None
+    }
+}
+
+/// The rows of light text on a dark ground in a crop (GTA VI's subtitles on their see-through box): rows of pixels
+/// with light ones on them, a line's height (`min_h`..`max_h` px), as wide as their light pixels go (the widest run
+/// of them, a gap of three line heights ending it), on a dark ground. Bottom line first.
+pub fn subtitle_rows(crop: &Crop, min_h: u32, max_h: u32) -> Vec<(u32, u32, u32, u32)> {
+    let (w, h) = (crop.w, crop.h);
+    if w < 16 || h < 8 {
+        return Vec::new();
+    }
+    let lum = |x: u32, y: u32| {
+        let i = ((y * w + x) * 4) as usize;
+        (crop.rgba[i] as u32 * 299 + crop.rgba[i + 1] as u32 * 587 + crop.rgba[i + 2] as u32 * 114) / 1000
+    };
+    let light = |x: u32, y: u32| lum(x, y) >= 165;
+    let counts: Vec<u32> = (0..h).map(|y| (0..w).step_by(2).filter(|&x| light(x, y)).count() as u32).collect();
+    let mut rows = Vec::new();
+    let mut y = 0;
+    while y < h {
+        if counts[y as usize] < 4 {
+            y += 1;
+            continue;
+        }
+        // (a gap of two rows inside a line: between a letter's dot and its body)
+        let y0 = y;
+        let mut y1 = y;
+        let mut gap = 0;
+        while y < h && gap <= 2 {
+            if counts[y as usize] >= 4 {
+                y1 = y;
+                gap = 0;
+            } else {
+                gap += 1;
+            }
+            y += 1;
+        }
+        let lh = y1 + 1 - y0;
+        if lh < min_h || lh > max_h {
+            continue;
+        }
+        // its light columns, in runs; the widest run (by light pixels) is the line
+        let cols: Vec<u32> = (0..w).map(|x| (y0..=y1).filter(|&yy| light(x, yy)).count() as u32).collect();
+        let mut runs: Vec<(u32, u32, u32)> = Vec::new();
+        let mut x = 0;
+        while x < w {
+            if cols[x as usize] == 0 {
+                x += 1;
+                continue;
+            }
+            let (x0, mut x1, mut n, mut gap) = (x, x, 0u32, 0u32);
+            while x < w && gap <= 3 * lh {
+                if cols[x as usize] > 0 {
+                    x1 = x;
+                    n += cols[x as usize];
+                    gap = 0;
+                } else {
+                    gap += 1;
+                }
+                x += 1;
+            }
+            runs.push((x0, x1, n));
+        }
+        let Some(&(x0, x1, _)) = runs.iter().max_by_key(|r| r.2) else { continue };
+        if x1 - x0 < 2 * lh {
+            continue;
+        }
+        // on a dark ground: the line's box mostly dark
+        let mut ground: Vec<u32> = Vec::new();
+        for yy in (y0..=y1).step_by(2) {
+            for xx in (x0..=x1).step_by(3) {
+                ground.push(lum(xx, yy));
+            }
+        }
+        ground.sort_unstable();
+        if ground[ground.len() / 2] > 100 {
+            continue;
+        }
+        let (px, py) = (lh / 2, lh / 4 + 1);
+        let rx0 = x0.saturating_sub(px);
+        let ry0 = y0.saturating_sub(py);
+        rows.push((rx0, ry0, (x1 + px).min(w - 1) - rx0, (y1 + py).min(h - 1) - ry0));
+    }
+    rows.reverse();
+    rows
 }
 
 /// This build has the phones' reader for the game's pages (`phone_pages`): PaddleOCR, on 64-bit Android
@@ -181,6 +270,27 @@ impl Ocr {
     /// one is kept to the parts that ask for it (`with_pages_where_asked`).
     pub fn page_script(&self) -> &Ocr {
         if self.pages_where_asked { self } else { self.pages() }
+    }
+
+    /// The words of the given rows of the crop (see `subtitle_rows`), read by the engine's recognizer alone, the
+    /// rows' places taken as found: None when the engine has no recognizer of its own.
+    pub fn recognize_rows(&self, crop: &Crop, rows: &[(u32, u32, u32, u32)]) -> Option<Vec<Word>> {
+        let mut bgra = crop.rgba.clone();
+        for p in bgra.chunks_exact_mut(4) {
+            p.swap(0, 2);
+        }
+        let got = self.engine.read_rows(&bgra, crop.w, crop.h, rows)?.ok()?;
+        Some(
+            got.into_iter()
+                // (each word as tall as its letters: the row was cut with a quarter of a line's height above and below,
+                // and a word that tall drew its translation a size bigger)
+                .map(|r| {
+                    let inner = ((r.h - 2.0) / 1.5).max(1.0);
+                    let y = r.y + (r.h - inner) / 2.0;
+                    Word { text: r.text, rect: (r.x.max(0.0) as u32, y.max(0.0) as u32, r.w.max(1.0) as u32, inner as u32), line: r.line }
+                })
+                .collect(),
+        )
     }
 
     /// The reader for the game's pages: the accurate one when the host gave one and it's ready, else

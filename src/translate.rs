@@ -99,7 +99,12 @@ pub fn ort_env() -> Result<&'static ort::environment::Environment> {
     if let Some(e) = ENV.get() {
         return Ok(e);
     }
-    let env = ort::init().with_name("vi-translator").build()?;
+    let builder = ort::init().with_name("vi-translator");
+    // (an Android build with NNAPI: every session — PaddleOCR's — on the phone's AI chip or GPU where it can, in half
+    // precision; what NNAPI can't run stays on the CPU)
+    #[cfg(feature = "nnapi")]
+    let builder = builder.with_execution_providers([ort::ep::NNAPI::default().with_fp16(true).build()]);
+    let env = builder.build()?;
     Ok(ENV.get_or_init(|| env))
 }
 

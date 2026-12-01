@@ -657,7 +657,7 @@ pub fn content_switches(game: &str) -> Vec<ContentSwitch> {
             page("menus", "pause_settings"),
             page("menus", "pause_tabs"),
             // the help box (top left), the instructions under the subtitles, the game's notices
-            area("notices", "help"),
+            page("notices", "help_box"),
             area("notices", "instructions"),
             page("notices", "game_notices"),
             // the game's buttons bottom right, wherever they show (a page of their own, up beside the others)
@@ -797,30 +797,6 @@ pub fn builtin_profile(id: &str) -> Option<Profile> {
                 style: Some(gta6_bordered()),
                 // matched size × 104% looks the same as GTA's subtitles (calibrated on real frames)
                 font_scale: 1.04,
-                ..Area::default()
-            },
-            Area {
-                id: "help".into(),
-                name: "Instructions (top left)".into(),
-                // GTA VI's instructions box starts at ~0.27 of the height and grows downward: four lines
-                // reach ~0.41 (seen on gameplay frames), so the area goes down to 0.48
-                x: 0.01,
-                y: 0.18,
-                w: 0.30,
-                h: HELP_H,
-                // right under GTA's own box: same left edge, at most its width, growing downward
-                placement: "under_text".into(),
-                text_pos: "top-left".into(),
-                font_family: "Tajawal".into(),
-                style: Some(gta6_text()),
-                // square, dark box like GTA's own instructions box
-                background: "game".into(),
-                // matched size × 116% looks the same as GTA's instruction text: the size measured is the
-                // median word's (19 px at 1080p: most of its words are short, lower-case), the text's
-                // capitals are 24 px (92 % had the Arabic a fifth smaller than the English)
-                font_scale: 1.16,
-                // the opening credits' names in this corner have no box: not help text
-                needs_box: true,
                 ..Area::default()
             },
             Area {
@@ -1012,7 +988,7 @@ impl Default for Config {
 /// a four-line box's last line was cut off, so the translation stopped short and covered it;
 /// 4 = the live preview at 60 frames a second (was 30: a capture card sends 60, and the preview looked
 /// choppy next to the card's own app).
-pub const DEFAULTS_VERSION: u32 = 7;
+pub const DEFAULTS_VERSION: u32 = 8;
 
 /// The app's timing (Source → Timing): frames captured and shown per second, how often the areas are
 /// read, the wait for text to settle, and when the English counts as gone (ms). Fast enough for GTA
@@ -1134,6 +1110,24 @@ impl Config {
                     f.fade_ms = None;
                     moved = true;
                 }
+            }
+        }
+        if self.defaults_version < 8 {
+            // GTA VI's help box (top left) is a game page now (gta6.js, "help_box"), not a read area: the area goes
+            // from the built-in profile, the areas in use and the player's own GTA VI profiles
+            let gone = |areas: &mut Vec<Area>| {
+                let n = areas.len();
+                areas.retain(|a| a.id != "help");
+                areas.len() != n
+            };
+            for p in self.builtins.iter_mut().filter(|p| p.game == "gta6" || p.id == "gta6") {
+                moved |= gone(&mut p.areas);
+            }
+            for p in self.profiles.iter_mut().filter(|p| p.game == "gta6") {
+                moved |= gone(&mut p.areas);
+            }
+            if self.game() == "gta6" {
+                moved |= gone(&mut self.areas);
             }
         }
         let bumped = self.defaults_version < DEFAULTS_VERSION;
@@ -1741,32 +1735,34 @@ mod profile_tests {
         let mut c = Config::default();
         c.normalize();
         assert!(c.is_builtin(&c.profile));
-        assert!(c.areas.iter().find(|a| a.id == "help").unwrap().enabled);
-        assert!(c.set_shown("area", "help", false));
+        assert!(c.areas.iter().find(|a| a.id == "instructions").unwrap().enabled);
+        assert!(c.set_shown("area", "instructions", false));
         assert!(c.set_shown("page", "weapon_wheel", false));
         // (saving copies the built-in profile in again: the choice stays)
         c.normalize();
-        assert!(!c.areas.iter().find(|a| a.id == "help").unwrap().enabled);
+        assert!(!c.areas.iter().find(|a| a.id == "instructions").unwrap().enabled);
         assert_eq!(c.profile_opts.more.get("weapon_wheel"), Some(&false));
         // the built-in profile itself is unchanged
-        assert!(c.builtins.iter().find(|p| p.id == "gta6").unwrap().areas.iter().find(|a| a.id == "help").unwrap().enabled);
+        assert!(c.builtins.iter().find(|p| p.id == "gta6").unwrap().areas.iter().find(|a| a.id == "instructions").unwrap().enabled);
         assert!(!c.set_shown("colour", "x", true));
     }
 
+
     #[test]
-    fn gta6_help_needs_its_box_after_the_update() {
+    fn gta6_help_area_goes_after_the_update() {
+        // (the help box is a game page now: an old profile's "help" area goes, from the built-in profile and the
+        // areas in use)
         let mut c = Config::default();
         c.normalize();
-        for p in c.builtins.iter_mut() {
-            for a in p.areas.iter_mut() {
-                a.needs_box = false;
-            }
+        let old = Area { id: "help".into(), ..Area::default() };
+        for p in c.builtins.iter_mut().filter(|p| p.id == "gta6") {
+            p.areas.push(old.clone());
         }
-        c.defaults_version = 1;
+        c.areas.push(old);
+        c.defaults_version = 7;
         assert!(c.move_to_new_defaults());
-        let gta6 = c.builtins.iter().find(|p| p.id == "gta6").unwrap();
-        assert!(gta6.areas.iter().find(|a| a.id == "help").unwrap().needs_box);
-        assert!(!gta6.areas.iter().find(|a| a.id == "subtitles").unwrap().needs_box);
+        assert!(c.builtins.iter().find(|p| p.id == "gta6").unwrap().areas.iter().all(|a| a.id != "help"));
+        assert!(c.areas.iter().all(|a| a.id != "help"));
     }
 
     #[test]
@@ -1778,27 +1774,6 @@ mod profile_tests {
         assert_eq!(clean_crop([f64::NAN, 0.0, 0.5, 0.5]), None);
     }
 
-    #[test]
-    fn gta6_help_reaches_lower_after_the_update() {
-        let mut c = Config::default();
-        c.normalize();
-        let set = |c: &mut Config, h: f64| {
-            for p in c.builtins.iter_mut() {
-                p.areas.iter_mut().filter(|a| a.id == "help").for_each(|a| a.h = h);
-            }
-            c.areas.iter_mut().filter(|a| a.id == "help").for_each(|a| a.h = h);
-        };
-        set(&mut c, 0.20);
-        c.defaults_version = 2;
-        assert!(c.move_to_new_defaults());
-        let gta6 = c.builtins.iter().find(|p| p.id == "gta6").unwrap();
-        assert_eq!(gta6.areas.iter().find(|a| a.id == "help").unwrap().h, 0.30);
-        // a height the player chose stays
-        set(&mut c, 0.25);
-        c.defaults_version = 2;
-        c.move_to_new_defaults();
-        assert_eq!(c.builtins.iter().find(|p| p.id == "gta6").unwrap().areas.iter().find(|a| a.id == "help").unwrap().h, 0.25);
-    }
 
     #[test]
     fn the_old_layout_number_is_not_gta_vis() {

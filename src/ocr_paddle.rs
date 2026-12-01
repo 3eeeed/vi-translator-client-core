@@ -40,6 +40,8 @@ pub const PHONE: Models = Models {
 /// The reader, once its models are loaded; whether getting it ready failed; whether it's wanted.
 pub struct Reader {
     ocr: OnceLock<Mutex<OAROCR>>,
+    /// its recognizer alone, for lines whose places are known (`read_rows`): made the first time it's wanted
+    rec: OnceLock<Option<Mutex<oar_ocr::predictors::TextRecognitionPredictor>>>,
     started: AtomicBool,
     failed: AtomicBool,
     on: AtomicBool,
@@ -54,7 +56,7 @@ impl Reader {
     /// A reader of `models`, kept in `dir`, running on `threads` CPU threads (a phone: few, so the
     /// stream's decoding and drawing keep theirs). Nothing is downloaded or loaded until `start`.
     pub fn new(models: &'static Models, dir: PathBuf, threads: usize) -> Arc<Reader> {
-        Arc::new_cyclic(|me| Reader { ocr: OnceLock::new(), started: AtomicBool::new(false), failed: AtomicBool::new(false), on: AtomicBool::new(true), models, dir, threads, me: me.clone() })
+        Arc::new_cyclic(|me| Reader { ocr: OnceLock::new(), rec: OnceLock::new(), started: AtomicBool::new(false), failed: AtomicBool::new(false), on: AtomicBool::new(true), models, dir, threads, me: me.clone() })
     }
 
     /// Wanted or not (the player's switch): off, the pages are read with the platform's reader.
@@ -127,6 +129,18 @@ impl Reader {
         OAROCRBuilder::new(det, rec, dict).text_detection_config(config).ort_session(session).return_word_box(true).build().map_err(|e| anyhow!("{e}"))
     }
 
+    /// Its recognizer alone, made once (from the same model files), when the reader is ready.
+    fn recognizer(&self) -> Option<&Mutex<oar_ocr::predictors::TextRecognitionPredictor>> {
+        self.ocr.get()?;
+        self.rec
+            .get_or_init(|| {
+                let [_, rec, dict] = self.models.files.map(|f| self.dir.join(f.0));
+                let session = oar_ocr::core::config::OrtSessionConfig::new().with_intra_threads(self.threads).with_inter_threads(1);
+                oar_ocr::predictors::TextRecognitionPredictor::builder().dict_path(dict).with_ort_config(session).build(rec).ok().map(Mutex::new)
+            })
+            .as_ref()
+    }
+
     /// The text PaddleOCR finds in the picture (its points in the padded picture: take PAD off).
     fn regions(&self, bgra: &[u8], w: u32, h: u32) -> Result<Vec<oar_ocr::oarocr::TextRegion>> {
         let reader = self.ocr.get().ok_or_else(|| anyhow!("the game pages' reader isn't ready"))?;
@@ -173,6 +187,55 @@ const PAD: u32 = 16;
 pub struct Engine(pub Arc<Reader>);
 
 impl TextEngine for Engine {
+    /// Each row read by the recognizer alone, in one batch: its words one after another along it, each as wide as
+    /// its share of the row's letters.
+    fn read_rows(&self, bgra: &[u8], w: u32, h: u32, rows: &[(u32, u32, u32, u32)]) -> Option<Result<Vec<RawWord>>> {
+        if !self.ready() {
+            return None;
+        }
+        let rec = self.0.recognizer()?;
+        let imgs: Vec<image::RgbImage> = rows
+            .iter()
+            .map(|&(x0, y0, rw, rh)| {
+                image::RgbImage::from_fn(rw.max(1), rh.max(1), |x, y| {
+                    let (fx, fy) = ((x0 + x).min(w - 1), (y0 + y).min(h - 1));
+                    let i = ((fy * w + fx) * 4) as usize;
+                    image::Rgb([bgra[i + 2], bgra[i + 1], bgra[i]])
+                })
+            })
+            .collect();
+        if imgs.is_empty() {
+            return Some(Ok(Vec::new()));
+        }
+        let got = match rec.lock().unwrap().predict(imgs) {
+            Ok(g) => g,
+            Err(e) => return Some(Err(anyhow!("{e}"))),
+        };
+        let mut out = Vec::new();
+        for (n, (&(x0, y0, rw, rh), (text, score))) in rows.iter().zip(got.texts.iter().zip(&got.scores)).enumerate() {
+            let text = text.trim();
+            if text.is_empty() || *score < 0.5 {
+                continue;
+            }
+            let total = text.chars().count().max(1) as f64;
+            let mut at = 0usize;
+            for word in text.split_whitespace() {
+                let start = text[at..].find(word).map(|i| at + i).unwrap_or(at);
+                let c0 = text[..start].chars().count() as f64;
+                let cn = word.chars().count() as f64;
+                at = start + word.len();
+                out.push(RawWord {
+                    line: n as u32,
+                    text: word.to_string(),
+                    x: x0 as f64 + rw as f64 * c0 / total,
+                    y: y0 as f64,
+                    w: rw as f64 * cn / total,
+                    h: rh as f64,
+                });
+            }
+        }
+        Some(Ok(out))
+    }
     fn ready(&self) -> bool {
         self.0.on.load(Ordering::Relaxed) && self.0.ocr.get().is_some()
     }

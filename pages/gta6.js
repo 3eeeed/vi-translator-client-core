@@ -1,4 +1,4 @@
-// pages-version: 29
+// pages-version: 36
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6745,7 +6745,9 @@ function objectiveCard(f) {
 function infoBox(f) {
   const R = pxRect(f, { x: 0.3, y: 0.085, w: 0.69, h: 0.84 });
   // (over the fog, as dark as the box, the box is told by its colour: bluish grey, the fog a deeper blue)
-  const rules = [{ bright: [0, 100] }, { bright: [0, 100], rb: [-24, 4] }];
+  // (over a map that's black — not drawn yet, or zoomed out at night — darker than the box: the box by its own shade,
+  // a dark grey-blue, (33, 31, 45): its darkest channel 20 at the least, the dark map's about 10)
+  const rules = [{ bright: [0, 100] }, { bright: [0, 100], rb: [-24, 4] }, { low: [20, 60], spread: [0, 25] }];
   const runsOf = rules.map((rule) => f.runs(R, rule));
   const mode = (vals) => {
     const count = new Map();
@@ -6874,10 +6876,12 @@ function infoCard(f, box) {
   for (const l of lines) l.segs.sort((a, b) => a.x0 - b.x0);
   const words = (s) => s.words.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim();
   const letters = (s) => s.words.filter((w) => /\p{L}{2}/u.test(w.text));
-  // a line's letter height: of its words (a lone icon read as "J" or "$" doesn't count)
+  // a line's letter height: of its words (a lone icon read as "J" or "$" doesn't count). Read with the accurate reader
+  // (PaddleOCR), whose boxes reach a quarter past the letters: the letters' own height, else the Arabic came out a
+  // size bigger than the game's
   const capH = (l) => {
     const hs = l.segs.flatMap((s) => letters(s).map((w) => w.h)).sort((a, b) => a - b);
-    return hs.length ? hs[Math.floor(hs.length / 2)] : 0;
+    return hs.length ? hs[Math.floor(hs.length / 2)] * 0.8 : 0;
   };
   // the text's left edge (the box's padding)
   const left = Math.min(...lines.map((l) => l.segs[0].x0));
@@ -7532,6 +7536,90 @@ pages.option({
   name: Object.assign({}, PAGE_NAMES.buttons.name, { en: "Buttons", ar: "الأزرار" }),
   about: Object.assign({}, PAGE_NAMES.buttons.about, { en: "The buttons at the bottom right, wherever they show: each icon with its word.", ar: "الأزرار أسفل اليمين أينما ظهرت: كل أيقونة مع كلمتها." }),
   on: true,
+});
+
+// ------------------------------------------------------------------ the help box (top left)
+// GTA VI's tips while playing ("Press ⓡ to …"): a dark box at the top left, its left edge 32 px in and its top at
+// 288 px (of 1080), as wide as its text (445 px at the most) and as tall as its lines. Its text is read with the
+// accurate reader once it's up and again only when it changes; the subtitles and instructions go on beside it.
+
+pages.option({
+  id: "help_box",
+  name: { en: "Help box", ar: "مربّع المساعدة" },
+  about: { en: "The help box at the top left: the game's tips while playing.", ar: "مربّع المساعدة أعلى اليسار: نصائح اللعبة أثناء اللعب." },
+  on: true,
+});
+
+// where the box is (fractions of the picture): its left edge, its top, its widest
+const HELP_AT = { x: 32 / 1920, y: 288 / 1080, w: 445 / 1920 };
+
+/** The help box, when it's up: its dark ground under its first line, with light letters on it. */
+function helpBox(f) {
+  // (not in the pause menu: the map's list on the left is dark with light letters there too)
+  if (pauseKind(f)) return null;
+  const row = pxRect(f, { x: HELP_AT.x, y: HELP_AT.y, w: HELP_AT.w, h: 0.045 });
+  const bg = f.median(row, { step_x: 3, step_y: 2 });
+  if (!bg || Math.max(bg.r, bg.g, bg.b) > 90) return null;
+  const letters = f.blobs(row, { gap: 1, bright: [190, 255], spread: [0, 60] }).filter((o) => o.h >= f.h * 0.008 && o.h <= f.h * 0.03);
+  if (letters.length < 6) return null;
+  // a box of its own, over the game: an edge on its left or along its top, the game brighter just outside it (the
+  // pause menu's panel, photo mode's, start at the picture's edge and go on above: no edge there)
+  const k = Math.max(3, Math.round(f.h * 0.006));
+  const x0 = Math.round(HELP_AT.x * f.w), y0 = Math.round(HELP_AT.y * f.h), w = Math.round(HELP_AT.w * f.w * 0.6);
+  const inLeft = f.mean({ x: x0 + 2, y: y0 + k, w: k, h: 4 * k }, { step: 1 });
+  const outLeft = f.mean({ x: x0 - 2 * k, y: y0 + k, w: k, h: 4 * k }, { step: 1 });
+  const inTop = f.mean({ x: x0 + 2 * k, y: y0 + 2, w, h: k }, { step: 2 });
+  const outTop = f.mean({ x: x0 + 2 * k, y: y0 - 2 * k, w, h: k }, { step: 2 });
+  if (!(outLeft > inLeft + 10 || outTop > inTop + 10)) return null;
+  // (what's written there, roughly: the key it's read again by)
+  const sig = letters.map((o) => Math.round(o.x / 6) + ":" + Math.round(o.w / 3)).join(",");
+  return { key: sig, bg };
+}
+
+pages.add({
+  id: "gta6_help",
+  option: "help_box",
+  // (followed while it's up: its text changing is read again)
+  hold: { follow: "menu", content: { x: HELP_AT.x, y: HELP_AT.y, w: HELP_AT.w, h: 0.3 } },
+  present(f) {
+    return helpBox(f);
+  },
+  read(f, k) {
+    if (!k) return null;
+    const area = pxRect(f, { x: HELP_AT.x - 0.004, y: HELP_AT.y - 0.004, w: HELP_AT.w + 0.01, h: 0.3 });
+    // its lines from the top down, while they go on (a gap of more than two lines: the box ended)
+    const segs = segments(f, area, { scale: 2, accurate: true }, 3).sort((a, b) => a.y0 - b.y0);
+    const lines = [];
+    for (const s of segs) {
+      const last = lines[lines.length - 1];
+      const lh = s.y1 - s.y0;
+      if (last && s.y0 - last.y1 > 2 * lh) break;
+      if (!last && s.y0 - area.y > 3 * lh) break;
+      lines.push(s);
+    }
+    if (!lines.length) return null;
+    // (the pause menu's first page fading in or out — its sidebar there, "Game", "Store", "Help": not a help box)
+    const said = lines.map((l) => l.words.map((w) => w.text).join(" "));
+    const home = HOME_ITEMS.map((h) => h.toLowerCase());
+    if (said.filter((t) => home.some((h) => t.toLowerCase().includes(h))).length >= 2) return null;
+    const menu = textBoxes(f, lines, 0).map((b) => Object.assign(b, { item: false, right: false, align: "left", bg: hex(k.bg) }));
+    if (!menu.length) return null;
+    const x0 = Math.min(...menu.map((m) => m.rect.x)), y0 = Math.min(...menu.map((m) => m.rect.y));
+    const x1 = Math.max(...menu.map((m) => m.rect.x + m.rect.w)), y1 = Math.max(...menu.map((m) => m.rect.y + m.rect.h));
+    return {
+      id: "gta6_help",
+      title: { x: 0, y: 0, w: 0, h: 0 },
+      menu,
+      buttons: [],
+      // (the subtitles and the instructions under them go on while it's up)
+      keep_areas: ["subtitles", "instructions"],
+      follow: "menu",
+      content_rect: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 },
+    };
+  },
+  same(f) {
+    return !!helpBox(f);
+  },
 });
 
 pages.add({

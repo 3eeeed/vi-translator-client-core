@@ -1942,7 +1942,10 @@ impl Reader {
                             }
                             None => {
                                 // (put away: gone a moment after it was last seen, not on a frame it was missed)
-                                let gone = ctx.live.phone_seen.lock().unwrap().is_none_or(|t| now.saturating_duration_since(t) > Duration::from_millis(300));
+                                // (not while the phone is read whole — `phone_whole` puts its chat up and takes it down: cleared
+                                // here too, its chat went off and on again every time it was sent anew, a blink every couple of
+                                // seconds)
+                                let gone = !phone_read && ctx.live.phone_seen.lock().unwrap().is_none_or(|t| now.saturating_duration_since(t) > Duration::from_millis(300));
                                 if gone && up.is_some() {
                                     *up = None;
                                     *ctx.live.chat_read.lock().unwrap() = None;
@@ -1976,7 +1979,10 @@ impl Reader {
                 let own_read = matches!((&frame, &ocr_now), (Some(_), Some(_)));
                 let grown;
                 let area = if stacks && own_read {
-                    grown = crate::config::stack_grown(area_cfg, c.tall_stacks());
+                    // (not while a phone's chat is translated beside it: read up from the subtitles, its own text came
+                    // in as a subtitle, garbled — only the area's own height then)
+                    let phone_up = ctx.live.phone_active.load(std::sync::atomic::Ordering::Relaxed);
+                    grown = crate::config::stack_grown(area_cfg, c.tall_stacks() && !phone_up);
                     &grown
                 } else {
                     area_cfg
@@ -1985,15 +1991,65 @@ impl Reader {
                 let now = Instant::now();
                 // (the host read the area itself, or its OCR reads it here)
                 let (crop, words, sure) = match (frame, ocr_now) {
-                    (Some(frame), Some(ocr)) if stacks => read_stacked(ocr, &frame.rgba, fw, fh, area_cfg, area),
+                    // (GTA VI's subtitles with the accurate reader too, when there is one: a phone's own misread their
+                    // small letters — "WCLL", a speaker's name — and a line misread is no line the memory knows)
+                    (Some(frame), Some(ocr)) if stacks => {
+                        let ocr = if c.game() == "gta6" { ocr.pages() } else { ocr };
+                        // (the same picture as at the last reading: its words again, not read anew — a subtitle stays up for
+                        // seconds, and the accurate reader takes a tenth of a second or more each time)
+                        match same_read(&area.id, &frame.rgba, fw, fh, area) {
+                            Some((words, sure)) => {
+                                (Crop::from_frame(&frame.rgba, fw, fh, area.x, area.y, area.w, area.h), words, sure)
+                            }
+                            None => {
+                                // (GTA VI's subtitles: their lines found by their light letters on the dark box, and read by the
+                                // accurate reader's recognizer alone, without its slower search for text, where it has one)
+                                let crop = Crop::from_frame(&frame.rgba, fw, fh, area.x, area.y, area.w, area.h);
+                                let rows = crop.as_ref().filter(|_| c.game() == "gta6").map(|cr| ocr::subtitle_rows(cr, fh / 90, fh / 20));
+                                // (no line found there: read the usual way, a subtitle over a bright scene missed by the finder
+                                // isn't lost)
+                                let quick = match (&crop, &rows) {
+                                    (Some(cr), Some(r)) if !r.is_empty() => ocr.recognize_rows(cr, r),
+                                    _ => None,
+                                };
+                                let (crop, words, sure) = match quick {
+                                    Some(words) => {
+                                        (crop, words, true)
+                                    }
+                                    None => {
+                                        read_stacked(ocr, &frame.rgba, fw, fh, area_cfg, area)
+                                    }
+                                };
+                                keep_read(&area.id, &frame.rgba, fw, fh, area, &words, sure);
+                                (crop, words, sure)
+                            }
+                        }
+                    }
                     (Some(frame), Some(ocr)) => {
-                        // (GTA VI's help box, top left: with the accurate reader, when there is one — the platform's
-                        // misreads its smaller, denser text)
-                        let ocr = if area.id == "help" && c.game() == "gta6" { ocr.pages() } else { ocr };
+                        // (GTA VI's subtitles and instructions with the accurate reader, when there is one)
+                        let accurate = matches!(area.id.as_str(), "instructions" | "subtitles") && c.game() == "gta6";
+                        let ocr = if accurate { ocr.pages() } else { ocr };
                         let crop = Crop::from_frame(&frame.rgba, fw, fh, area.x, area.y, area.w, area.h);
-                        let (words, sure) = match &crop {
-                            Some(cr) => ocr.recognize_checked(cr).unwrap_or((Vec::new(), true)),
-                            None => (Vec::new(), true),
+                        let (words, sure) = match (accurate.then(|| same_read(&area.id, &frame.rgba, fw, fh, area)).flatten(), &crop) {
+                            (Some(again), _) => {
+                                again
+                            }
+                            (None, Some(cr)) => {
+                                let mut got = ocr.recognize_checked(cr).unwrap_or((Vec::new(), true));
+                                // (the accurate reader's boxes reach past the letters, above and below: as tall as that, the
+                                // instruction's translation came out a size bigger than the game's — their letters' own height)
+                                if accurate && area.id == "instructions" {
+                                    for w in got.0.iter_mut() {
+                                        let inner = (w.rect.3 as f64 * 0.7).round() as u32;
+                                        w.rect = (w.rect.0, w.rect.1 + (w.rect.3 - inner) / 2, w.rect.2, inner.max(1));
+                                    }
+                                }
+                                if accurate {
+                                    keep_read(&area.id, &frame.rgba, fw, fh, area, &got.0, got.1);
+                                }
+                                got
+                            }
+                            (None, None) => (Vec::new(), true),
                         };
                         (crop, words, sure)
                     }
@@ -2002,6 +2058,58 @@ impl Reader {
                         None => (None, Vec::new(), true),
                     },
                 };
+                // (a phone's chat translated beside it: the phone's own text — its last bubble, its white bottom edge — read
+                // in the subtitles' area came out as a subtitle, garbled. A subtitle is light letters on the game's dark
+                // box, the phone's dark letters on its light screen: only words lighter than what's round them are kept)
+                let words = if stacks && ctx.live.phone_active.load(std::sync::atomic::Ordering::Relaxed) {
+                    // (and none on the phone's screen itself: its blue bubbles are light letters on dark too)
+                    let scr = PHONE_SCREEN.lock().unwrap().map(|(r, _)| r);
+                    let (ox, oy) = ((area.x * fw as f64) as u32, (area.y * fh as f64) as u32);
+                    let on_screen = |w: &ocr::Word| {
+                        let (cx, cy) = (ox + w.rect.0 + w.rect.2 / 2, oy + w.rect.1 + w.rect.3 / 2);
+                        scr.is_some_and(|(x, y, sw, sh)| cx >= x && cx <= x + sw && cy >= y && cy <= y + sh)
+                    };
+                    match &crop {
+                        // (told line by line, each line's box with a margin of what's round it: a short bold word's own
+                        // box is mostly its letters, and "I", "do", "it" went, the line left in pieces)
+                        Some(cr) => {
+                            // (rows by where the words are, not by the reader's own lines: ML Kit numbers a whole block
+                            // as one, the phone's text and the subtitle under it together)
+                            let mid = |w: &ocr::Word| w.rect.1 as f64 + w.rect.3 as f64 / 2.0;
+                            let mut order: Vec<usize> = (0..words.len()).collect();
+                            order.sort_by(|&a, &b| mid(&words[a]).total_cmp(&mid(&words[b])));
+                            let mut rows: Vec<Vec<usize>> = Vec::new();
+                            for i in order {
+                                let w = &words[i];
+                                match rows.last_mut() {
+                                    Some(r) if (mid(&words[r[0]]) - mid(w)).abs() < 0.5 * w.rect.3.max(words[r[0]].rect.3) as f64 => r.push(i),
+                                    _ => rows.push(vec![i]),
+                                }
+                            }
+                            let mut keep = vec![false; words.len()];
+                            for r in rows {
+                                let ws: Vec<&ocr::Word> = r.iter().map(|&i| &words[i]).collect();
+                                let x0 = ws.iter().map(|w| w.rect.0).min().unwrap_or(0);
+                                let y0 = ws.iter().map(|w| w.rect.1).min().unwrap_or(0);
+                                let x1 = ws.iter().map(|w| w.rect.0 + w.rect.2).max().unwrap_or(0);
+                                let y1 = ws.iter().map(|w| w.rect.1 + w.rect.3).max().unwrap_or(0);
+                                let m = (y1 - y0) / 3;
+                                if light_on_dark(cr, (x0.saturating_sub(m), y0.saturating_sub(m), x1 - x0 + 2 * m, y1 - y0 + 2 * m)) {
+                                    for i in r {
+                                        keep[i] = true;
+                                    }
+                                }
+                            }
+                            words.into_iter().enumerate().filter(|(i, w)| keep[*i] && !on_screen(w)).map(|(_, w)| w).collect()
+                        }
+                        None => words,
+                    }
+                } else {
+                    words
+                };
+                // (GTA VI's instruction in its coloured frame: the frame's edge read as a letter at the line's start or end,
+                // "m Cut the power" — no longer the memory's line, sent to the translator: a lone letter there goes)
+                let words = if area.id == "instructions" && c.game() == "gta6" { drop_frame_letters(words) } else { words };
                 let (mut text, mut words) = (ocr::clean(&words), words);
                 // Subtitles are centred in the picture: text off-centre (a menu's "Browse" at the bottom
                 // right) is not a subtitle, and a panel at the side of the area (a garage's car stats) is
@@ -2838,8 +2946,8 @@ fn phone_whole(ctx: &Context, c: &Config, f: &FrameData, ocr: &Ocr) -> bool {
             s.watch.asked(now);
             // (the screen's colour as it is now, still: when the phone was first seen it was on its way up)
             let b = crate::phone::screen_bg(&f.rgba, f.w, f.h, scr, scr.1, scr.1 + scr.3);
-            // (kept once set: the light on the screen shifts a little from one reading to the next, and each new
-            // colour drew the chat anew — it blinked every couple of seconds though its words didn't change)
+            // (kept once the chat is up: the light on the screen shifts a little from one reading to the next, and each
+            // new colour sent the chat anew)
             if s.shown.is_none() {
                 s.bg = format!("#{:02x}{:02x}{:02x}", b[0], b[1], b[2]);
             }
@@ -3863,3 +3971,106 @@ mod phone_page_tests {
         let _ = std::fs::remove_dir_all(tmp);
     }
 }
+
+/// A word drawn light on dark (a subtitle on the game's box), not dark on light (a phone's screen): the light pixels
+/// a minority in its box — its mean brighter than its median, the box's ground.
+fn light_on_dark(cr: &Crop, r: (u32, u32, u32, u32)) -> bool {
+    let (x0, y0) = (r.0.min(cr.w), r.1.min(cr.h));
+    let (x1, y1) = ((r.0 + r.2).min(cr.w), (r.1 + r.3).min(cr.h));
+    let mut lum: Vec<u32> = Vec::new();
+    for y in (y0..y1).step_by(2) {
+        for x in (x0..x1).step_by(2) {
+            let i = ((y * cr.w + x) * 4) as usize;
+            let (a, b, c) = (cr.rgba[i] as u32, cr.rgba[i + 1] as u32, cr.rgba[i + 2] as u32);
+            lum.push((a * 299 + b * 587 + c * 114) / 1000);
+        }
+    }
+    if lum.len() < 8 {
+        return true;
+    }
+    let mean = lum.iter().sum::<u32>() as f64 / lum.len() as f64;
+    lum.sort_unstable();
+    let median = lum[lum.len() / 2] as f64;
+    mean > median + 4.0
+}
+
+/// Each area's last reading by the accurate reader: the picture's fingerprint then, its words, and when.
+static LAST_READ: Mutex<Option<HashMap<String, (Vec<u8>, Vec<ocr::Word>, bool, Instant)>>> = Mutex::new(None);
+
+/// The area's picture, coarsely: the mean light of each of 64 × 8 cells (a line of text changed, its cells change).
+fn read_print(rgba: &[u8], fw: u32, fh: u32, a: &crate::config::Area) -> Vec<u8> {
+    let (cols, rows) = (64u32, 8u32);
+    let x0 = (a.x.clamp(0.0, 1.0) * fw as f64) as u32;
+    let y0 = (a.y.clamp(0.0, 1.0) * fh as f64) as u32;
+    let w = ((a.w * fw as f64) as u32).min(fw.saturating_sub(x0)).max(cols);
+    let h = ((a.h * fh as f64) as u32).min(fh.saturating_sub(y0)).max(rows);
+    let mut out = Vec::with_capacity((cols * rows) as usize);
+    for j in 0..rows {
+        for i in 0..cols {
+            let (cx0, cx1) = (x0 + i * w / cols, x0 + (i + 1) * w / cols);
+            let (cy0, cy1) = (y0 + j * h / rows, y0 + (j + 1) * h / rows);
+            let (mut sum, mut n) = (0u32, 0u32);
+            for y in (cy0..cy1.min(fh)).step_by(2) {
+                for x in (cx0..cx1.min(fw)).step_by(2) {
+                    let k = ((y * fw + x) * 4) as usize;
+                    sum += (rgba[k] as u32 * 3 + rgba[k + 1] as u32 * 6 + rgba[k + 2] as u32) / 10;
+                    n += 1;
+                }
+            }
+            out.push((sum / n.max(1)) as u8);
+        }
+    }
+    out
+}
+
+/// The area's words from its last reading, while its picture is still the same (and that reading under two seconds
+/// old: read anew now and then all the same).
+fn same_read(id: &str, rgba: &[u8], fw: u32, fh: u32, a: &crate::config::Area) -> Option<(Vec<ocr::Word>, bool)> {
+    let last = LAST_READ.lock().unwrap();
+    let (print, words, sure, at) = last.as_ref()?.get(id)?;
+    if at.elapsed() > Duration::from_secs(2) {
+        return None;
+    }
+    let now = read_print(rgba, fw, fh, a);
+    if now.len() != print.len() {
+        return None;
+    }
+    let (sum, most) = now.iter().zip(print).fold((0u32, 0u8), |(s, m), (x, y)| (s + x.abs_diff(*y) as u32, m.max(x.abs_diff(*y))));
+    (sum as f64 / now.len() as f64 <= 2.0 && most <= 18).then(|| (words.clone(), *sure))
+}
+
+fn keep_read(id: &str, rgba: &[u8], fw: u32, fh: u32, a: &crate::config::Area, words: &[ocr::Word], sure: bool) {
+    let print = read_print(rgba, fw, fh, a);
+    LAST_READ.lock().unwrap().get_or_insert_with(HashMap::new).insert(id.to_string(), (print, words.to_vec(), sure, Instant::now()));
+}
+
+/// A line's lone letter at its start or end, next to a word of two letters or more: a frame's edge read as a letter
+/// ("m Cut the power"), not "a" or "I" (a word of their own).
+fn drop_frame_letters(mut words: Vec<ocr::Word>) -> Vec<ocr::Word> {
+    let lone = |w: &ocr::Word| {
+        let t = w.text.trim();
+        t.chars().count() == 1 && t.chars().all(|c| c.is_alphabetic()) && t != "a" && t != "A" && t != "I"
+    };
+    let lines: std::collections::BTreeSet<u32> = words.iter().map(|w| w.line).collect();
+    for l in lines {
+        let mut idx: Vec<usize> = (0..words.len()).filter(|&i| words[i].line == l).collect();
+        if idx.len() < 2 {
+            continue;
+        }
+        idx.sort_by_key(|&i| words[i].rect.0);
+        let (first, last) = (idx[0], idx[idx.len() - 1]);
+        let mut gone = Vec::new();
+        if lone(&words[first]) && words[idx[1]].text.chars().count() >= 2 {
+            gone.push(first);
+        }
+        if lone(&words[last]) && words[idx[idx.len() - 2]].text.chars().count() >= 2 {
+            gone.push(last);
+        }
+        gone.sort_unstable();
+        for i in gone.into_iter().rev() {
+            words.remove(i);
+        }
+    }
+    words
+}
+

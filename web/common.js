@@ -748,27 +748,7 @@ window.AS = (() => {
     }
   }
 
-  // The phone as last drawn: the same reading at the same size is the same drawing, moved into the new root as it
-  // is — drawn anew on every change of the overlays (a subtitle, a button), its pictures and shadows blinked.
-  let PHONE_DRAWN = null;
   function renderPhone(root, P, fit, again) {
-    // (only a reading: with none, the last phone is held a moment and then goes — drawn each time)
-    if (again || !P || !(P.read || P.chat || (P.pieces && P.pieces.length))) {
-      PHONE_DRAWN = null;
-      return drawPhone(root, P, fit, again);
-    }
-    const key = JSON.stringify(P || null) + "|" + root.clientWidth + "x" + root.clientHeight;
-    if (PHONE_DRAWN && PHONE_DRAWN.key === key) {
-      root.innerHTML = "";
-      for (const n of PHONE_DRAWN.nodes) root.appendChild(n);
-      return;
-    }
-    const out = drawPhone(root, P, fit, again);
-    PHONE_DRAWN = { key, nodes: Array.from(root.childNodes) };
-    return out;
-  }
-
-  function drawPhone(root, P, fit, again) {
     root.innerHTML = "";
     if (P && P.chat) renderChat(root, P.chat);
     if (P && "read" in P) return renderPhoneRead(root, P);
@@ -1471,7 +1451,7 @@ window.AS = (() => {
     if (over > 1.02 && (fit || 1) > 0.55) {
       const next = (fit || 1) * Math.max(0.55, Math.min(0.95, 1 / Math.sqrt(over)));
       PHONE_FIT[chatKey] = next;
-      return drawPhone(root, P, next, true);
+      return renderPhone(root, P, next, true);
     }
   }
 

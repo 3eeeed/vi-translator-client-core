@@ -463,7 +463,8 @@ impl Engine {
             .name("vit-reader".into())
             .spawn(move || {
                 let mut ocr = Ocr::with_engine(Box::new(HostOcr(reading_recognizer, Mutex::new(Default::default()))));
-                // (on a phone the accurate reader only where a page asks for it: see Ocr::with_pages_where_asked)
+                // (on a phone the accurate reader only where a page asks for it: see Ocr::with_pages_where_asked —
+                // whole pages with it took 1 to 3 s each)
                 if let Some(e) = pages_engine {
                     ocr = ocr.with_pages_where_asked(e);
                 }
@@ -626,6 +627,18 @@ impl Engine {
         let frame = Arc::new(FrameData { w: width, h: height, rgba, seq });
         *self.last_frame.lock().unwrap() = Some(frame.clone());
         self.run(Job::Frame(frame))
+    }
+
+    /// The same as `process_frame`, the picture read from the app's own memory (`address`, `len` bytes): handed over
+    /// as a ByteArray, the bridge copied a 1080p frame's 8 MB a byte at a time, about 50 ms on a phone; read from where
+    /// it is, one copy of a few ms. The app keeps that memory as it is until this returns.
+    pub fn process_frame_at(&self, address: u64, len: u64, width: u32, height: u32) -> Result<u64, CoreError> {
+        if address == 0 || len != width as u64 * height as u64 * 4 {
+            return Err(failed(format!("{len} bytes is not a {width}x{height} RGBA picture")));
+        }
+        // SAFETY: the app hands its own buffer of `len` bytes, untouched until this returns (see above).
+        let rgba = unsafe { std::slice::from_raw_parts(address as usize as *const u8, len as usize) }.to_vec();
+        self.process_frame(rgba, width, height)
     }
 
     /// Read each area from the crops and words the app's own OCR read (no game pages: they need
