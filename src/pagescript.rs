@@ -2043,7 +2043,7 @@ mod content_tests {
         assert_eq!(ids, [
             "phone_text", "phone_bubble",
             "pause_home", "pause_map", "pause_map_index", "pause_map_box", "pause_map_buttons", "pause_brief", "pause_jason_lucia", "pause_progress", "pause_help", "pause_settings", "pause_tabs",
-            "help", "instructions", "game_notices", "buttons",
+            "help_box", "instructions", "game_notices", "buttons",
             "wasted", "mission_failed", "weapon_wheel", "photo_mode",
         ]);
         // each page switch on by default (today's behaviour) but one that replaces another, and every switch

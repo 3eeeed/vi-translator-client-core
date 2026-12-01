@@ -27,6 +27,8 @@ offline = ["dep:ort", "dep:tokenizers"]
 # the game's pages read with PaddleOCR (ocr_paddle.rs, on ONNX Runtime): the phones on 64-bit Android and
 # iOS, where ONNX Runtime has a ready-made build (the desktop has its own, larger models: see its app)
 paddle = ["dep:ort", "dep:oar-ocr"]
+# (Android: PaddleOCR on the phone's AI chip or GPU through NNAPI, the CPU for what it can't run)
+nnapi = ["paddle", "ort/nnapi"]
 
 [dependencies]
 aes-gcm = "0.10"

@@ -474,6 +474,11 @@ uint64_t uniffi_vi_translator_ffi_fn_method_engine_process_areas(uint64_t ptr, u
 uint64_t uniffi_vi_translator_ffi_fn_method_engine_process_frame(uint64_t ptr, RustBuffer rgba, uint32_t width, uint32_t height, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_PROCESS_FRAME_AT
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_PROCESS_FRAME_AT
+uint64_t uniffi_vi_translator_ffi_fn_method_engine_process_frame_at(uint64_t ptr, uint64_t address, uint64_t len, uint32_t width, uint32_t height, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_READ_AREAS
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_FN_METHOD_ENGINE_READ_AREAS
 RustBuffer uniffi_vi_translator_ffi_fn_method_engine_read_areas(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -1530,6 +1535,12 @@ uint16_t uniffi_vi_translator_ffi_checksum_method_engine_process_areas(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_PROCESS_FRAME
 #define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_PROCESS_FRAME
 uint16_t uniffi_vi_translator_ffi_checksum_method_engine_process_frame(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_PROCESS_FRAME_AT
+#define UNIFFI_FFIDEF_UNIFFI_VI_TRANSLATOR_FFI_CHECKSUM_METHOD_ENGINE_PROCESS_FRAME_AT
+uint16_t uniffi_vi_translator_ffi_checksum_method_engine_process_frame_at(void
     
 );
 #endif

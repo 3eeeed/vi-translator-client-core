@@ -275,6 +275,8 @@ pub fn find_phone(rgba: &[u8], fw: u32, fh: u32) -> Option<(u32, u32, u32, u32)>
         .or_else(|| [175, 150, 130].iter().find_map(|&t| find_screen_as(rgba, fw, fh, t, true, true, 30)))
         .or_else(|| [140, 105, 80].iter().find_map(|&t| find_screen_as(rgba, fw, fh, t, true, true, 75)))
         .or_else(|| [65, 52].iter().find_map(|&t| find_screen_as(rgba, fw, fh, t, true, false, 75)))
+        // (the white phone whole in a dark room: its body as dim as its screen, one region with it)
+        .or_else(|| [65, 52].iter().find_map(|&t| find_screen_as(rgba, fw, fh, t, true, true, 75)))
 }
 
 fn find_screen_as(rgba: &[u8], fw: u32, fh: u32, light_from: i32, sure: bool, body: bool, tint: i32) -> Option<(u32, u32, u32, u32)> {
