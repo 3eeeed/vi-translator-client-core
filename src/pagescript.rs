@@ -193,6 +193,9 @@ pub fn runs_here(script: &str) -> bool {
 const CALL_LIMIT_MS: u64 = 250;
 /// …and loading the script (it may decode its pictures meanwhile, which doesn't count either).
 const LOAD_LIMIT_MS: u64 = 2000;
+/// `read_folder` running: a call's script time may be 20 times CALL_LIMIT_MS (a reader compared on a slow
+/// emulator ran out of the script's own time, whatever the reader).
+static LENIENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// Longest a call may take in all, the app's helpers included: past it, helpers answer "nothing" at
 /// once and the call is stopped (a loop of slow helper calls would otherwise hold detection up).
 const CALL_TOTAL_MS: u64 = 5000;
@@ -433,7 +436,8 @@ impl Pages {
 
     /// Time limits for a call: CALL_LIMIT_MS of script code, CALL_TOTAL_MS in all.
     fn arm(&self) {
-        self.arm_for(CALL_LIMIT_MS);
+        // (`read_folder`, comparing readers on a slow device or emulator: the script's own time isn't what's measured)
+        self.arm_for(if LENIENT.load(Ordering::Relaxed) { CALL_LIMIT_MS * 20 } else { CALL_LIMIT_MS });
     }
     fn arm_for(&self, limit_ms: u64) {
         NATIVE_US.with(|n| n.set(0));
@@ -1431,6 +1435,14 @@ fn helper_ocr(rect: &str, opts: &str) -> String {
 /// frame (a page that just went, a bar still fading) would then depend on how fast the reader is.
 pub fn read_folder(load: &dyn Fn() -> Option<Pages>, dir: &Path, ocr: &Ocr, fresh: bool) -> Result<String> {
     let mut pages = load().ok_or_else(|| anyhow!("no pages script"))?;
+    struct Lenient;
+    impl Drop for Lenient {
+        fn drop(&mut self) {
+            LENIENT.store(false, Ordering::Relaxed);
+        }
+    }
+    LENIENT.store(true, Ordering::Relaxed);
+    let _lenient = Lenient;
     use std::fmt::Write as _;
     let mut out = String::new();
     let mut files: Vec<_> = std::fs::read_dir(dir)?
