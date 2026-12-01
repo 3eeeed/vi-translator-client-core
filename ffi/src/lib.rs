@@ -463,8 +463,9 @@ impl Engine {
             .name("vit-reader".into())
             .spawn(move || {
                 let mut ocr = Ocr::with_engine(Box::new(HostOcr(reading_recognizer, Mutex::new(Default::default()))));
+                // (on a phone the accurate reader only where a page asks for it: see Ocr::with_pages_where_asked)
                 if let Some(e) = pages_engine {
-                    ocr = ocr.with_pages(e);
+                    ocr = ocr.with_pages_where_asked(e);
                 }
                 let mut reader = engine::start(ctx);
                 for (job, answer) in rx {

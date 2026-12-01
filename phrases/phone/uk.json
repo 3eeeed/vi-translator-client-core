@@ -185,6 +185,6 @@
  "The free local translator needs iOS 26 or newer: choose another translation service.": "Безкоштовному локальному перекладачу потрібна iOS 26 або новіша: виберіть іншу службу перекладу.",
  "The language isn't on this phone yet: open Translator to download it.": "Цієї мови ще немає на телефоні: відкрийте «Перекладач», щоб завантажити її.",
  "Reading the pages": "Читання сторінок",
- "Read game pages with PaddleOCR": "Читати сторінки гри з PaddleOCR",
- "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "Меню паузи, мапа, налаштування й кнопки читаються з PaddleOCR, як на ПК: на них він точніший за вбудоване розпізнавання телефона. Його моделі завантажуються один раз (близько 31 МБ). Субтитри й далі читає розпізнавання телефона."
+ "Read chats and small boxes with PaddleOCR": "Читати чати й невеликі вікна з PaddleOCR",
+ "WhatUp chats, the message bubble, the map's place box and the help box are read with PaddleOCR: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Everything else is read with the phone's reader, which is faster.": "Чати WhatUp, бульбашка повідомлення, вікно місця на мапі та вікно підказки читаються з PaddleOCR: на них він точніший за вбудоване розпізнавання телефона. Його моделі завантажуються один раз (близько 31 МБ). Усе інше читає розпізнавання телефона, воно швидше."
 }

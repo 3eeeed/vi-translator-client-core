@@ -188,6 +188,6 @@
  "The free local translator needs iOS 26 or newer: choose another translation service.": "مفت مقامی مترجم کے لیے iOS 26 یا نیا چاہیے: کوئی اور ترجمہ سروس منتخب کریں۔",
  "The language isn't on this phone yet: open Translator to download it.": "یہ زبان ابھی اس فون پر نہیں ہے: اسے ڈاؤن لوڈ کرنے کے لیے مترجم کھولیں۔",
  "Reading the pages": "صفحات پڑھنا",
- "Read game pages with PaddleOCR": "گیم کے صفحات PaddleOCR سے پڑھیں",
- "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "پاز مینو، نقشہ، ترتیبات اور بٹن PC کی طرح PaddleOCR سے پڑھے جاتے ہیں: ان پر یہ فون کے اپنے ریڈر سے زیادہ درست ہے۔ اس کے ماڈل ایک بار ڈاؤن لوڈ ہوتے ہیں (تقریباً 31 MB)۔ سب ٹائٹل اب بھی فون کے ریڈر سے پڑھے جاتے ہیں۔"
+ "Read chats and small boxes with PaddleOCR": "PaddleOCR سے چیٹس اور چھوٹے خانے پڑھیں",
+ "WhatUp chats, the message bubble, the map's place box and the help box are read with PaddleOCR: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Everything else is read with the phone's reader, which is faster.": "WhatUp چیٹس، میسج ببل، نقشے کا جگہ والا خانہ اور مدد والا خانہ PaddleOCR سے پڑھے جاتے ہیں: ان پر یہ فون کے اپنے ریڈر سے زیادہ درست ہے۔ اس کے ماڈل ایک بار ڈاؤن لوڈ ہوتے ہیں (تقریباً 31 MB)۔ باقی سب فون کے ریڈر سے پڑھا جاتا ہے، جو زیادہ تیز ہے۔"
 }

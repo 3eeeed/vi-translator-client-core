@@ -514,8 +514,8 @@ impl Default for AreaFx {
 /// `engine::read_stacked`): text higher up with nothing at the bottom is never a subtitle.
 pub const STACK_H: f64 = 0.46;
 
-/// The game profile's switch "Read taller subtitle stacks" (`Config::tall_stacks`), saved with the
-/// profile's page switches like "translation_follow".
+/// The game profile's old switch "Read taller subtitle stacks" (`Config::tall_stacks`, always on now), as
+/// profiles saved it with their page switches.
 pub const TALL: &str = "subtitle_tall";
 
 /// GTA VI's help box (top left), measured on 2,700 frames of a 1080p stream (124 with its edges
@@ -610,10 +610,10 @@ impl Config {
         !self.cover_look() && self.follow_look() && self.fx(area).rides(area)
     }
     /// An area whose lines stack up is read up to STACK_H above it, while the lines go on up from its
-    /// own line 1 (`stack_grown`). Off (the profile's switch `subtitle_tall`): only the area's own
-    /// height, about two lines. On unless set.
+    /// own line 1 (`stack_grown`).
     pub fn tall_stacks(&self) -> bool {
-        self.profile_opts.more.get(TALL) != Some(&false)
+        // (no longer a switch: always on; a profile that had it off reads the taller stacks too)
+        true
     }
 }
 
@@ -651,8 +651,6 @@ pub fn content_switches(game: &str) -> Vec<ContentSwitch> {
             page("menus", "pause_map_box"),
             page("menus", "pause_map_buttons"),
             page("menus", "pause_brief"),
-            // (the Brief tab's dialogue column alone, instead of the whole menu: off unless set)
-            page("menus", "brief_text"),
             page("menus", "pause_jason_lucia"),
             page("menus", "pause_progress"),
             page("menus", "pause_help"),
@@ -2055,15 +2053,15 @@ mod profile_tests {
     }
 
     #[test]
-    fn taller_stacks_are_read_unless_switched_off() {
+    fn taller_stacks_are_always_read() {
         let mut c = Config::default();
         let a = c.areas.iter().find(|a| a.id == "subtitles").unwrap().clone();
         assert!(c.tall_stacks());
         let g = stack_grown(&a, c.tall_stacks());
         assert!((g.y + g.h - (a.y + a.h)).abs() < 1e-9, "the same bottom");
         assert!((g.y - (a.y + a.h - STACK_H)).abs() < 1e-9 && g.y < 0.5, "up to thirteen lines above: {}", g.y);
+        // (a profile saved with the old switch off reads them too)
         c.profile_opts.more.insert(TALL.into(), false);
-        let g = stack_grown(&a, c.tall_stacks());
-        assert!((g.y - a.y).abs() < 1e-9 && (g.h - a.h).abs() < 1e-9, "the area as it is");
+        assert!(c.tall_stacks());
     }
 }
