@@ -3458,6 +3458,8 @@ struct Alongside {
     layout: screens::ScreenLayout,
     read_at: Instant,
     missed: Option<Instant>,
+    /// read again once what it shows had been still a moment (see `alongside_pages`)
+    settled: bool,
 }
 static ALONGSIDE: Mutex<Option<Alongside>> = Mutex::new(None);
 /// When an alongside page was last read and found nothing (its icons there, its words not: read again later).
@@ -3510,6 +3512,21 @@ fn alongside_pages(ctx: &Context, c: &Config, pages: Option<&pagescript::Pages>,
             if same {
                 let u = up.as_mut().expect("checked");
                 u.missed = None;
+                // Read once more when it has been the same a moment: a change is read at once, often mid-animation
+                // (switching a menu's tab: the buttons fading from white to grey, a word read beside the wrong icon),
+                // and a reading taken then stayed until the next change.
+                if !u.settled && now.duration_since(u.read_at) >= Duration::from_millis(700) {
+                    u.settled = true;
+                    if let Some(mut l) = p.read(&id, frame, ocr, &key) {
+                        localize_screen(&mut l, cache, &known, ask);
+                        if l != u.layout {
+                            u.layout = l;
+                            if !hidden {
+                                send(Some(&u.layout));
+                            }
+                        }
+                    }
+                }
                 // (words translated since: shown now)
                 let waiting = u.layout.buttons.iter().any(|b| b.ar.is_empty() || b.ar == b.en);
                 if waiting {
@@ -3534,7 +3551,7 @@ fn alongside_pages(ctx: &Context, c: &Config, pages: Option<&pagescript::Pages>,
                             if std::env::var_os("VI_TRANSLATOR_DEBUG").is_some() {
                                 eprintln!("[page] alongside {id}: {:?}", l.buttons.iter().map(|b| (&b.en, &b.ar)).collect::<Vec<_>>());
                             }
-                            *up = Some(Alongside { id, key, layout: l, read_at: now, missed: None });
+                            *up = Some(Alongside { id, key, layout: l, read_at: now, missed: None, settled: false });
                         }
                         None => {
                             *ALONGSIDE_TRIED.lock().unwrap() = Some((key, now));
