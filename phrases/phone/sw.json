@@ -173,5 +173,12 @@
  "Where the app reads text in the picture": "Mahali programu inaposoma maandishi kwenye picha",
  "Game pages with ready translations": "Kurasa za mchezo zenye tafsiri tayari",
  "This service has no model or style to choose.": "Huduma hii haina modeli wala mtindo wa kuchagua.",
- "Other devices": "Vifaa vingine"
+ "Other devices": "Vifaa vingine",
+ "Press Start translating on Home.": "Bonyeza Anza kutafsiri kwenye Mwanzo.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "kadi ya kunasa ilifunguka kama kamera lakini haikutuma picha: je, konsoli imewashwa, na HDMI yake imechomekwa kwenye mlango wa kuingiza HDMI wa kadi? (Au chagua kiendeshi cha USB cha programu katika Chanzo.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Umeondoka kwenye Microsoft. Ingia tena kwenye Chanzo.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft imekataa kuingia kwa ajili ya Kucheza kwa Mbali. Ingia tena kwenye Chanzo.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Xbox hii haipo tena kwenye orodha ya akaunti yako ya Microsoft. Ichague tena kwenye Chanzo.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Kwanza ingia kwenye Microsoft na uchague Xbox yako kwenye Chanzo.",
+ "the USB device plugged in isn't a video device (see Source)": "kifaa cha USB kilichochomekwa si kifaa cha video (angalia Chanzo)"
 }

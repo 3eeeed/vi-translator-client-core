@@ -175,5 +175,12 @@
  "Where the app reads text in the picture": "Kde aplikace čte text v obraze",
  "Game pages with ready translations": "Stránky hry s hotovými překlady",
  "This service has no model or style to choose.": "Tato služba nemá model ani styl na výběr.",
- "Other devices": "Další zařízení"
+ "Other devices": "Další zařízení",
+ "Press Start translating on Home.": "Na kartě Domů stiskněte Spustit překlad.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "záznamová karta se otevřela jako kamera, ale neposlala žádný obraz: je konzole zapnutá a její HDMI zapojené do vstupu HDMI karty? (Nebo zvolte ovladač USB aplikace v části Zdroj.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Odhlášeno z Microsoftu. Přihlaste se znovu v části Zdroj.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft odmítl přihlášení pro vzdálené hraní. Přihlaste se znovu v části Zdroj.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Tento Xbox už není v seznamu vašeho účtu Microsoft. Vyberte ho znovu v části Zdroj.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Nejprve se přihlaste k Microsoftu a vyberte svůj Xbox v části Zdroj.",
+ "the USB device plugged in isn't a video device (see Source)": "připojené zařízení USB není video zařízení (viz Zdroj)"
 }

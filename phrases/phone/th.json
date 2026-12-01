@@ -179,5 +179,12 @@
  "Where the app reads text in the picture": "แอปอ่านข้อความตรงไหนในภาพ",
  "Game pages with ready translations": "หน้าของเกมที่มีคำแปลพร้อมใช้",
  "This service has no model or style to choose.": "บริการนี้ไม่มีโมเดลหรือสไตล์ให้เลือก",
- "Other devices": "อุปกรณ์อื่น"
+ "Other devices": "อุปกรณ์อื่น",
+ "Press Start translating on Home.": "กดเริ่มแปลในหน้าหน้าหลัก",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "การ์ดแคปเจอร์เปิดเป็นกล้องแล้วแต่ไม่ส่งภาพ: คอนโซลเปิดอยู่หรือไม่ และ HDMI ของคอนโซลเสียบเข้ากับ HDMI in ของการ์ดหรือไม่ (หรือเลือกไดรเวอร์ USB ของแอปใน แหล่งภาพ)",
+ "Signed out of Microsoft. Sign in again in Source.": "ออกจากระบบ Microsoft แล้ว ลงชื่อเข้าใช้อีกครั้งในหน้าแหล่งภาพ",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft ปฏิเสธการลงชื่อเข้าใช้สำหรับการเล่นระยะไกล ลงชื่อเข้าใช้อีกครั้งในหน้าแหล่งภาพ",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Xbox นี้ไม่อยู่ในรายการของบัญชี Microsoft ของคุณแล้ว เลือกอีกครั้งในหน้าแหล่งภาพ",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "ลงชื่อเข้าใช้ Microsoft และเลือก Xbox ของคุณในหน้าแหล่งภาพก่อน",
+ "the USB device plugged in isn't a video device (see Source)": "อุปกรณ์ USB ที่เสียบอยู่ไม่ใช่อุปกรณ์วิดีโอ (ดู แหล่งภาพ)"
 }

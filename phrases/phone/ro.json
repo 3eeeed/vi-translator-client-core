@@ -178,5 +178,12 @@
  "Where the app reads text in the picture": "Unde citește aplicația textul din imagine",
  "Game pages with ready translations": "Paginile jocului cu traduceri gata făcute",
  "This service has no model or style to choose.": "Acest serviciu nu are model sau stil de ales.",
- "Other devices": "Alte dispozitive"
+ "Other devices": "Alte dispozitive",
+ "Press Start translating on Home.": "Apăsați Începe traducerea în Acasă.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "placa de captură s-a deschis drept cameră, dar nu a trimis nicio imagine: este consola pornită și cablul HDMI conectat la intrarea HDMI a plăcii? (Sau alegeți driverul USB al aplicației în Sursă.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Deconectat de la Microsoft. Conectați-vă din nou în Sursă.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft a refuzat conectarea pentru Joc la distanță. Conectați-vă din nou în Sursă.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Acest Xbox nu mai este în lista contului dvs. Microsoft. Alegeți-l din nou în Sursă.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Conectați-vă mai întâi la Microsoft și alegeți Xbox-ul în Sursă.",
+ "the USB device plugged in isn't a video device (see Source)": "dispozitivul USB conectat nu este un dispozitiv video (vedeți Sursă)"
 }

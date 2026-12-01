@@ -170,5 +170,12 @@
  "Where the app reads text in the picture": "应用在画面中读取文字的位置",
  "Game pages with ready translations": "有现成翻译的游戏页面",
  "This service has no model or style to choose.": "此服务没有可选的模型或风格。",
- "Other devices": "其他设备"
+ "Other devices": "其他设备",
+ "Press Start translating on Home.": "请在“首页”中按“开始翻译”。",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "采集卡已作为相机打开，但没有发送画面：主机是否已开机，其 HDMI 是否已接入采集卡的 HDMI 输入？（或在 来源 中选择应用的 USB 驱动。）",
+ "Signed out of Microsoft. Sign in again in Source.": "已退出 Microsoft 账户。请在“来源”中重新登录。",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft 拒绝了远程游玩的登录。请在“来源”中重新登录。",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "此 Xbox 已不在你的 Microsoft 账户列表中。请在“来源”中重新选择。",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "请先在“来源”中登录 Microsoft 账户并选择你的 Xbox。",
+ "the USB device plugged in isn't a video device (see Source)": "插入的 USB 设备不是视频设备（见 来源）"
 }

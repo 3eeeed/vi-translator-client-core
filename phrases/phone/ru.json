@@ -170,5 +170,12 @@
  "Where the app reads text in the picture": "Где приложение читает текст на картинке",
  "Game pages with ready translations": "Страницы игры с готовыми переводами",
  "This service has no model or style to choose.": "У этой службы нет модели или стиля на выбор.",
- "Other devices": "Другие устройства"
+ "Other devices": "Другие устройства",
+ "Press Start translating on Home.": "Нажмите «Начать перевод» на вкладке «Главная».",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "карта захвата открылась как камера, но не передала изображение: включена ли консоль и подключён ли её HDMI ко входу HDMI карты? (Или выберите USB-драйвер приложения в разделе «Источник».)",
+ "Signed out of Microsoft. Sign in again in Source.": "Выполнен выход из Microsoft. Войдите снова в разделе «Источник».",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft отклонила вход для удалённой игры. Войдите снова в разделе «Источник».",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Этой Xbox больше нет в списке вашей учётной записи Microsoft. Выберите её снова в разделе «Источник».",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Сначала войдите в Microsoft и выберите Xbox в разделе «Источник».",
+ "the USB device plugged in isn't a video device (see Source)": "подключённое USB-устройство не является видеоустройством (см. Источник)"
 }

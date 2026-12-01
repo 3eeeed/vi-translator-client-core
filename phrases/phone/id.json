@@ -192,5 +192,12 @@
  "Where the app reads text in the picture": "Di mana aplikasi membaca teks pada gambar",
  "Game pages with ready translations": "Halaman game dengan terjemahan siap pakai",
  "This service has no model or style to choose.": "Layanan ini tidak punya model atau gaya untuk dipilih.",
- "Other devices": "Perangkat lain"
+ "Other devices": "Perangkat lain",
+ "Press Start translating on Home.": "Tekan Mulai menerjemahkan di Beranda.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "capture card terbuka sebagai kamera tetapi tidak mengirim gambar: apakah konsol menyala, dan HDMI-nya tercolok ke HDMI in kartu? (Atau pilih driver USB aplikasi di Sumber.)",
+ "Signed out of Microsoft. Sign in again in Source.": "Sudah keluar dari Microsoft. Masuk lagi di Sumber.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft menolak proses masuk untuk Remote Play. Masuk lagi di Sumber.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "Xbox ini sudah tidak ada di daftar akun Microsoft Anda. Pilih lagi di Sumber.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "Masuk ke Microsoft dan pilih Xbox Anda di Sumber terlebih dahulu.",
+ "the USB device plugged in isn't a video device (see Source)": "perangkat USB yang terpasang bukan perangkat video (lihat Sumber)"
 }

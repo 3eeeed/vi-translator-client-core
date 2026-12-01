@@ -165,5 +165,12 @@
  "Where the app reads text in the picture": "برنامه متن را از کجای تصویر می‌خواند",
  "Game pages with ready translations": "صفحه‌های بازی که ترجمهٔ آماده دارند",
  "This service has no model or style to choose.": "این سرویس مدل یا سبکی برای انتخاب ندارد.",
- "Other devices": "دستگاه‌های دیگر"
+ "Other devices": "دستگاه‌های دیگر",
+ "Press Start translating on Home.": "در خانه، شروع ترجمه را بزنید.",
+ "the capture card opened as a camera but sent no picture: is the console on, and its HDMI plugged into the card's HDMI in? (Or choose the app's USB driver in Source.)": "کارت کپچر به‌عنوان دوربین باز شد اما تصویری نفرستاد: آیا کنسول روشن است و HDMI آن به HDMI in کارت وصل است؟ (یا درایور USB برنامه را در منبع انتخاب کنید.)",
+ "Signed out of Microsoft. Sign in again in Source.": "از Microsoft خارج شدید. در «منبع» دوباره وارد شوید.",
+ "Microsoft refused the sign-in for Remote Play. Sign in again in Source.": "Microsoft ورود برای بازی از راه دور را نپذیرفت. در «منبع» دوباره وارد شوید.",
+ "This Xbox isn't on your Microsoft account's list any more. Choose it again in Source.": "این Xbox دیگر در فهرست حساب Microsoft شما نیست. آن را دوباره در «منبع» انتخاب کنید.",
+ "Sign in to Microsoft and choose your Xbox in Source first.": "ابتدا در «منبع» به Microsoft وارد شوید و Xbox خود را انتخاب کنید.",
+ "the USB device plugged in isn't a video device (see Source)": "دستگاه USB وصل‌شده دستگاه ویدیویی نیست (منبع را ببینید)"
 }
