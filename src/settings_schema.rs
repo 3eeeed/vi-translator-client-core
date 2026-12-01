@@ -200,8 +200,8 @@ fn preview() -> Value {
 /// Game pages › Reading the pages (the phones: the desktop always reads its pages with PaddleOCR).
 fn pages_reader() -> Value {
     json!([
-        { "key": "paddle_pages", "kind": "check", "label": "Read game pages with PaddleOCR", "only": ["phone"],
-          "help": "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader." },
+        { "key": "paddle_pages", "kind": "check", "label": "Read chats and small boxes with PaddleOCR", "only": ["phone"],
+          "help": "WhatUp chats, the message bubble, the map's place box and the help box are read with PaddleOCR: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Everything else is read with the phone's reader, which is faster." },
     ])
 }
 

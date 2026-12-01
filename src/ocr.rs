@@ -152,19 +152,35 @@ pub struct Ocr {
     /// The reader for the game's pages, when the host has a more accurate one than for the subtitles
     /// (see `pages`).
     pages: Option<Box<Ocr>>,
+    /// The accurate reader only where a page asks for it (`page_script`): the phones', where it takes a
+    /// second or more for a whole page.
+    pages_where_asked: bool,
 }
 
 impl Ocr {
     /// Reading with the host's recognizer.
     pub fn with_engine(engine: Box<dyn TextEngine>) -> Self {
-        Self { engine, one_pass: false, pages: None }
+        Self { engine, one_pass: false, pages: None, pages_where_asked: false }
     }
 
     /// And a more accurate reader for the game's pages and snapshots (slower: read only when a page is
     /// read, not every frame). It reads once, as it is: no second or third pass.
     pub fn with_pages(mut self, engine: Box<dyn TextEngine>) -> Self {
-        self.pages = Some(Box::new(Ocr { engine, one_pass: true, pages: None }));
+        self.pages = Some(Box::new(Ocr { engine, one_pass: true, pages: None, pages_where_asked: false }));
         self
+    }
+
+    /// The same, but the game's pages read with this reader except the parts that ask for the accurate one
+    /// (a map place's box, the help box, the phone's chats and message bubble): the phones, where the accurate
+    /// one takes a second or more for a whole page.
+    pub fn with_pages_where_asked(self, engine: Box<dyn TextEngine>) -> Self {
+        Self { pages_where_asked: true, ..self.with_pages(engine) }
+    }
+
+    /// The reader a game's pages script reads with: the accurate one (`pages`), or this one where the accurate
+    /// one is kept to the parts that ask for it (`with_pages_where_asked`).
+    pub fn page_script(&self) -> &Ocr {
+        if self.pages_where_asked { self } else { self.pages() }
     }
 
     /// The reader for the game's pages: the accurate one when the host gave one and it's ready, else

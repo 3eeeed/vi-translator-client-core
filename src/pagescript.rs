@@ -495,8 +495,9 @@ impl Pages {
 
     /// Read the page into a layout the overlay draws.
     pub fn read(&self, id: &str, frame: &FrameData, ocr: &Ocr, found: &serde_json::Value) -> Option<ScreenLayout> {
-        // (the page's text read with the accurate reader, when there is one: it's read once, not every frame)
-        let v = self.call(id, "read", frame, Some(ocr.pages()), found);
+        // (the page's text read with the accurate reader, when there is one: it's read once, not every frame; on a
+        // phone, where it takes a second or more for a whole page, only the parts that ask for it — `accurate`)
+        let v = self.call(id, "read", frame, Some(ocr.page_script()), found);
         self.to_layout(id, "read", frame, v)
     }
 
@@ -556,7 +557,7 @@ impl Pages {
     /// the script has no `reread` or found nothing.
     pub fn reread(&self, id: &str, frame: &FrameData, ocr: &Ocr, old: &ScreenLayout) -> Option<ScreenLayout> {
         let arg = serde_json::json!({ "old": old, "unchanged": crate::screens::unchanged(frame, old) });
-        let v = self.call(id, "reread", frame, Some(ocr.pages()), &arg);
+        let v = self.call(id, "reread", frame, Some(ocr.page_script()), &arg);
         self.to_layout(id, "reread", frame, v)
     }
 
@@ -1343,6 +1344,9 @@ struct OcrOpts {
     /// words exactly as OCR saw them (in the enlarged picture), with the crop's origin `x0`, `y0`
     /// and the enlargement `k`: for arithmetic that must divide sums, not parts
     raw: bool,
+    /// read with the app's accurate reader (PaddleOCR on the phones), when it has one: text the platform's
+    /// reader gets wrong (a map place's box). Slower: kept to the few parts that need it.
+    accurate: bool,
 }
 
 /// `f.ocr(rect, opts)`: the text in a rectangle, cleaned, and its words (frame pixels).
@@ -1351,6 +1355,7 @@ fn helper_ocr(rect: &str, opts: &str) -> String {
     let (Ok(r), Ok(o)) = (serde_json::from_str::<PxRect>(rect), serde_json::from_str::<OcrOpts>(opts)) else { return NONE.into() };
     with_frame(|f, ocr| {
         let Some(ocr) = ocr else { return NONE.to_string() };
+        let ocr = if o.accurate { ocr.pages() } else { ocr };
         let Some((x0, y0, x1, y1)) = clamp_rect(&r, f.w, f.h) else { return NONE.to_string() };
         let (cw, ch) = (x1 - x0, y1 - y0);
         if cw < 8 || ch < 8 {
@@ -2037,12 +2042,12 @@ mod content_tests {
         let ids: Vec<&str> = groups.iter().map(|g| g["id"].as_str().unwrap()).collect();
         assert_eq!(ids, [
             "phone_text", "phone_bubble",
-            "pause_home", "pause_map", "pause_map_index", "pause_map_box", "pause_map_buttons", "pause_brief", "brief_text", "pause_jason_lucia", "pause_progress", "pause_help", "pause_settings", "pause_tabs",
+            "pause_home", "pause_map", "pause_map_index", "pause_map_box", "pause_map_buttons", "pause_brief", "pause_jason_lucia", "pause_progress", "pause_help", "pause_settings", "pause_tabs",
             "help", "instructions", "game_notices", "buttons",
             "wasted", "mission_failed", "weapon_wheel", "photo_mode",
         ]);
-        // each page switch on by default (today's behaviour) but one that replaces another ("Brief text only"),
-        // and every switch the script declares is one of them
+        // each page switch on by default (today's behaviour) but one that replaces another, and every switch
+        // the script declares is one of them
         // (none left over as a card of its own, none covering another)
         let options = v["options"].as_array().unwrap();
         let page_ids: Vec<&serde_json::Value> = groups.iter().flat_map(|g| g["pages"].as_array().unwrap()).collect();

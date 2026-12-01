@@ -1854,7 +1854,8 @@ impl Reader {
                                 near && s.iter().zip(&sig).map(|(a, b)| a.abs_diff(*b) as u32).sum::<u32>() / (sig.len().max(1) as u32) < 6
                             });
                             if !same {
-                                *memo = Some((sig, r, crate::chat::read_bubble(ocr, &f.rgba, f.w, f.h, r)));
+                                // (with the accurate reader, when there is one: read once a bubble comes, not every frame)
+                                *memo = Some((sig, r, crate::chat::read_bubble(ocr.pages(), &f.rgba, f.w, f.h, r)));
                             }
                             memo.as_ref().and_then(|m| m.2.clone()).map(|b| crate::chat::Bubble { rect: r, ..b })
                         });
@@ -1981,6 +1982,9 @@ impl Reader {
                 let (crop, words, sure) = match (frame, ocr_now) {
                     (Some(frame), Some(ocr)) if stacks => read_stacked(ocr, &frame.rgba, fw, fh, area_cfg, area),
                     (Some(frame), Some(ocr)) => {
+                        // (GTA VI's help box, top left: with the accurate reader, when there is one — the platform's
+                        // misreads its smaller, denser text)
+                        let ocr = if area.id == "help" && c.game() == "gta6" { ocr.pages() } else { ocr };
                         let crop = Crop::from_frame(&frame.rgba, fw, fh, area.x, area.y, area.w, area.h);
                         let (words, sure) = match &crop {
                             Some(cr) => ocr.recognize_checked(cr).unwrap_or((Vec::new(), true)),
