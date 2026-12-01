@@ -18,6 +18,8 @@ pub mod live;
 pub mod memory;
 pub mod net;
 pub mod ocr;
+#[cfg(feature = "paddle")]
+pub mod ocr_paddle;
 pub mod pagescript;
 pub mod perf;
 pub mod phone;

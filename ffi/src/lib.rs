@@ -402,6 +402,18 @@ pub struct Engine {
     recognizer: Arc<dyn TextRecognizer>,
     /// the last frame given to `process_frame` (what the live page's snapshots translate)
     last_frame: Arc<Mutex<Option<Arc<FrameData>>>>,
+    /// the game pages' PaddleOCR (where this build has it): on or off as the settings say
+    pages_switch: Option<Arc<dyn vi_translator_core::ocr::PagesSwitch>>,
+}
+
+impl Engine {
+    /// The game pages' PaddleOCR on or off as the settings say (got ready the first time it's on).
+    fn switch_pages_reader(&self) {
+        if let Some(sw) = &self.pages_switch {
+            let sink = self.sink.clone();
+            sw.set(self.cfg.lock().unwrap().paddle_pages, Box::new(move |m| sink.emit("status-msg", serde_json::json!(m))));
+        }
+    }
 }
 
 /// A snapshot of `frame` as the desktop's Snapshot button makes it (the game page's private text covered).
@@ -444,11 +456,16 @@ impl Engine {
         let ctx = engine::Context { cfg: cfg.clone(), live: live.clone(), memory: memory.clone(), sink: sink.clone(), paths: paths.clone() };
         let (tx, rx) = mpsc::channel::<(Job, mpsc::Sender<u64>)>();
         let reading_recognizer = recognizer.clone();
+        // (the game's pages read with PaddleOCR where this build has it and the player has it on)
+        let (pages_engine, pages_switch) = vi_translator_core::ocr::phone_pages(&paths.data).unzip();
         // (the reading lives on its own thread: a game's pages script can't move between threads)
         std::thread::Builder::new()
             .name("vit-reader".into())
             .spawn(move || {
-                let ocr = Ocr::with_engine(Box::new(HostOcr(reading_recognizer, Mutex::new(Default::default()))));
+                let mut ocr = Ocr::with_engine(Box::new(HostOcr(reading_recognizer, Mutex::new(Default::default()))));
+                if let Some(e) = pages_engine {
+                    ocr = ocr.with_pages(e);
+                }
                 let mut reader = engine::start(ctx);
                 for (job, answer) in rx {
                     let wait = match job {
@@ -460,7 +477,9 @@ impl Engine {
                 }
             })
             .map_err(failed)?;
-        Ok(Arc::new(Engine { cfg, live, memory, sink, paths, reader: Mutex::new(tx), tv_server: Mutex::new(None), sync_started: AtomicBool::new(false), frame_seq: AtomicU64::new(0), recognizer, last_frame: Arc::new(Mutex::new(None)) }))
+        let engine = Arc::new(Engine { cfg, live, memory, sink, paths, reader: Mutex::new(tx), tv_server: Mutex::new(None), sync_started: AtomicBool::new(false), frame_seq: AtomicU64::new(0), recognizer, last_frame: Arc::new(Mutex::new(None)), pages_switch });
+        engine.switch_pages_reader();
+        Ok(engine)
     }
 
     // ---- settings
@@ -491,7 +510,43 @@ impl Engine {
         *c = new;
         c.save(&self.paths.config).map_err(failed)?;
         self.sink.emit("config", serde_json::to_value(c.redacted()).unwrap_or_default());
+        drop(c);
+        self.switch_pages_reader();
         Ok(())
+    }
+
+    /// Debug builds: what the game's pages script reads on every saved frame (PNG or JPEG) in `dir`, a
+    /// line a page (as the desktop's `--read-pages`), with the phone's reader for the pages' text, or
+    /// with PaddleOCR when `paddle` (and this build has it, and it's ready: else said so); `fresh`: each
+    /// frame read by a script just loaded (see `pagescript::read_folder`). Slow: call it off the UI thread.
+    pub fn read_pages_folder(&self, dir: String, paddle: bool, fresh: bool) -> String {
+        let game = self.cfg.lock().unwrap().game();
+        let data = self.paths.data.clone();
+        let load = move || vi_translator_core::pagescript::Pages::for_game(&game, &data);
+        let mut ocr = Ocr::with_engine(Box::new(HostOcr(self.recognizer.clone(), Mutex::new(Default::default()))));
+        if paddle {
+            let Some((engine, switch)) = vi_translator_core::ocr::phone_pages(&self.paths.data) else { return "no PaddleOCR in this build".into() };
+            let (tx, rx) = mpsc::channel();
+            switch.set(true, Box::new(move |m| { let _ = tx.send(m); }));
+            // (ready or not: its loading says which, after what it downloads)
+            let mut said = String::new();
+            while !engine.ready() && !said.contains("unavailable") {
+                match rx.recv_timeout(Duration::from_secs(300)) {
+                    Ok(m) => said = m,
+                    Err(_) => break,
+                }
+            }
+            if !engine.ready() {
+                return format!("PaddleOCR not ready: {said}");
+            }
+            ocr = ocr.with_pages(engine);
+        }
+        let t = std::time::Instant::now();
+        match vi_translator_core::pagescript::read_folder(&load, std::path::Path::new(&dir), &ocr, fresh) {
+            Ok(out) => format!("{out}{} ms in all
+", t.elapsed().as_millis()),
+            Err(e) => format!("{e:#}"),
+        }
     }
 
     /// Moves the PS5 and Xbox stream resolutions the app kept in its own settings (before they were

@@ -328,6 +328,10 @@ pub struct Config {
     /// (top-left | top-right | bottom-left | bottom-right).
     pub fps_badge: bool,
     pub fps_corner: String,
+    /// The phones: the game's pages (pause menu, map, settings, buttons …) read with PaddleOCR (its models
+    /// downloaded once, about 31 MB), the subtitles still with the phone's own reader. Off: the phone's
+    /// reader reads everything. (The desktop always reads its pages with PaddleOCR.)
+    pub paddle_pages: bool,
     /// App window theme: light | dark
     pub theme: String,
     /// Random id of this install (no account), made on first start.
@@ -939,6 +943,7 @@ impl Default for Config {
             phone_bubble: None,
             live_translations: true,
             fps_badge: false,
+            paddle_pages: true,
             fps_corner: "top-right".into(),
             theme: "dark".into(),
             target_lang: "ar".into(),

@@ -202,5 +202,8 @@
  "{lang} couldn't be downloaded: {e}": "{lang} tidak dapat dimuat turun: {e}",
  "The free local translator has no {lang}: choose another translation service.": "Penterjemah setempat percuma tiada {lang}: pilih perkhidmatan terjemahan lain.",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "Penterjemah setempat percuma memerlukan iOS 26 atau lebih baharu: pilih perkhidmatan terjemahan lain.",
- "The language isn't on this phone yet: open Translator to download it.": "Bahasa ini belum ada pada telefon: buka Penterjemah untuk memuat turunnya."
+ "The language isn't on this phone yet: open Translator to download it.": "Bahasa ini belum ada pada telefon: buka Penterjemah untuk memuat turunnya.",
+ "Reading the pages": "Membaca halaman",
+ "Read game pages with PaddleOCR": "Baca halaman permainan dengan PaddleOCR",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "Menu jeda, peta, tetapan dan butang dibaca dengan PaddleOCR, seperti di PC: lebih tepat padanya berbanding pembaca telefon sendiri. Modelnya dimuat turun sekali (kira-kira 31 MB). Sari kata masih dibaca dengan pembaca telefon."
 }

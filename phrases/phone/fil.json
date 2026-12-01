@@ -195,5 +195,8 @@
  "{lang} couldn't be downloaded: {e}": "Hindi ma-download ang {lang}: {e}",
  "The free local translator has no {lang}: choose another translation service.": "Walang {lang} ang libreng lokal na tagasalin: pumili ng ibang serbisyo ng pagsasalin.",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "Kailangan ng libreng lokal na tagasalin ang iOS 26 o mas bago: pumili ng ibang serbisyo ng pagsasalin.",
- "The language isn't on this phone yet: open Translator to download it.": "Wala pa sa teleponong ito ang wika: buksan ang Tagasalin para i-download ito."
+ "The language isn't on this phone yet: open Translator to download it.": "Wala pa sa teleponong ito ang wika: buksan ang Tagasalin para i-download ito.",
+ "Reading the pages": "Pagbasa ng mga page",
+ "Read game pages with PaddleOCR": "Basahin ang mga page ng laro gamit ang PaddleOCR",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "Binabasa ang pause menu, mapa, settings at mga button gamit ang PaddleOCR, gaya sa PC: mas tumpak dito kaysa sa sariling reader ng phone. Isang beses lang dina-download ang mga model nito (mga 31 MB). Binabasa pa rin ng reader ng phone ang mga subtitle."
 }

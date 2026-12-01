@@ -200,5 +200,8 @@
  "{lang} couldn't be downloaded: {e}": "Não foi possível baixar {lang}: {e}",
  "The free local translator has no {lang}: choose another translation service.": "O tradutor local gratuito não tem {lang}: escolha outro serviço de tradução.",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "O tradutor local gratuito precisa do iOS 26 ou mais recente: escolha outro serviço de tradução.",
- "The language isn't on this phone yet: open Translator to download it.": "O idioma ainda não está neste celular: abra Tradutor para baixá-lo."
+ "The language isn't on this phone yet: open Translator to download it.": "O idioma ainda não está neste celular: abra Tradutor para baixá-lo.",
+ "Reading the pages": "Leitura das páginas",
+ "Read game pages with PaddleOCR": "Ler as páginas do jogo com o PaddleOCR",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "O menu de pausa, o mapa, as configurações e os botões são lidos com o PaddleOCR, como no PC: mais preciso neles do que o leitor do próprio celular. Seus modelos são baixados uma vez (cerca de 31 MB). As legendas continuam sendo lidas pelo leitor do celular."
 }

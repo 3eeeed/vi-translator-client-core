@@ -185,5 +185,8 @@
  "{lang} couldn't be downloaded: {e}": "Не удалось скачать {lang}: {e}",
  "The free local translator has no {lang}: choose another translation service.": "В бесплатном локальном переводчике нет языка {lang}: выберите другую службу перевода.",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "Бесплатному локальному переводчику нужна iOS 26 или новее: выберите другую службу перевода.",
- "The language isn't on this phone yet: open Translator to download it.": "Этого языка ещё нет на телефоне: откройте «Переводчик», чтобы скачать его."
+ "The language isn't on this phone yet: open Translator to download it.": "Этого языка ещё нет на телефоне: откройте «Переводчик», чтобы скачать его.",
+ "Reading the pages": "Чтение страниц",
+ "Read game pages with PaddleOCR": "Читать страницы игры с PaddleOCR",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "Меню паузы, карта, настройки и кнопки читаются с PaddleOCR, как на ПК: на них он точнее встроенного распознавания телефона. Его модели скачиваются один раз (около 31 МБ). Субтитры по-прежнему читает распознавание телефона."
 }

@@ -35,6 +35,7 @@
 //! Option: { "value", "label" }       Cond: { "key", "in": [value …] } (all of them must hold)
 //! ```
 //!
+//! A section can be marked `only` for some apps, as an item can (left out of the others).
 //! A section's `target` says where its keys are: "config" (config.json's top level), "style" (a read
 //! area's text style: its own `style`, else the profile's), "fx" (`area_fx[<area id>]`).
 
@@ -196,6 +197,14 @@ fn preview() -> Value {
     ])
 }
 
+/// Game pages › Reading the pages (the phones: the desktop always reads its pages with PaddleOCR).
+fn pages_reader() -> Value {
+    json!([
+        { "key": "paddle_pages", "kind": "check", "label": "Read game pages with PaddleOCR", "only": ["phone"],
+          "help": "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader." },
+    ])
+}
+
 /// Streaming: Remote Play's stream from the PS5 or the Xbox, in every app (config.rs's `stream_*`).
 /// Each one's default is how the stream worked before these settings. The numbers are
 /// `config::STREAM_*`, which `Config::normalize` keeps to.
@@ -305,6 +314,12 @@ fn fonts() -> Value {
     Value::Array(notes.iter().map(|(name, note)| json!({ "name": name, "note": note, "file": file_of(name) })).collect())
 }
 
+/// A section shown on some apps only (`only`, as an item's).
+fn only_on(apps: Value, mut section: Value) -> Value {
+    section["only"] = apps;
+    section
+}
+
 fn section(id: &str, title: Option<&str>, target: &str, items: Value) -> Value {
     json!({ "id": id, "title": title, "target": target, "items": items })
 }
@@ -323,6 +338,8 @@ fn raw() -> Value {
             section("preview", Some("Preview"), "config", preview()),
             section("sharing", Some("Live translations on other devices"), "config", sharing()),
             section("streaming", Some("Streaming"), "config", streaming()),
+            // (the phones only: the desktop always reads its pages with PaddleOCR)
+            only_on(json!(["phone"]), section("pages_reader", Some("Reading the pages"), "config", pages_reader())),
         ],
         "engines": engines(),
         "placements": opts(&[
@@ -412,6 +429,15 @@ pub fn schema(p: Platform) -> Value {
     cfg["ps5_resolution"] = json!(defaults.ps5_resolution());
     cfg["xbox_resolution"] = json!(defaults.xbox_resolution_choice());
     let style = serde_json::to_value(Style::default()).unwrap_or_default();
+    // (a section marked `only` for some apps: left out of the others)
+    if let Some(secs) = s["sections"].as_array_mut() {
+        secs.retain(|sec| shown_on(sec, p));
+        for sec in secs.iter_mut() {
+            if let Some(o) = sec.as_object_mut() {
+                o.remove("only");
+            }
+        }
+    }
     for sec in s["sections"].as_array_mut().into_iter().flatten() {
         let from = match sec["target"].as_str() {
             Some("config") => Some(&cfg),

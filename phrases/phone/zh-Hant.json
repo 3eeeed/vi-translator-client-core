@@ -186,5 +186,8 @@
  "{lang} couldn't be downloaded: {e}": "無法下載{lang}：{e}",
  "The free local translator has no {lang}: choose another translation service.": "免費本機翻譯不支援{lang}：請選擇其他翻譯服務。",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "免費本機翻譯需要 iOS 26 或更新版本：請選擇其他翻譯服務。",
- "The language isn't on this phone yet: open Translator to download it.": "這支手機上還沒有這個語言：打開「翻譯」頁面下載。"
+ "The language isn't on this phone yet: open Translator to download it.": "這支手機上還沒有這個語言：打開「翻譯」頁面下載。",
+ "Reading the pages": "頁面辨識",
+ "Read game pages with PaddleOCR": "用 PaddleOCR 辨識遊戲頁面",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "暫停選單、地圖、設定和按鈕像在電腦上一樣用 PaddleOCR 辨識：比手機內建的辨識更準確。它的模型只需下載一次（約 31 MB）。字幕仍由手機內建的辨識讀取。"
 }

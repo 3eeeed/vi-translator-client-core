@@ -193,5 +193,8 @@
  "{lang} couldn't be downloaded: {e}": "{lang}을(를) 다운로드하지 못했습니다: {e}",
  "The free local translator has no {lang}: choose another translation service.": "무료 로컬 번역기에는 {lang}이(가) 없습니다: 다른 번역 서비스를 선택하세요.",
  "The free local translator needs iOS 26 or newer: choose another translation service.": "무료 로컬 번역기는 iOS 26 이상이 필요합니다: 다른 번역 서비스를 선택하세요.",
- "The language isn't on this phone yet: open Translator to download it.": "이 언어가 아직 휴대폰에 없습니다: 번역기를 열어 다운로드하세요."
+ "The language isn't on this phone yet: open Translator to download it.": "이 언어가 아직 휴대폰에 없습니다: 번역기를 열어 다운로드하세요.",
+ "Reading the pages": "페이지 읽기",
+ "Read game pages with PaddleOCR": "게임 페이지를 PaddleOCR로 읽기",
+ "The pause menu, map, settings and buttons are read with PaddleOCR, as on the PC: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Subtitles are still read with the phone's reader.": "일시정지 메뉴, 지도, 설정, 버튼을 PC처럼 PaddleOCR로 읽습니다. 이런 화면에서는 휴대폰 자체 인식기보다 정확합니다. 모델은 한 번만 내려받습니다(약 31MB). 자막은 계속 휴대폰 인식기로 읽습니다."
 }
