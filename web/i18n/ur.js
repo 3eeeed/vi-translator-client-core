@@ -652,4 +652,9 @@ I18N.add("ur", {
   "Downloading the game pages' reader: {file} ...": "گیم صفحات کا ریڈر ڈاؤن لوڈ ہو رہا ہے: {file} ...",
   "Game pages' reader ready.": "گیم صفحات کا ریڈر تیار ہے۔",
   "Game pages' reader unavailable: {error}": "گیم صفحات کا ریڈر دستیاب نہیں: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "متن پڑھنے والا",
+  "System reader (faster)": "سسٹم کا ریڈر (تیز)",
+  "PaddleOCR (better quality)": "PaddleOCR (بہتر معیار)",
+  "The phone's reader (faster)": "فون کا ریڈر (تیز)",
 });

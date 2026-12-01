@@ -652,4 +652,9 @@ I18N.add("tr", {
   "Downloading the game pages' reader: {file} ...": "Oyun sayfaları okuyucusu indiriliyor: {file} ...",
   "Game pages' reader ready.": "Oyun sayfaları okuyucusu hazır.",
   "Game pages' reader unavailable: {error}": "Oyun sayfaları okuyucusu kullanılamıyor: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Metin okuyucu",
+  "System reader (faster)": "Sistem okuyucusu (daha hızlı)",
+  "PaddleOCR (better quality)": "PaddleOCR (daha iyi kalite)",
+  "The phone's reader (faster)": "Telefonun okuyucusu (daha hızlı)",
 });

@@ -652,4 +652,9 @@ I18N.add("th", {
   "Downloading the game pages' reader: {file} ...": "กำลังดาวน์โหลดตัวอ่านหน้าเกม: {file} ...",
   "Game pages' reader ready.": "ตัวอ่านหน้าเกมพร้อมแล้ว",
   "Game pages' reader unavailable: {error}": "ใช้ตัวอ่านหน้าเกมไม่ได้: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "ตัวอ่านข้อความ",
+  "System reader (faster)": "ตัวอ่านของระบบ (เร็วกว่า)",
+  "PaddleOCR (better quality)": "PaddleOCR (คุณภาพดีกว่า)",
+  "The phone's reader (faster)": "ตัวอ่านของโทรศัพท์ (เร็วกว่า)",
 });

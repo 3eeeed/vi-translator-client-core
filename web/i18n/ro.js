@@ -652,4 +652,9 @@ I18N.add("ro", {
   "Downloading the game pages' reader: {file} ...": "Se descarcă cititorul paginilor jocului: {file} ...",
   "Game pages' reader ready.": "Cititorul paginilor jocului e gata.",
   "Game pages' reader unavailable: {error}": "Cititorul paginilor jocului nu e disponibil: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Cititor de text",
+  "System reader (faster)": "Cititorul sistemului (mai rapid)",
+  "PaddleOCR (better quality)": "PaddleOCR (calitate mai bună)",
+  "The phone's reader (faster)": "Cititorul telefonului (mai rapid)",
 });

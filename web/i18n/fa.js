@@ -652,4 +652,9 @@ I18N.add("fa", {
   "Downloading the game pages' reader: {file} ...": "در حال دانلود خوانندهٔ صفحه‌های بازی: {file} ...",
   "Game pages' reader ready.": "خوانندهٔ صفحه‌های بازی آماده است.",
   "Game pages' reader unavailable: {error}": "خوانندهٔ صفحه‌های بازی در دسترس نیست: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "خواننده متن",
+  "System reader (faster)": "خواننده سیستم (سریع‌تر)",
+  "PaddleOCR (better quality)": "PaddleOCR (کیفیت بهتر)",
+  "The phone's reader (faster)": "خواننده گوشی (سریع‌تر)",
 });

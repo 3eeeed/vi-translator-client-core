@@ -652,4 +652,9 @@ I18N.add("cs", {
   "Downloading the game pages' reader: {file} ...": "Stahuje se čtečka stránek hry: {file} ...",
   "Game pages' reader ready.": "Čtečka stránek hry je připravena.",
   "Game pages' reader unavailable: {error}": "Čtečka stránek hry není k dispozici: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Čtečka textu",
+  "System reader (faster)": "Systémová čtečka (rychlejší)",
+  "PaddleOCR (better quality)": "PaddleOCR (lepší kvalita)",
+  "The phone's reader (faster)": "Čtečka telefonu (rychlejší)",
 });

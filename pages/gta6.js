@@ -1,4 +1,4 @@
-// pages-version: 39
+// pages-version: 40
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6701,7 +6701,9 @@ function objectiveCard(f) {
   const line = f.pixels({ x: zone.x, y: any.box.y, w: zone.w, h: Math.ceil(f.h * 0.008) }, { step: 1, near: [253, 135, 176], tol: 55, median: true });
   if (!line.box || line.box.w < f.w * 0.15) return null;
   const x0 = line.box.x, x1 = line.box.x + line.box.w, top = line.box.y + line.box.h;
-  const segs = segments(f, { x: x0 + 2, y: top + 2, w: x1 - x0 - 4, h: Math.floor(f.h * 0.2) }, { scale: 2 }, 3)
+  // (with the accurate reader, as the info box: its small text, misread by the system's readers; the system's when the
+  // map is set to it)
+  const segs = segments(f, { x: x0 + 2, y: top + 2, w: x1 - x0 - 4, h: Math.floor(f.h * 0.2) }, { scale: 2, accurate: true, part: "pause_map" }, 3)
     .filter((s) => s.words.some((w) => /\p{L}{2}/u.test(w.text)));
   if (!segs.length) return null;
   // the lines that belong to it: each a line's pitch under the one before (the map's own names further down don't)
@@ -6865,12 +6867,13 @@ const BOX_LABELS = ["FEATURES", "KEY VALUABLES", "SECURITY", "TAKE VALUE", "INVE
  *  it), the short lines under the name with their icons ("$ Goods to sell", "🕒 Come back at night"), its sentence,
  *  and its table ("SECURITY … LOW", "TAKE VALUE … $1,800 - $2,200"). Translated by the app; drawn as a twin of the
  *  game's box just under it (`cards`, `twin`). */
-function infoCard(f, box) {
+function infoCard(f, box, part) {
   const top = box.line ? box.line.y + box.line.h : box.y0;
   const inner = { x: box.x0 + 4, y: top + 2, w: box.x1 - box.x0 - 8, h: box.y1 - top - 4 };
   // the lines, a label and its value apart (cut at a wide gap)
   // (with the accurate reader, when the app has one: the box's small text, misread by a phone's own)
-  let segs = segments(f, inner, { scale: 2, accurate: true }, 3).filter((s) => s.words.some((w) => /\p{L}{2}|\d/u.test(w.text)));
+  // (its text reader: the map's place box's, or the switch of the page it's on — `part`)
+  let segs = segments(f, inner, { scale: 2, accurate: true, part: part || "pause_map_box" }, 3).filter((s) => s.words.some((w) => /\p{L}{2}|\d/u.test(w.text)));
   if (!segs.length) return null;
   // (a maker's logo across two lines, "Vapid" beside "VAPID / LUCIA'S SHIFTER", left out: it made the two lines one)
   const segH = segs.map((x) => x.h).sort((a, b) => a - b)[Math.floor(segs.length / 2)];
@@ -7728,7 +7731,7 @@ pages.add({
     const actions = box ? lookActions(f, box) : [];
     // (the card ends over its first action)
     if (box && actions.length) box.y1 = Math.min(box.y1, Math.round(Math.min(...actions.map((b) => b.text_rect.y)) * f.h - f.h * 0.012));
-    const card = box && infoCard(f, box);
+    const card = box && infoCard(f, box, "place_lookup");
     if (!card) actions.length = 0;
     // its translation left of the place's marker (the ring and its distance, "3.15 km", just left of the card)
     if (card) card.twin_right = lookMarkerLeft(f, box) / f.w;

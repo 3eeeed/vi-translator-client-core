@@ -652,4 +652,9 @@ I18N.add("el", {
   "Downloading the game pages' reader: {file} ...": "Λήψη του αναγνώστη σελίδων παιχνιδιού: {file} ...",
   "Game pages' reader ready.": "Ο αναγνώστης σελίδων παιχνιδιού είναι έτοιμος.",
   "Game pages' reader unavailable: {error}": "Ο αναγνώστης σελίδων παιχνιδιού δεν είναι διαθέσιμος: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Αναγνώστης κειμένου",
+  "System reader (faster)": "Αναγνώστης συστήματος (ταχύτερος)",
+  "PaddleOCR (better quality)": "PaddleOCR (καλύτερη ποιότητα)",
+  "The phone's reader (faster)": "Αναγνώστης του τηλεφώνου (ταχύτερος)",
 });

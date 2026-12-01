@@ -495,9 +495,9 @@ impl Pages {
 
     /// Read the page into a layout the overlay draws.
     pub fn read(&self, id: &str, frame: &FrameData, ocr: &Ocr, found: &serde_json::Value) -> Option<ScreenLayout> {
-        // (the page's text read with the accurate reader, when there is one: it's read once, not every frame; on a
-        // phone, where it takes a second or more for a whole page, only the parts that ask for it — `accurate`)
-        let v = self.call(id, "read", frame, Some(ocr.page_script()), found);
+        // (the page's text read with the reader its switch is set to: the system's by default, the parts that ask
+        // for the accurate one with it — `accurate`)
+        let v = self.call(id, "read", frame, Some(self.reader_for(id, ocr)), found);
         self.to_layout(id, "read", frame, v)
     }
 
@@ -557,7 +557,7 @@ impl Pages {
     /// the script has no `reread` or found nothing.
     pub fn reread(&self, id: &str, frame: &FrameData, ocr: &Ocr, old: &ScreenLayout) -> Option<ScreenLayout> {
         let arg = serde_json::json!({ "old": old, "unchanged": crate::screens::unchanged(frame, old) });
-        let v = self.call(id, "reread", frame, Some(ocr.page_script()), &arg);
+        let v = self.call(id, "reread", frame, Some(self.reader_for(id, ocr)), &arg);
         self.to_layout(id, "reread", frame, v)
     }
 
@@ -610,6 +610,16 @@ impl Pages {
     }
 
     /// Is the page looked for? With `anyOf`: while any of its parts' switches is on; else its `option`.
+    /// The reader page `id` is read with: as its switches are set (Game pages), see `Ocr::for_page`.
+    fn reader_for<'a>(&self, id: &str, ocr: &'a Ocr) -> &'a Ocr {
+        let switches: Vec<&str> = match self.info(id) {
+            Some(i) if !i.any_of.is_empty() => i.any_of.iter().map(String::as_str).collect(),
+            Some(i) if !i.option.is_empty() => vec![i.option.as_str()],
+            _ => vec![id],
+        };
+        ocr.for_page(&switches)
+    }
+
     pub fn page_on(&self, opts: &crate::config::ProfileOpts, page: &PageInfo) -> bool {
         if self.replaced(opts, &page.option) {
             false
@@ -1347,6 +1357,9 @@ struct OcrOpts {
     /// read with the app's accurate reader (PaddleOCR on the phones), when it has one: text the platform's
     /// reader gets wrong (a map place's box). Slower: kept to the few parts that need it.
     accurate: bool,
+    /// the game page switch this read is for, when it has a text reader of its own ("pause_map_box": the map's
+    /// place box): with `accurate`, read as that switch is set — PaddleOCR unless it's set to the system's reader
+    part: Option<String>,
 }
 
 /// `f.ocr(rect, opts)`: the text in a rectangle, cleaned, and its words (frame pixels).
@@ -1355,7 +1368,11 @@ fn helper_ocr(rect: &str, opts: &str) -> String {
     let (Ok(r), Ok(o)) = (serde_json::from_str::<PxRect>(rect), serde_json::from_str::<OcrOpts>(opts)) else { return NONE.into() };
     with_frame(|f, ocr| {
         let Some(ocr) = ocr else { return NONE.to_string() };
-        let ocr = if o.accurate { ocr.pages() } else { ocr };
+        let ocr = match (o.accurate, &o.part) {
+            (true, Some(part)) => ocr.for_own_part(part),
+            (true, None) => ocr.for_asked_part(),
+            _ => ocr,
+        };
         let Some((x0, y0, x1, y1)) = clamp_rect(&r, f.w, f.h) else { return NONE.to_string() };
         let (cw, ch) = (x1 - x0, y1 - y0);
         if cw < 8 || ch < 8 {

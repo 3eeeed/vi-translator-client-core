@@ -652,4 +652,9 @@ I18N.add("ru", {
   "Downloading the game pages' reader: {file} ...": "Загрузка чтеца страниц игры: {file} ...",
   "Game pages' reader ready.": "Чтец страниц игры готов.",
   "Game pages' reader unavailable: {error}": "Чтец страниц игры недоступен: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Распознавание текста",
+  "System reader (faster)": "Системное распознавание (быстрее)",
+  "PaddleOCR (better quality)": "PaddleOCR (лучшее качество)",
+  "The phone's reader (faster)": "Распознавание телефона (быстрее)",
 });

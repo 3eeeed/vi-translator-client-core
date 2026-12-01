@@ -652,4 +652,9 @@ I18N.add("vi", {
   "Downloading the game pages' reader: {file} ...": "Đang tải trình đọc trang trò chơi: {file} ...",
   "Game pages' reader ready.": "Trình đọc trang trò chơi đã sẵn sàng.",
   "Game pages' reader unavailable: {error}": "Không dùng được trình đọc trang trò chơi: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Trình đọc chữ",
+  "System reader (faster)": "Trình đọc của hệ thống (nhanh hơn)",
+  "PaddleOCR (better quality)": "PaddleOCR (chất lượng tốt hơn)",
+  "The phone's reader (faster)": "Trình đọc của điện thoại (nhanh hơn)",
 });

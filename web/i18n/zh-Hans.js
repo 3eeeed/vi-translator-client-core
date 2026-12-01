@@ -652,4 +652,9 @@ I18N.add("zh-Hans", {
   "Downloading the game pages' reader: {file} ...": "正在下载游戏页面识别器：{file} ...",
   "Game pages' reader ready.": "游戏页面识别器已就绪。",
   "Game pages' reader unavailable: {error}": "游戏页面识别器不可用：{error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "文字识别",
+  "System reader (faster)": "系统识别（更快）",
+  "PaddleOCR (better quality)": "PaddleOCR（质量更好）",
+  "The phone's reader (faster)": "手机识别（更快）",
 });

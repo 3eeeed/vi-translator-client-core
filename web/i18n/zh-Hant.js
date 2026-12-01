@@ -652,4 +652,9 @@ I18N.add("zh-Hant", {
   "Downloading the game pages' reader: {file} ...": "正在下載遊戲頁面辨識器：{file} ...",
   "Game pages' reader ready.": "遊戲頁面辨識器已就緒。",
   "Game pages' reader unavailable: {error}": "無法使用遊戲頁面辨識器：{error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "文字辨識",
+  "System reader (faster)": "系統辨識（較快）",
+  "PaddleOCR (better quality)": "PaddleOCR（品質更好）",
+  "The phone's reader (faster)": "手機辨識（較快）",
 });

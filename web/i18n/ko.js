@@ -652,4 +652,9 @@ I18N.add("ko", {
   "Downloading the game pages' reader: {file} ...": "게임 페이지 판독기 다운로드 중: {file} ...",
   "Game pages' reader ready.": "게임 페이지 판독기 준비 완료.",
   "Game pages' reader unavailable: {error}": "게임 페이지 판독기를 사용할 수 없음: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "텍스트 판독기",
+  "System reader (faster)": "시스템 판독기(빠름)",
+  "PaddleOCR (better quality)": "PaddleOCR(더 나은 품질)",
+  "The phone's reader (faster)": "휴대폰 판독기(빠름)",
 });

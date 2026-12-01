@@ -197,14 +197,6 @@ fn preview() -> Value {
     ])
 }
 
-/// Game pages › Reading the pages (the phones: the desktop always reads its pages with PaddleOCR).
-fn pages_reader() -> Value {
-    json!([
-        { "key": "paddle_pages", "kind": "check", "label": "Read chats and small boxes with PaddleOCR", "only": ["phone"],
-          "help": "WhatUp chats, the message bubble, the map's place box and the help box are read with PaddleOCR: more accurate than the phone's own reader on them. Its models download once (about 31 MB). Everything else is read with the phone's reader, which is faster." },
-    ])
-}
-
 /// Streaming: Remote Play's stream from the PS5 or the Xbox, in every app (config.rs's `stream_*`).
 /// Each one's default is how the stream worked before these settings. The numbers are
 /// `config::STREAM_*`, which `Config::normalize` keeps to.
@@ -315,12 +307,6 @@ fn fonts() -> Value {
     Value::Array(notes.iter().map(|(name, note)| json!({ "name": name, "note": note, "file": file_of(name) })).collect())
 }
 
-/// A section shown on some apps only (`only`, as an item's).
-fn only_on(apps: Value, mut section: Value) -> Value {
-    section["only"] = apps;
-    section
-}
-
 fn section(id: &str, title: Option<&str>, target: &str, items: Value) -> Value {
     json!({ "id": id, "title": title, "target": target, "items": items })
 }
@@ -339,8 +325,6 @@ fn raw() -> Value {
             section("preview", Some("Preview"), "config", preview()),
             section("sharing", Some("Live translations on other devices"), "config", sharing()),
             section("streaming", Some("Streaming"), "config", streaming()),
-            // (the phones only: the desktop always reads its pages with PaddleOCR)
-            only_on(json!(["phone"]), section("pages_reader", Some("Reading the pages"), "config", pages_reader())),
         ],
         "engines": engines(),
         "placements": opts(&[
@@ -429,6 +413,15 @@ pub fn schema(p: Platform) -> Value {
     cfg["stream_fps"] = json!(defaults.default_stream_fps());
     cfg["ps5_resolution"] = json!(defaults.ps5_resolution());
     cfg["xbox_resolution"] = json!(defaults.xbox_resolution_choice());
+    // Each read area's and game page's text reader, chosen on its own item (config.rs's `readers`): the choice's
+    // words, and what's read with PaddleOCR unless the player chose (the rest: the system's reader)
+    let paddle_by_default: Vec<&str> = ["area:subtitles", "area:instructions", "area:help", "chat", "bubble", "page:pause_map", "page:pause_map_box", "page:place_lookup"].into_iter().filter(|k| defaults.default_reader_paddle(k)).collect();
+    let system = if p.is_phone() { "The phone's reader (faster)" } else { "System reader (faster)" };
+    s["readers"] = json!({
+        "label": "Text reader",
+        "options": opts(&[("system", system), ("paddle", "PaddleOCR (better quality)")]),
+        "paddle_by_default": paddle_by_default,
+    });
     let style = serde_json::to_value(Style::default()).unwrap_or_default();
     // (a section marked `only` for some apps: left out of the others)
     if let Some(secs) = s["sections"].as_array_mut() {

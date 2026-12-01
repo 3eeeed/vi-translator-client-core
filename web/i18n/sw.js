@@ -652,4 +652,9 @@ I18N.add("sw", {
   "Downloading the game pages' reader: {file} ...": "Inapakua kisomaji cha kurasa za mchezo: {file} ...",
   "Game pages' reader ready.": "Kisomaji cha kurasa za mchezo kiko tayari.",
   "Game pages' reader unavailable: {error}": "Kisomaji cha kurasa za mchezo hakipatikani: {error}",
+  // Read areas, Game pages: each item's text reader
+  "Text reader": "Kisomaji cha maandishi",
+  "System reader (faster)": "Kisomaji cha mfumo (haraka zaidi)",
+  "PaddleOCR (better quality)": "PaddleOCR (ubora bora zaidi)",
+  "The phone's reader (faster)": "Kisomaji cha simu (haraka zaidi)",
 });
