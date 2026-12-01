@@ -1,4 +1,4 @@
-// pages-version: 24
+// pages-version: 25
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -7235,15 +7235,6 @@ pages.add({
       : readHub(f, k);
     if (!r) return null;
     if (!own && r.tabs.length < 2 && !r.mapButtons) return null;
-    // On the map: the instruction at the very bottom ("Cut the power") stays on screen, and the app's reading of
-    // the game's lines is paused while a page is up — read here, translated by the app like the page's other
-    // lines without their Arabic
-    if (r.mapButtons) {
-      for (const b of textBoxes(f, segments(f, pxRect(f, { x: 0.2, y: 0.93, w: 0.6, h: 0.065 }), { scale: 2 }), 0)) {
-        if (vi.letters(b.en).length < 4 || vi.buttonWord(b.en)) continue;
-        r.menu.push(Object.assign(b, { ar: "", item: false, right: false, align: "center" }));
-      }
-    }
     // the list's selection still sliding to its row: read when it has settled (colours and places taken
     // mid-slide would stay on screen)
     const bar = selectionBar(f);
@@ -7289,6 +7280,9 @@ pages.add({
       buttons,
       buttons_row: buttonsRow(buttons),
       follow: "menu",
+      // (on the map the game's instruction stays at the bottom, "Cut the power": read and drawn as it is with the
+      // menu closed, the same style)
+      keep_areas: r.mapButtons ? ["instructions"] : [],
       // what the app watches for changes: the menu itself (on the first page the blurred game beside it can
       // move, and a moving picture there made a state of the menu seen before never match again)
       content_rect: k.kind === "home" ? { x: 0.01, y: 0.09, w: 0.27, h: 0.55 } : k.kind === "mapindex" ? { x: 0, y: 0, w: 1, h: 0.93 } : { x: 0, y: 0.1, w: 1, h: 0.83 },

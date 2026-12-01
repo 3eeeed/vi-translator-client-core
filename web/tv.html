@@ -45,8 +45,11 @@
           screenEl.innerHTML = "";
           return;
         }
-        if (!state.screen) {
+        // (a page up: only the read areas it keeps on screen, the instruction under the map)
+        const keep = state.screen ? state.screen.keep_areas || [] : null;
+        if (!state.screen || keep.length) {
           for (const a of state.areas) {
+            if (keep && !keep.includes(a.id)) continue;
             const ev = state.shown[a.id];
             const cover = (state.covers || {})[a.id] || null;
             if (!a.enabled || ((!ev || !ev.segments || !ev.segments.length) && !cover)) continue;
