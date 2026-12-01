@@ -1,4 +1,4 @@
-// pages-version: 21
+// pages-version: 23
 // requires-app: 1.0.0
 // Grand Theft Auto VI: the game's own pages the app translates (see src/pagescript.rs for the API).
 // The pages' switch names and descriptions in the app's other interface languages (English and Arabic are with each).
@@ -6428,7 +6428,12 @@ function readHome(f) {
     const left = Math.min(...list.map((b) => b.rect.x));
     for (const b of list) b.rect = Object.assign({}, b.rect, { x: left, w: Math.max(edge - left, 0.01) });
   }
-  for (const m of menu) delete m.chapter;
+  // (the chapter's boxes a little wider on the left: the reader's box starts inside the English's first letter,
+  // and its "C" showed past the shorter Arabic's cover)
+  for (const m of menu) {
+    if (m.chapter) m.rect = Object.assign({}, m.rect, { x: m.rect.x - 0.006, w: m.rect.w + 0.006 });
+    delete m.chapter;
+  }
   // (each list's rows one size, as the game's: measured one by one, a row came out a size smaller than the
   // others — its Arabic with it)
   const even = (rows) => {
@@ -7229,6 +7234,10 @@ pages.add({
       }
     }
     for (const m of r.menu) delete m.mid;
+    // (a line read twice — the same words on the same line — is one row, the one on the list's edge: the other's
+    // box ran out to the picture's edge, and both were drawn)
+    r.menu = r.menu.filter((m, i) => !r.menu.some((o, j) => j !== i && o.en === m.en && Math.abs(o.rect.y - m.rect.y) < 0.02
+      && (o.rect.x + o.rect.w < m.rect.x + m.rect.w - 0.001 || (Math.abs(o.rect.x + o.rect.w - (m.rect.x + m.rect.w)) <= 0.001 && j < i))));
     // (the map's buttons are a column, its "EXIT" the last of them: read with the map's pieces)
     // (the buttons bottom right are a page of their own, gta6_buttons: the map's column, its "EXIT" the last of
     // them, is the map's)

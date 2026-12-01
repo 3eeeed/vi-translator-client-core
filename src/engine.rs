@@ -1439,7 +1439,12 @@ impl Reader {
                     // picture on screen — not one just trimmed while the page changes under it.
                     if let Some((content_rect, _)) = screens::menu_rects(layout).filter(|(r, _)| !screens::content_changed_in(&frame, r, &layout.content_sig)) {
                         let tab = format!("{}/{}", layout.id, screens::selected_tab_name(layout).unwrap_or(""));
-                        let near = |a: &screens::Rect, b: &screens::Rect| (a.y - b.y).abs() < a.h.min(b.h).max(0.001) * 0.6 && (a.x - b.x).abs() < 0.03;
+                        // (the same row: on its line, and at its place or overlapping it — a script that lines a list's rows
+                        // up moves their boxes, and the earlier, unaligned ones came back as rows this read "missed")
+                        let near = |a: &screens::Rect, b: &screens::Rect| {
+                            let overlap = (a.x + a.w).min(b.x + b.w) - a.x.max(b.x);
+                            (a.y - b.y).abs() < a.h.min(b.h).max(0.001) * 0.6 && ((a.x - b.x).abs() < 0.03 || overlap > a.w.min(b.w) * 0.5)
+                        };
                         if let Some(e) = menu_states.iter_mut().find(|(t, sig, _)| *t == tab && !screens::content_changed_in(&frame, &content_rect, sig)) {
                             for o in e.2.iter() {
                                 if !o.ar.is_empty() && !layout.menu.iter().any(|m| near(&o.rect, &m.rect)) && screens::region_same(&frame, &o.rect, &o.sig) {
