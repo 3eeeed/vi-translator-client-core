@@ -1060,7 +1060,11 @@ impl Reader {
             mut no_frame_since,
             mut menu_retry_at,
             mut ended_check,
-        } = self.state.take().expect("the reading's state");
+        } = self
+            .state
+            .take()
+            // (a reading that panicked never put it back: the next one starts afresh, not a panic of its own every time)
+            .unwrap_or_else(|| ReadState::new(&self.ctx.paths));
         let (ctx, latest, jobs, present) = (&self.ctx, &self.latest, &self.jobs, &self.present);
         macro_rules! done {
             ($wait:expr) => {{

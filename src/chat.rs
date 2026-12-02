@@ -33,9 +33,13 @@ impl Bubble {
     }
 }
 
+/// A pixel of the picture; one outside it (a box at the picture's edge, looked round past it) is black.
 fn px(rgba: &[u8], fw: u32, x: u32, y: u32) -> [u8; 3] {
-    let i = ((y * fw + x) * 4) as usize;
-    [rgba[i], rgba[i + 1], rgba[i + 2]]
+    let i = ((y as usize * fw as usize) + x as usize) * 4;
+    match (x < fw, rgba.get(i..i + 3)) {
+        (true, Some(p)) => [p[0], p[1], p[2]],
+        _ => [0, 0, 0],
+    }
 }
 
 /// light and nearly colourless: the bubble's own grey (about 140 to 230 over any scene); see-through, it
