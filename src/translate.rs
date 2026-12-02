@@ -285,6 +285,18 @@ const UNWANTED_AR: &[(&str, &[&str])] = &[
     ("نيك", &["fuck", "fucking", "fucked", "fucker", "screw", "screwing"]),
 ];
 
+/// Crude Arabic roots matched anywhere in a word, a verb's own prefixes and endings and all (ينكح, تنكحك, لأنكحك,
+/// نكحها), each with the English words that do call for it: a stem's prefixes (UNWANTED_AR) are a noun's.
+const UNWANTED_AR_ROOTS: &[(&str, &[&str])] = &[(
+    "نكح",
+    &[
+        "fuck", "fucks", "fucking", "fuckin", "fucked", "fucker", "fuckers", "screw", "screws", "screwing", "screwed",
+        "bang", "bangs", "banging", "banged", "peg", "pegging", "pegged", "dick",
+        // (نكاح: formal Arabic's marriage)
+        "marry", "marries", "married", "marriage", "wedding", "wed",
+    ],
+)];
+
 /// An offensive Arabic word in `out` that the English `line` has no word for (see UNWANTED_AR); Arabic only.
 fn unwanted(lang: &str, line: &str, out: &str) -> Option<&'static str> {
     if lang != "ar" {
@@ -310,12 +322,15 @@ fn unwanted(lang: &str, line: &str, out: &str) -> Option<&'static str> {
         .collect();
     // (endings a stem takes: plural, feminine, possessive)
     const ENDINGS: &[&str] = &["", "ي", "ة", "ه", "ات", "ين", "ون", "ية", "يات", "يين", "يون", "ها", "هم", "ك", "ي"];
-    UNWANTED_AR.iter().find_map(|(stem, ok)| {
+    let stems = UNWANTED_AR.iter().find_map(|(stem, ok)| {
         // (a short stem as a whole word only: زب in زبون "customer", نيك in نيكل)
         let short = stem.chars().count() <= 3;
         let found = words.iter().any(|w| w.strip_prefix(stem).is_some_and(|rest| if short { rest.is_empty() } else { ENDINGS.contains(&rest) }));
         (found && !en.iter().any(|w| ok.contains(&w.as_str()))).then_some(*stem)
-    })
+    });
+    // (the tashkeel left out: يُنكح is ينكح)
+    let bare: String = out.chars().filter(|c| !('\u{064B}'..='\u{0652}').contains(c)).collect();
+    stems.or_else(|| UNWANTED_AR_ROOTS.iter().find_map(|(root, ok)| (bare.contains(root) && !en.iter().any(|w| ok.contains(&w.as_str()))).then_some(*root)))
 }
 
 // ------------------------------------------------------------------------------------- translator
@@ -1437,6 +1452,11 @@ mod term_tests {
         // (innocent words with those letters: عكس, كسر, نيكل, زبون, فرجينيا)
         assert_eq!(unwanted("ar", "Reverse and break it", "اعكس واكسر الزبون نيكل فرجينيا"), None);
         assert_eq!(unwanted("fr", "Respray", "سحاقيات"), None);
+        // (a crude verb, with its own prefixes and tashkeel, and where the English does say so)
+        assert_eq!(unwanted("ar", "Nail him", "ينكحه"), Some("نكح"));
+        assert_eq!(unwanted("ar", "Get him", "لأنكحك يُنكح"), Some("نكح"));
+        assert_eq!(unwanted("ar", "Get gator fucked now!", "لتنكحك التماسيح"), None);
+        assert_eq!(unwanted("ar", "Their marriage", "عقد النكاح"), None);
     }
 
     #[test]
