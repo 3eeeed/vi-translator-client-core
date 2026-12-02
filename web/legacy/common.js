@@ -2718,7 +2718,7 @@ window.AS = function () {
     if (!area || area.match_size === false || !lineH) return 0;
     return lineH * frameH * (factor || MATCH_FACTOR) * (area.font_scale || 1);
   }
-  var COVER_MATCH = 0.92,
+  var COVER_MATCH = MATCH_FACTOR,
     COVER_LINE = 1.18;
   var BOX_PAD = {
     left: 0.65,
