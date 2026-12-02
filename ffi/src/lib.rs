@@ -589,8 +589,10 @@ impl Engine {
         }
         {
             let mut c = self.cfg.lock().unwrap();
-            if c.profile != game {
-                c.profile = game;
+            // (another game: the profile it was last played with, else its built-in one. The same game: the profile
+            // in use stays — a copy of the player's own was put back to the built-in one at every start)
+            if c.game() != game {
+                c.profile = c.game_profiles.get(&game).cloned().unwrap_or(game);
                 c.profile_rev += 1;
             }
         }
