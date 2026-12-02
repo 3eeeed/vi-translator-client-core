@@ -124,7 +124,7 @@ impl Reader {
         let env = crate::translate::ort_env()?;
         let _ = oar_ocr::core::inference::set_ort_environment(env.clone());
         let config = oar_ocr::domain::tasks::TextDetectionConfig { score_threshold: 0.2, box_threshold: 0.45, unclip_ratio: 1.4, max_candidates: 3000, ..Default::default() };
-        let session = oar_ocr::core::config::OrtSessionConfig::new().with_intra_threads(self.threads).with_inter_threads(1);
+        let session = session_config(self.threads);
         let [det, rec, dict] = self.models.files.map(|f| dir.join(f.0));
         OAROCRBuilder::new(det, rec, dict).text_detection_config(config).ort_session(session).return_word_box(true).build().map_err(|e| anyhow!("{e}"))
     }
@@ -135,7 +135,7 @@ impl Reader {
         self.rec
             .get_or_init(|| {
                 let [_, rec, dict] = self.models.files.map(|f| self.dir.join(f.0));
-                let session = oar_ocr::core::config::OrtSessionConfig::new().with_intra_threads(self.threads).with_inter_threads(1);
+                let session = session_config(self.threads);
                 oar_ocr::predictors::TextRecognitionPredictor::builder().dict_path(dict).with_ort_config(session).build(rec).ok().map(Mutex::new)
             })
             .as_ref()
@@ -162,6 +162,20 @@ impl Reader {
         let res = reader.lock().unwrap().predict(vec![img]).map_err(|e| anyhow!("{e}"))?;
         Ok(res.into_iter().next().map(|r| r.text_regions).unwrap_or_default())
     }
+}
+
+/// PaddleOCR's ONNX Runtime sessions. On Apple's systems, on the CPU alone: left to choose, ONNX Runtime put them on
+/// CoreML, which made a plan of its own for each new size of picture (each subtitle row its own width) and kept
+/// them all — the iPhone app ran out of memory and was closed after five to ten minutes of subtitles (TestFlight
+/// builds 126 to 129). Elsewhere as before (Android: NNAPI, from the environment).
+fn session_config(threads: usize) -> oar_ocr::core::config::OrtSessionConfig {
+    let c = oar_ocr::core::config::OrtSessionConfig::new().with_intra_threads(threads).with_inter_threads(1);
+    #[cfg(target_vendor = "apple")]
+    let c = c
+        .with_execution_providers(vec![oar_ocr::core::config::OrtExecutionProvider::CPU])
+        // (no memory planned per picture size either: the sizes keep changing)
+        .with_memory_pattern(false);
+    c
 }
 
 impl crate::ocr::PagesSwitch for Reader {
