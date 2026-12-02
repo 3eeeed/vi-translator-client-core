@@ -230,6 +230,12 @@ pub struct SizeLock {
     /// The picture's width and height the sizes were measured on (None: not known yet)
     #[serde(default)]
     res: Option<(u32, u32)>,
+    /// The reader each size was measured with ("system", "paddle"). PaddleOCR's words are shorter than the
+    /// system's readers': a size locked while 2.0.0 and 2.0.1 read the PC's subtitles with it drew them smaller
+    /// once the system's reader read them again. A size from another reader, or from before this was kept, is
+    /// measured again.
+    #[serde(default)]
+    readers: HashMap<String, String>,
     #[serde(skip)]
     samples: HashMap<String, Vec<f64>>,
     /// Lines since the last one at the locked size, all off it on the same side
@@ -301,6 +307,19 @@ impl SizeLock {
         self.locked.insert(kind.into(), measured);
         self.store();
         measured
+    }
+
+    /// This kind of text is read with `reader` now: a size measured with another (or saved without its reader) is
+    /// forgotten, and measured again on the next lines.
+    fn read_with(&mut self, kind: &str, reader: &str) {
+        if self.readers.get(kind).is_some_and(|r| r == reader) {
+            return;
+        }
+        self.locked.remove(kind);
+        self.samples.remove(kind);
+        self.drift.remove(kind);
+        self.readers.insert(kind.into(), reader.into());
+        self.store();
     }
 
     /// The picture now being read is `w`×`h`: sizes measured on a picture of another resolution are
@@ -2564,6 +2583,7 @@ impl Reader {
                         hs.sort_unstable();
                         let measured = hs.get(hs.len() / 2).map(|&h| h as f64 / fh as f64).unwrap_or(0.0);
                         // same size for every line of this area (the game's settings' sample line: its new size at once)
+                        sizes.read_with(&area.id, if c.reader_paddle(&format!("area:{}", area.id)) { "paddle" } else { "system" });
                         let line_h = if settings_sample(&en) { sizes.set(&area.id, measured) } else { sizes.size(&area.id, measured) };
                         st.current_start = Some(en_start);
                         // (the text seen there now has its seq: its translation takes its black box down)
@@ -3558,6 +3578,21 @@ mod size_lock_tests {
         assert_eq!(l.set("subtitles", 0.0), 0.034);
         assert!(settings_sample("This is a subtitle.") && settings_sample("This is subtitle."));
         assert!(!settings_sample("Lucia: This is a subtitle, huh?") && !settings_sample("This is it."));
+    }
+
+    #[test]
+    fn a_size_from_another_reader_is_measured_again() {
+        // (saved by 2.0.1: no reader kept — measured again)
+        let mut l: SizeLock = serde_json::from_str(r#"{"locked":{"subtitles":0.0176},"res":[1920,1080]}"#).unwrap();
+        l.read_with("subtitles", "system");
+        assert_eq!(l.size("subtitles", 0.022), 0.022);
+        for _ in 0..SIZE_SAMPLES {
+            l.size("subtitles", 0.022);
+        }
+        l.read_with("subtitles", "system");
+        assert_eq!(l.size("subtitles", 0.03), 0.022, "the same reader: kept");
+        l.read_with("subtitles", "paddle");
+        assert_eq!(l.size("subtitles", 0.018), 0.018, "another reader: measured again");
     }
 
     #[test]

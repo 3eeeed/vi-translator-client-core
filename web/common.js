@@ -2002,10 +2002,10 @@ window.AS = (() => {
     if (!area || area.match_size === false || !lineH) return 0;
     return lineH * frameH * (factor || MATCH_FACTOR) * (area.font_scale || 1);
   }
-  // Over the game's text (the cover look): the Arabic as big as the English it hides, line for line. GTA VI's
-  // subtitles at 720p: a line read 25 px tall, 27 px from one line to the next; 0.92 × 1.18 ≈ 1.09 of the read
-  // height. (Matched as elsewhere, 1.2 and the style's 1.5 spacing, a line took 47 px: the box twice the English.)
-  const COVER_MATCH = 0.92, COVER_LINE = 1.18;
+  // Over the game's text (the cover look): the Arabic at the size it had before 2.0.0, as elsewhere (0.92 of the
+  // read height drew the subtitles a size smaller than players were used to), its lines close together — 1.18,
+  // not the style's 1.5 (the box twice the English).
+  const COVER_MATCH = MATCH_FACTOR, COVER_LINE = 1.18;
 
   // GTA's instructions box hugs its text with these margins (in English line heights, measured on
   // captured frames): ~0.65 left/top/bottom, ~1.2 right.
