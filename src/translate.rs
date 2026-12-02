@@ -272,7 +272,8 @@ const UNWANTED_AR: &[(&str, &[&str])] = &[
     ("سحاق", &["lesbian", "lesbians", "dyke", "dykes"]),
     ("لوطي", &["gay", "faggot", "fag", "fags", "faggots", "homo"]),
     ("شاذ", &["gay", "queer", "pervert", "perverts", "deviant", "freak", "faggot", "fag"]),
-    ("قضيب", &["penis", "dick", "dicks", "cock", "cocks", "shaft", "member", "rod"]),
+    // (not for "rod", "shaft" or "member": a fishing rod, a lift shaft, a gang member — قضيب طفل came of one)
+    ("قضيب", &["penis", "dick", "dicks", "cock", "cocks"]),
     ("زب", &["dick", "dicks", "cock", "cocks", "penis"]),
     ("زبر", &["dick", "dicks", "cock", "cocks", "penis"]),
     ("كس", &["pussy", "cunt", "cunts", "vagina"]),
@@ -296,6 +297,10 @@ const UNWANTED_AR_ROOTS: &[(&str, &[&str])] = &[(
         "marry", "marries", "married", "marriage", "wedding", "wed",
     ],
 )];
+
+/// Arabic words for a child, a baby, a boy or a girl (as stems: طفلة, أطفال, رضيعة): with any of UNWANTED_AR's words
+/// or roots, the translation is never shown.
+const CHILD_AR: &[&str] = &["طفل", "أطفال", "اطفال", "رضيع", "صبي", "صبية", "قاصر", "قاصرين"];
 
 /// An offensive Arabic word in `out` that the English `line` has no word for (see UNWANTED_AR); Arabic only.
 fn unwanted(lang: &str, line: &str, out: &str) -> Option<&'static str> {
@@ -322,15 +327,18 @@ fn unwanted(lang: &str, line: &str, out: &str) -> Option<&'static str> {
         .collect();
     // (endings a stem takes: plural, feminine, possessive)
     const ENDINGS: &[&str] = &["", "ي", "ة", "ه", "ات", "ين", "ون", "ية", "يات", "يين", "يون", "ها", "هم", "ك", "ي"];
+    // (a crude word next to a child, a baby or a boy or girl: never shown, whatever the English says)
+    let child = words.iter().any(|w| CHILD_AR.iter().any(|c| w.strip_prefix(c).is_some_and(|rest| ENDINGS.contains(&rest))));
+    let allowed = |ok: &[&str]| !child && en.iter().any(|w| ok.contains(&w.as_str()));
     let stems = UNWANTED_AR.iter().find_map(|(stem, ok)| {
         // (a short stem as a whole word only: زب in زبون "customer", نيك in نيكل)
         let short = stem.chars().count() <= 3;
         let found = words.iter().any(|w| w.strip_prefix(stem).is_some_and(|rest| if short { rest.is_empty() } else { ENDINGS.contains(&rest) }));
-        (found && !en.iter().any(|w| ok.contains(&w.as_str()))).then_some(*stem)
+        (found && !allowed(ok)).then_some(*stem)
     });
     // (the tashkeel left out: يُنكح is ينكح)
     let bare: String = out.chars().filter(|c| !('\u{064B}'..='\u{0652}').contains(c)).collect();
-    stems.or_else(|| UNWANTED_AR_ROOTS.iter().find_map(|(root, ok)| (bare.contains(root) && !en.iter().any(|w| ok.contains(&w.as_str()))).then_some(*root)))
+    stems.or_else(|| UNWANTED_AR_ROOTS.iter().find_map(|(root, ok)| (bare.contains(root) && !allowed(ok)).then_some(*root)))
 }
 
 // ------------------------------------------------------------------------------------- translator
@@ -1457,6 +1465,12 @@ mod term_tests {
         assert_eq!(unwanted("ar", "Get him", "لأنكحك يُنكح"), Some("نكح"));
         assert_eq!(unwanted("ar", "Get gator fucked now!", "لتنكحك التماسيح"), None);
         assert_eq!(unwanted("ar", "Their marriage", "عقد النكاح"), None);
+        // (a fishing rod, a gang member: not that word; and never next to a child, whatever the English)
+        assert_eq!(unwanted("ar", "Grab the baby rod", "أمسك قضيب طفل"), Some("قضيب"));
+        assert_eq!(unwanted("ar", "Baby dick", "قضيب الطفل"), Some("قضيب"));
+        assert_eq!(unwanted("ar", "Kids fucking around", "الأطفال ينكحون"), Some("نكح"));
+        assert_eq!(unwanted("ar", "Suck my dick", "مص قضيبي"), None);
+        assert_eq!(unwanted("ar", "Take the kids home", "خذ الأطفال إلى البيت"), None);
     }
 
     #[test]
