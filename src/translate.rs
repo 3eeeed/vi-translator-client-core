@@ -151,8 +151,9 @@ impl LocalMt {
         let pad_id = conf["decoder_start_token_id"].as_i64().or(conf["pad_token_id"].as_i64()).context("model config: no start token")?;
         let eos_id = conf["eos_token_id"].as_i64().unwrap_or(0);
         let env = ort_env()?;
-        let enc = Session::builder(env)?.commit_from_file(dir.join(MODEL_FILES[0]))?;
-        let dec = Session::builder(env)?.commit_from_file(dir.join(MODEL_FILES[1]))?;
+        // (4 CPU threads each, not every core: a pool of 23 threads per model, for a line at a time)
+        let enc = Session::builder(env)?.with_intra_threads(4).map_err(|e| anyhow!("{e}"))?.commit_from_file(dir.join(MODEL_FILES[0]))?;
+        let dec = Session::builder(env)?.with_intra_threads(4).map_err(|e| anyhow!("{e}"))?.commit_from_file(dir.join(MODEL_FILES[1]))?;
         Ok(Self { tok, prefix_id, pad_id, eos_id, enc, dec })
     }
 

@@ -125,6 +125,9 @@ impl SessionBuilder {
 		let _ = ortsys![@ort: unsafe SessionOptionsSetEpSelectionPolicy(session_options_ptr.as_ptr(), AutoDevicePolicy::MaxEfficiency.into()) as Result];
 		#[cfg(all(feature = "api-22", target_vendor = "apple"))]
 		let _ = ortsys![@ort: unsafe SessionOptionsSetEpSelectionPolicy(session_options_ptr.as_ptr(), AutoDevicePolicy::PreferCPU.into()) as Result];
+		// (VI Translator: no CPU memory arena. PaddleOCR reads pictures of a different size every time, and the arena
+		// kept the most each size ever took: the desktop app grew from 1.3 to 2.5 GB in 40 minutes, the phones ran out)
+		let _ = ortsys![@ort: unsafe DisableCpuMemArena(session_options_ptr.as_ptr()) as Result];
 
 		Ok(Self {
 			session_options_ptr: Arc::new(SessionOptionsPointer::new(session_options_ptr)),
