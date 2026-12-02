@@ -267,6 +267,10 @@ thread_local! {
 pub const OWN_READER_PARTS: [&str; 2] = ["pause_map", "pause_map_box"];
 
 /// The game pages' readers as chosen, by their switch's id.
+/// The iPhone app reads everything with the system's reader unless the player picks PaddleOCR (PaddleOCR there ran
+/// the phones out of memory): its read areas, game pages and their parts alike.
+pub const SYSTEM_BY_DEFAULT: bool = cfg!(target_os = "ios");
+
 pub fn set_page_readers(readers: std::collections::BTreeMap<String, String>) {
     *PAGE_READERS.write().unwrap() = Some(readers);
 }
@@ -366,13 +370,22 @@ impl Ocr {
     /// The reader for a part a page script asks the accurate reader for (the map's place box): the accurate one
     /// unless its page is set to the system's reader.
     pub fn for_asked_part(&self) -> &Ocr {
-        if PART_READER.with(|p| p.get()) == 1 { self } else { self.pages() }
+        match PART_READER.with(|p| p.get()) {
+            1 => self,
+            0 if SYSTEM_BY_DEFAULT => self,
+            _ => self.pages(),
+        }
     }
 
     /// The reader for a part of a page with a switch of its own (the map's objective card, its place box, the
     /// card of a place looked for): PaddleOCR unless that switch is set to the system's reader.
     pub fn for_own_part(&self, part: &str) -> &Ocr {
-        let system = PAGE_READERS.read().unwrap().as_ref().is_some_and(|m| m.get(part).is_some_and(|v| v == "system"));
+        let chosen = PAGE_READERS.read().unwrap().as_ref().and_then(|m| m.get(part).cloned());
+        let system = match chosen.as_deref() {
+            Some("system") => true,
+            Some("paddle") => false,
+            _ => SYSTEM_BY_DEFAULT,
+        };
         if system { self } else { self.pages() }
     }
 

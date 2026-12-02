@@ -1,4 +1,4 @@
-// Made by tools/legacy-tv-page/build.mjs from web/tv.html and web/common.js (sha256 9e769f79cdfe3fceb9db976be9ced5fcc70f81eeadaaca2987d752e9c9f73084): don't edit by hand
+// Made by tools/legacy-tv-page/build.mjs from web/tv.html and web/common.js (sha256 0d937fed626ff0cc88130414b86386e6fa4a19eaf8aba7cfcc1b1b8477df8dc1): don't edit by hand
 var _excluded = ["tail"];
 function _callSpread(a, e, l) { return a.apply(e, l); }
 function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
@@ -2720,10 +2720,9 @@ window.AS = function () {
   }
   var COVER_MATCH = 0.92,
     COVER_LINE = 1.18;
-  // (the subtitles alone at their size from before 2.0.0; the other areas as they are)
-  function coverMatch(a) {
+  var coverMatch = function coverMatch(a) {
     return a && a.id === "subtitles" ? MATCH_FACTOR : COVER_MATCH;
-  }
+  };
   var BOX_PAD = {
     left: 0.65,
     right: 1.2,
