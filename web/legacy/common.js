@@ -2718,8 +2718,12 @@ window.AS = function () {
     if (!area || area.match_size === false || !lineH) return 0;
     return lineH * frameH * (factor || MATCH_FACTOR) * (area.font_scale || 1);
   }
-  var COVER_MATCH = MATCH_FACTOR,
+  var COVER_MATCH = 0.92,
     COVER_LINE = 1.18;
+  // (the subtitles alone at their size from before 2.0.0; the other areas as they are)
+  function coverMatch(a) {
+    return a && a.id === "subtitles" ? MATCH_FACTOR : COVER_MATCH;
+  }
   var BOX_PAD = {
     left: 0.65,
     right: 1.2,
@@ -3067,7 +3071,7 @@ window.AS = function () {
     var L = look(a, styleOf(a, baseStyle), opts, tb);
     var parts = has && P.ride && !atText(L.placement) ? keptParts(ev) : null;
     if (!parts) delete kept[a.id];
-    renderBox(box, has ? ev.segments : [], L.style, k, a.font_scale, L.placement, L.area, matchedPx(a, src.line_h, sizeH, L.placement === "on_text" ? COVER_MATCH : 0), {
+    renderBox(box, has ? ev.segments : [], L.style, k, a.font_scale, L.placement, L.area, matchedPx(a, src.line_h, sizeH, L.placement === "on_text" ? coverMatch(a) : 0), {
       fadeMs: parts ? 0 : fx.fade_ms,
       empty: early,
       accent: fx.accent
@@ -3186,6 +3190,7 @@ window.AS = function () {
     renderButtons: renderButtons,
     matchedPx: matchedPx,
     COVER_MATCH: COVER_MATCH,
+    coverMatch: coverMatch,
     placeUnderText: placeUnderText,
     atText: atText,
     placeAtText: placeAtText,
