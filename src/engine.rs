@@ -1016,6 +1016,10 @@ pub struct Reader {
     jobs: mpsc::Sender<Job>,
     present: mpsc::Sender<PMsg>,
     state: Option<ReadState>,
+    // the highest line number handed out by a reading that finished: a reading that panicked
+    // starts the next one afresh, and its numbers must still go up (the presenter and translator
+    // drop anything numbered at or below what they've already cleared or moved past)
+    seq_seen: u64,
 }
 
 /// Start the translator and presenter threads, and the reading that feeds them.
@@ -1031,7 +1035,7 @@ pub fn start(ctx: Context) -> Reader {
         let (c, l, p) = (ctx.clone(), latest.clone(), ptx.clone());
         std::thread::spawn(move || translate_loop(c, l, rx, p));
     }
-    Reader { state: Some(ReadState::new(&ctx.paths)), ctx, latest, jobs: tx, present: ptx }
+    Reader { state: Some(ReadState::new(&ctx.paths)), ctx, latest, jobs: tx, present: ptx, seq_seen: 0 }
 }
 
 impl Reader {
@@ -1064,11 +1068,16 @@ impl Reader {
             .state
             .take()
             // (a reading that panicked never put it back: the next one starts afresh, not a panic of its own every time)
-            .unwrap_or_else(|| ReadState::new(&self.ctx.paths));
+            .unwrap_or_else(|| ReadState {
+                // past every number the panicked reading could have handed out after it last finished
+                seq_counter: self.seq_seen + (1 << 20),
+                ..ReadState::new(&self.ctx.paths)
+            });
         let (ctx, latest, jobs, present) = (&self.ctx, &self.latest, &self.jobs, &self.present);
         macro_rules! done {
             ($wait:expr) => {{
                 let wait = $wait;
+                self.seq_seen = seq_counter;
                 self.state = Some(ReadState {
                     sizes,
                     states,

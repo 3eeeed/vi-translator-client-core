@@ -2010,9 +2010,13 @@ pub fn text_with_icons(c: &Crop, words: &[Word]) -> (String, Vec<String>, Option
 
     // Bright shapes in the gaps between words on each line. "Bright" is relative to the line's own
     // background: GTA's help box is see-through grey, often over lamps or sky.
+    // (a word box can reach past the picture's edge: off the picture reads as black)
     let lum = |x: u32, y: u32| {
-        let i = ((y * c.w + x) * 4) as usize;
-        c.rgba[i].max(c.rgba[i + 1]).max(c.rgba[i + 2])
+        let i = (y as usize * c.w as usize + x as usize) * 4;
+        match (x < c.w, c.rgba.get(i..i + 3)) {
+            (true, Some(p)) => p[0].max(p[1]).max(p[2]),
+            _ => 0,
+        }
     };
     let mut thr_used: u8 = 150;
     let text_boxes: Vec<(u32, u32, u32, u32)> = words.iter().filter(|w| !misread(w)).map(|w| w.rect).collect();
