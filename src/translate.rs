@@ -848,9 +848,28 @@ impl Translator {
     /// ChatGPT: the OpenAI Responses API, with the same prompt as Claude. The lines aren't stored at
     /// OpenAI (`store: false`), and the small models answer without reasoning (fast, cheap).
     fn openai(&mut self, cfg: &Config, line: &str, phrases: &[(String, String)], icons: &[String]) -> Result<Segments> {
-        need(&cfg.openai_key, "OpenAI API key")?;
         let (system, prompt, colors) = self.llm_prompt(cfg, line, phrases, icons);
         let model = cfg.openai_model.trim();
+        let url = cfg.openai_url.trim();
+        if !url.is_empty() {
+            // a local model (Ollama …): chat completions, no reasoning, free
+            let body = json!({
+                "model": model,
+                "messages": [{ "role": "system", "content": system }, { "role": "user", "content": prompt }],
+                "max_tokens": 300,
+                "temperature": 0.2,
+                "reasoning_effort": "none",
+                "stream": false,
+            });
+            let mut req = self.http.post(url);
+            if !cfg.openai_key.trim().is_empty() {
+                req = req.bearer_auth(cfg.openai_key.trim());
+            }
+            let v = self.post_json(req.json(&body))?;
+            let ar = v["choices"][0]["message"]["content"].as_str().unwrap_or_default().trim().to_string();
+            return Ok(self.llm_reply(&ar, &colors, icons, line));
+        }
+        need(&cfg.openai_key, "OpenAI API key")?;
         // ("none" isn't offered on every model: the bigger ones think a little)
         let effort = if model.contains("luna") || model.contains("terra") { "none" } else { "low" };
         let body = json!({

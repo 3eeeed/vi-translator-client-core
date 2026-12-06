@@ -100,7 +100,8 @@ fn engine_fields() -> Value {
           "options": opts(&[("claude-haiku-5-5", "Claude Haiku 5.5 — cheapest, fast"), ("claude-sonnet-5-5", "Claude Sonnet 5.5 — better"), ("claude-opus-5-5", "Claude Opus 5.5 — best, ~40× Haiku's price")]) },
         { "key": "openai_key", "kind": "password", "label": "OpenAI API key", "when": when("engine", json!(["openai"])) },
         { "key": "openai_model", "kind": "select", "label": "Model", "when": when("engine", json!(["openai"])),
-          "options": opts(&[("gpt-6-luna", "GPT-6 Luna — cheapest, fast"), ("gpt-6.1-terra", "GPT-6.1 Terra — better"), ("gpt-6.2-sol", "GPT-6.2 Sol — best, ~20× Luna's price")]) },
+          "options": opts(&[("gpt-6-luna", "GPT-6 Luna — cheapest, fast"), ("gpt-6.1-terra", "GPT-6.1 Terra — better"), ("gpt-6.2-sol", "GPT-6.2 Sol — best, ~20× Luna's price")], ("egtrans", "Local model (Ollama, free)")]) },
+        { "key": "openai_url", "kind": "text", "label": "Local model URL (empty = OpenAI)", "when": when("engine", json!(["openai"])) },
         // (the Arabic variety only applies to Arabic)
         { "key": "dialect", "kind": "select", "label": "Arabic variety", "options": opts(DIALECTS),
           "when": [{ "key": "engine", "in": llm }, { "key": "target_lang", "in": ["ar"] }] },

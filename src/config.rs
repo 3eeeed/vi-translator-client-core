@@ -299,6 +299,9 @@ pub struct Config {
     /// ChatGPT (OpenAI API)
     pub openai_key: String,
     pub openai_model: String,
+    /// Local model instead of OpenAI (fork): an OpenAI-compatible chat-completions URL, e.g. Ollama's
+    /// "http://127.0.0.1:11434/v1/chat/completions". Empty: OpenAI itself.
+    pub openai_url: String,
     /// Claude and ChatGPT only: msa | egyptian | gulf | levantine | saudi
     pub dialect: String,
     /// Claude and ChatGPT only: the player's own notes added to the prompt (names, terms, tone).
@@ -945,6 +948,7 @@ impl Default for Config {
             claude_model: "claude-haiku-5-5".into(),
             openai_key: String::new(),
             openai_model: "gpt-6-luna".into(),
+            openai_url: String::new(),
             dialect: "msa".into(),
             llm_notes: String::new(),
             interval_ms: DEFAULT_TIMING.interval_ms,
